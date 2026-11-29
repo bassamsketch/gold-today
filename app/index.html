@@ -227,7 +227,7 @@
           <div id="pc-result" hidden>
             <div class="verdict-box" id="pc-box">
               <p class="verdict-head"><span class="verdict-icon" id="pc-icon" aria-hidden="true"></span><span id="pc-verdict"></span></p>
-              <p class="verdict-money" id="pc-money"></p>
+              <dl class="verdict-rows" id="pc-rows"></dl>
               <p class="verdict-note" id="pc-note"></p>
               <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="pc-tip"></span></p>
             </div>
@@ -242,6 +242,13 @@
                 <p class="pc-why" id="pc-per100"></p>
               </details>
             </div>
+          </div>
+          <!-- with a weight and a karat alone: what the gold costs and what a normal shop price is (owner, 2026-11-29) -->
+          <div class="guide-box" id="pc-guide" hidden>
+            <p class="guide-main" id="pc-guide-gold"></p>
+            <p class="guide-main" id="pc-guide-fair"></p>
+            <p class="guide-next" id="pc-guide-stale" hidden></p>
+            <p class="guide-next" data-t="baGuideNext"></p>
           </div>
           <p class="prompt" id="pc-prompt" data-t="pcPrompt"></p>
           <p class="notice" id="pc-noprice" data-t="noPrice" hidden></p>
@@ -272,7 +279,7 @@
           <div id="offer-result" hidden>
             <div class="verdict-box" id="offer-box">
               <p class="verdict-head"><span class="verdict-icon" id="offer-icon" aria-hidden="true"></span><span id="offer-verdict"></span></p>
-              <p class="verdict-money" id="offer-money"></p>
+              <dl class="verdict-rows" id="offer-rows"></dl>
               <p class="verdict-note" id="offer-note"></p>
               <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="offer-tip"></span></p>
             </div>
@@ -281,6 +288,12 @@
               <summary data-t="showDetails"></summary>
               <p class="pc-why" id="offer-basis"></p>
             </details>
+          </div>
+          <div class="guide-box" id="offer-guide" hidden>
+            <p class="guide-main" id="offer-guide-value"></p>
+            <p class="guide-main" id="offer-guide-fair"></p>
+            <p class="guide-next" id="offer-guide-stale" hidden></p>
+            <p class="guide-next" data-t="saGuideNext"></p>
           </div>
           <p class="prompt" id="offer-prompt" data-t="offerPrompt"></p>
           <p class="notice" id="offer-noprice" data-t="noPrice" hidden></p>

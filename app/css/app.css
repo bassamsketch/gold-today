@@ -329,6 +329,18 @@
 .verdict-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
 .verdict-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .verdict-money { font-size: 17px; line-height: 1.6; margin-top: 12px; }
+/* the price laid out like a receipt: the gold, what the shop adds, the VAT, and the total (owner, 2026-11-29) */
+.verdict-rows { margin-top: 14px; }
+.verdict-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; font-size: 17px; line-height: 1.45; }
+.verdict-rows dt small { display: block; font-size: 15px; opacity: 0.82; }
+.verdict-rows dd { flex: none; font-weight: 700; white-space: nowrap; }
+.verdict-rows dd .num { font-size: 19px; font-weight: 600; }
+.verdict-rows > .sum { margin-top: 5px; padding-top: 11px; border-top: 1px solid var(--gold-line); font-weight: 700; }
+/* before the shop's price is typed: what the gold costs and what a normal price is */
+.guide-box { margin-top: 16px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--gold-line); }
+.guide-main { font-size: 17px; line-height: 1.6; font-weight: 700; }
+.guide-main + .guide-main { margin-top: 8px; }
+.guide-next { margin-top: 10px; font-size: 16px; color: var(--muted); }
 .verdict-note { font-size: 16px; line-height: 1.6; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
 .verdict-tip { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--gold); }
 .verdict-tip svg { flex: none; width: 20px; height: 20px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

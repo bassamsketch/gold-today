@@ -1,4 +1,4 @@
-import { offerCheck, priceCheck, parseNumber, ambiguousComma, examplePrice, exampleOffer } from '../calc.js';
+import { buyAdvice, sellAdvice, parseNumber, ambiguousComma, examplePrice, exampleOffer } from '../calc.js';
 import { formatNum } from '../price.js';
 import { MAX_PRICE } from '../config.js';
 import { lastPriceText } from '../i18n.js';
@@ -12,19 +12,21 @@ const ICON = {
   fair: '<svg viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></svg>',
   low: '<svg viewBox="0 0 24 24"><path d="M12 6.5V14M12 17.5v.5"/></svg>',
 };
-// the price check's verdict for a buyer: lower than usual is good, higher is high, under the gold's own value is unusual
-export const PRICE_VIEW = {
-  below: { head: 'pcHeadBelow', tip: 'pcTipBelow', icon: ICON.good },
-  within: { head: 'pcHeadWithin', tip: 'pcTipWithin', icon: ICON.fair },
-  above: { head: 'pcHeadAbove', tip: 'pcTipAbove', tipBar: 'pcTipAboveBar', icon: ICON.low },
-  under: { head: 'pcHeadUnder', tip: 'pcTipUnder', icon: ICON.low },
+// The buying helper's answer: the price named against the normal range, with an icon (owner, 2026-11-29).
+export const BUY_VIEW = {
+  under: { head: 'baHeadUnder', icon: ICON.low },
+  atcost: { head: 'baHeadAtcost', icon: ICON.fair },
+  below: { head: 'baHeadBelow', icon: ICON.good },
+  within: { head: 'baHeadWithin', icon: ICON.fair },
+  above: { head: 'baHeadAbove', icon: ICON.low },
+  far: { head: 'baHeadFar', icon: ICON.low },
 };
-export const OFFER_VIEW = {
-  over: { head: 'offerHeadOver', note: 'offerNoteOver', tip: 'offerTipOver', icon: ICON.low }, // far above the gold value: not good news, a number to check
-  above: { head: 'offerHeadAbove', note: 'offerNoteAbove', tip: 'offerTipAbove', icon: ICON.good },
-  close: { head: 'offerHeadClose', note: 'offerNoteClose', tip: 'offerTipClose', icon: ICON.good },
-  usual: { head: 'offerHeadUsual', note: 'offerNoteUsual', tip: 'offerTipUsual', icon: ICON.fair },
-  low: { head: 'offerHeadLow', note: 'offerNoteLow', tip: 'offerTipLow', icon: ICON.low },
+export const SELL_VIEW = {
+  over: { head: 'saHeadOver', tip: 'saTipOver', icon: ICON.low },
+  good: { head: 'saHeadGood', tip: 'saTipGood', icon: ICON.good },
+  usual: { head: 'saHeadUsual', tip: 'saTipUsual', icon: ICON.fair },
+  low: { head: 'saHeadLow', tip: 'saTipLow', icon: ICON.low },
+  vlow: { head: 'saHeadVlow', tip: 'saTipLow', icon: ICON.low },
 };
 const okGrams = (g) => Number.isFinite(g) && g >= 0.1 && g <= 5000; // as the weight message says (BS7)
 const blank = (input) => input.value.trim() === '';
@@ -40,15 +42,18 @@ export function mount(app) {
   const el = {
     pcExample: $('pc-example'), pcGrams: $('pc-grams'), pcGramsErr: $('pc-grams-err'), pcKarats: $('pc-karats'), pcType: $('pc-type'),
     pcPrice: $('pc-price'), pcPriceErr: $('pc-price-err'), stale: $('pc-stale'),
-    result: $('pc-result'), pcBox: $('pc-box'), pcIcon: $('pc-icon'), pcMoney: $('pc-money'), pcNote: $('pc-note'), pcTip: $('pc-tip'),
+    result: $('pc-result'), pcBox: $('pc-box'), pcIcon: $('pc-icon'), pcNote: $('pc-note'), pcTip: $('pc-tip'),
     why: $('pc-why'), verdict: $('pc-verdict'), basis: $('pc-basis'), more: $('pc-more'),
     back: $('pc-back'), backU: $('pc-back-u'), per100: $('pc-per100'),
     pcPrompt: $('pc-prompt'), pcNoPrice: $('pc-noprice'),
     ocExample: $('oc-example'), offerGrams: $('offer-grams'), offerGramsErr: $('offer-grams-err'), offerKarats: $('offer-karats'),
     offerAmount: $('offer-amount'), offerAmountErr: $('offer-amount-err'), offerResult: $('offer-result'), verdictO: $('offer-verdict'),
-    offerMoney: $('offer-money'), offerPrompt: $('offer-prompt'), offerNoPrice: $('offer-noprice'), offerStale: $('offer-stale'),
+    offerPrompt: $('offer-prompt'), offerNoPrice: $('offer-noprice'), offerStale: $('offer-stale'),
     offerBox: $('offer-box'), offerIcon: $('offer-icon'), offerNote: $('offer-note'), offerTip: $('offer-tip'),
     offerMore: $('offer-more'), offerBasis: $('offer-basis'),
+    pcRows: $('pc-rows'), pcGuide: $('pc-guide'), pcGuideGold: $('pc-guide-gold'), pcGuideFair: $('pc-guide-fair'),
+    pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'),
+    offerRows: $('offer-rows'), offerGuide: $('offer-guide'), offerGuideValue: $('offer-guide-value'), offerGuideFair: $('offer-guide-fair'),
     conv: $('pc-conv'), places: $('places'),
     pcClear: $('pc-clear'), ocClear: $('oc-clear'),
   };
@@ -75,73 +80,135 @@ export function mount(app) {
   const pcFilled = () => hasNumbers(el.pcGrams.value, el.pcPrice.value);
   const ocFilled = () => hasNumbers(el.offerGrams.value, el.offerAmount.value);
 
+  // one line of the receipt in a result box: a label, an optional small line under it, and an amount
+  const row = (label, amount, sub, cls) => {
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    if (sub) {
+      const small = document.createElement('small');
+      small.textContent = sub;
+      dt.append(small);
+    }
+    const dd = document.createElement('dd');
+    dd.append(amount);
+    d.append(dt, dd);
+    return d;
+  };
+  // "1,573 rials" with the number in the numeral face; a tenth of a rial for a small piece (dp = 1)
+  const amount = (v, dp) => {
+    const frag = document.createDocumentFragment(), n = document.createElement('span');
+    n.className = 'num';
+    n.textContent = v < 0 ? `−${formatNum(-v, dp)}` : formatNum(v, dp); // a true minus sign for an amount taken off
+    frag.append(n, ` ${app.t('rialWord', dp ? 100 : Math.abs(v))}`);
+    return frag;
+  };
+
+  // The buying helper (owner, 2026-11-29). With a weight alone it already says what the gold costs and what a
+  // normal shop price is. With the shop's price it lays that price out: the gold, the making with the shop's
+  // profit, the VAT, then the normal range and how far this price is from it.
   function renderPrice() {
     const usd = live();
     const g = parseNumber(el.pcGrams.value), p = parseNumber(el.pcPrice.value);
+    const okP = Number.isFinite(p) && p > 0 && p <= MAX_PRICE;
     const gramsBad = !blank(el.pcGrams) && !okGrams(g);
-    const priceBad = !blank(el.pcPrice) && !(Number.isFinite(p) && p > 0 && p <= MAX_PRICE);
+    const priceBad = !blank(el.pcPrice) && !okP;
     setErr(el.pcGrams, el.pcGramsErr, gramsBad);
     setErr(el.pcPrice, el.pcPriceErr, priceBad);
     el.pcClear.hidden = !pcFilled();
     el.pcType.hidden = pcK !== 24;
-    const ready = okGrams(g) && Number.isFinite(p) && p > 0 && p <= MAX_PRICE;
-    const r = ready && usd != null ? priceCheck({ grams: g, karat: pcK, price: p, bar: pcType === 'bar' }, usd) : null;
+    const input = { grams: g, karat: pcK, bar: pcType === 'bar' };
+    const known = okGrams(g) && usd != null;
+    const r = known && okP ? buyAdvice({ ...input, price: p }, usd) : null;
+    const guide = known && !r && !priceBad ? buyAdvice(input, usd) : null;
     el.result.hidden = !r;
-    el.pcPrompt.hidden = ready || gramsBad || priceBad;
-    el.pcNoPrice.hidden = !(ready && usd == null);
+    el.pcGuide.hidden = !guide;
+    el.pcNoPrice.hidden = !(okGrams(g) && usd == null);
+    el.pcPrompt.hidden = Boolean(r || guide) || gramsBad || priceBad || !el.pcNoPrice.hidden;
+    const bp = price();
+    if (guide) {
+      el.pcGuideGold.textContent = app.t('baGuideGold', guide.gold, guide.dp);
+      el.pcGuideFair.textContent = app.t('baGuideFair', guide.fair[0], guide.fair[1], guide.bar, guide.dp);
+      el.pcGuideStale.hidden = !bp?.old; // an old price names its time here too (review, 2026-11-29)
+      if (bp?.old) el.pcGuideStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
+    }
     if (!r) return;
-    // the verdict in its burgundy box: the price named, the money, the usual extra for this piece, a tip (owner, 2026-11-26)
-    const under = r.position === 'under';
-    const v = PRICE_VIEW[r.position];
+    const v = BUY_VIEW[r.position], dp = r.dp;
     el.pcBox.dataset.verdict = r.position;
     el.pcIcon.innerHTML = v.icon;
     el.verdict.textContent = app.t(v.head);
-    el.pcMoney.textContent = app.t('pcMoney', r.gold, r.shown, r.dp);
-    el.pcNote.textContent = !under ? app.t('pcNote', r.bar, r.position, r.usual[0], r.usual[1], r.dp)
-      : r.under === 'vat' ? app.t('pcNoteUnderVat', r.vat, r.dp) : app.t('pcNoteUnder');
-    el.pcTip.textContent = app.t(r.far ? (r.bar ? 'pcTipFarBar' : 'pcTipFar') : r.bar && v.tipBar ? v.tipBar : v.tip);
-    el.more.hidden = under;
-    if (!under) {
-      el.why.textContent = app.t(r.bar ? 'pcWhyBar' : 'pcWhy', r.extraPct * 100);
-      el.basis.textContent = app.t(r.bar ? 'pcBarBasis' : 'pcBasis');
+    const rows = [row(app.t('baRowGold'), amount(r.gold, dp))];
+    if (r.making < 0) {
+      rows.push(row(app.t('baRowShort'), amount(r.making, dp))); // a minus amount, so the rows still add up to the price
+    } else {
+      // what the shop adds over the gold: for jewellery the making with its profit, a gram; for a bar its extra, in percent
+      const extra = r.making > 0 ? amount(r.making, dp) : app.t('baNone');
+      const sub = r.making > 0 ? (r.bar ? app.t('baPct', r.pct) : app.t('baPerGram', r.perGram)) : null;
+      rows.push(row(app.t(r.bar ? 'baRowExtra' : 'baRowMaking'), extra, sub));
     }
-    money(el.back, el.backU, r.back, r.dp);
-    el.per100.hidden = r.per100 == null;
-    if (r.per100 != null) el.per100.textContent = app.t('pcPer100', r.per100);
+    if (!r.bar) rows.push(row(app.t('baRowVat'), amount(r.vat, dp)));
+    rows.push(row(app.t('baRowPrice'), amount(r.paid, dp), null, 'sum'));
+    el.pcRows.replaceChildren(...rows);
+    el.pcNote.textContent = app.t('baGuideFair', r.fair[0], r.fair[1], r.bar, dp);
+    el.pcTip.textContent = r.position === 'under' ? app.t('baTipUnder')
+      : r.position === 'far' || r.position === 'atcost' ? app.t(r.position === 'far' ? 'baTipFar' : 'baTipAtcost', r.gap, r.bar, dp)
+        : app.t({ below: 'baTipBelow', within: 'baTipWithin', above: 'baTipAbove' }[r.position], r.gap, dp);
+    // folded: how the making compares, where the range comes from, and what comes back on a sale
+    el.why.hidden = r.bar;
+    if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram) : app.t('baWhyNone');
+    el.basis.textContent = app.t(r.bar ? 'baBarBasis' : 'baBasis');
+    money(el.back, el.backU, r.back, dp);
+    el.per100.textContent = app.t('pcPer100', Math.round((r.back / r.paid) * 100));
     // shopping stays in rials; one line shows the price in the display currency (design 9)
     const code = app.money.code;
     el.conv.hidden = code === 'OMR';
     if (code !== 'OMR') {
-      const v = app.money.conv(p);
-      el.conv.textContent = app.t('pcConverted', `${app.money.fmt(v, 'total')} ${app.t('curWord', v, code)}`);
+      const c = app.money.conv(p);
+      el.conv.textContent = app.t('pcConverted', `${app.money.fmt(c, 'total')} ${app.t('curWord', c, code)}`);
     }
-    const bp = price();
     el.stale.hidden = !bp?.old; // right under the gold figure it qualifies (BS12)
     if (bp?.old) el.stale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
   }
 
+  // The selling helper: the gold's value, what shops usually pay for it, then the offer laid out with what the
+  // shop keeps and how far the offer is from the usual range.
   function renderOffer() {
     const usd = live();
-    const g = parseNumber(el.offerGrams.value);
-    const o = parseNumber(el.offerAmount.value);
+    const g = parseNumber(el.offerGrams.value), o = parseNumber(el.offerAmount.value);
+    const okO = Number.isFinite(o) && o > 0 && o <= MAX_PRICE;
     const gramsBad = !blank(el.offerGrams) && !okGrams(g);
-    const offerBad = !blank(el.offerAmount) && !(Number.isFinite(o) && o > 0 && o <= MAX_PRICE);
+    const offerBad = !blank(el.offerAmount) && !okO;
     setErr(el.offerGrams, el.offerGramsErr, gramsBad);
     setErr(el.offerAmount, el.offerAmountErr, offerBad);
     el.ocClear.hidden = !ocFilled();
-    const ready = okGrams(g) && Number.isFinite(o) && o > 0 && o <= MAX_PRICE;
-    const res = ready && usd != null ? offerCheck({ grams: g, karat: offerK, offer: o }, usd) : null;
+    const input = { grams: g, karat: offerK };
+    const known = okGrams(g) && usd != null;
+    const res = known && okO ? sellAdvice({ ...input, offer: o }, usd) : null;
+    const guide = known && !res && !offerBad ? sellAdvice(input, usd) : null;
     el.offerResult.hidden = !res;
-    el.offerPrompt.hidden = ready || gramsBad || offerBad;
-    el.offerNoPrice.hidden = !(ready && usd == null);
+    el.offerGuide.hidden = !guide;
+    el.offerNoPrice.hidden = !(okGrams(g) && usd == null);
+    el.offerPrompt.hidden = Boolean(res || guide) || gramsBad || offerBad || !el.offerNoPrice.hidden;
+    if (guide) {
+      el.offerGuideValue.textContent = app.t('saGuideValue', guide.value, guide.dp);
+      el.offerGuideFair.textContent = app.t('saGuideFair', guide.fair[0], guide.fair[1], guide.dp);
+      const old = price();
+      el.offerGuideStale.hidden = !old?.old;
+      if (old?.old) el.offerGuideStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, old.at));
+    }
     if (!res) return;
-    const v = OFFER_VIEW[res.verdict];
+    const v = SELL_VIEW[res.verdict], dp = res.dp;
     el.offerBox.dataset.verdict = res.verdict;
     el.offerIcon.innerHTML = v.icon;
     el.verdictO.textContent = app.t(v.head);
-    el.offerMoney.textContent = app.t('offerMoney', res.value, res.diff, res.dir, res.dp); // in rials, not a percent (U3)
-    el.offerNote.textContent = app.t(v.note, res.usual[0], res.usual[1], res.dp);
-    el.offerTip.textContent = app.t(v.tip);
+    el.offerRows.replaceChildren(
+      row(app.t('saRowValue'), amount(res.value, dp)),
+      res.keeps >= 0 ? row(app.t('saRowKeeps'), amount(res.keeps, dp), app.t('saPct', res.pct)) : row(app.t('saRowAbove'), amount(-res.keeps, dp)),
+      row(app.t('saRowOffer'), amount(res.paid, dp), null, 'sum'),
+    );
+    el.offerNote.textContent = app.t('saGuideFair', res.fair[0], res.fair[1], dp);
+    el.offerTip.textContent = app.t(v.tip, res.gap, dp);
     el.offerBasis.textContent = app.t('offerBasis', res.cut[0], res.cut[1], res.bar); // where the usual range comes from, folded
     const bp = price();
     el.offerStale.hidden = !bp?.old; // as the price check says it (BR3)
