@@ -1,7 +1,7 @@
 // Offline support (design section 9). The page, its code and its styles are served from this version's own cache,
 // filled in one go, so one release never mixes with another. VERSION and PRECACHE are written by
 // scripts/precache.mjs, which must run before every release: a test fails when VERSION is not the app's fingerprint.
-const VERSION = 'gold-today-492ca3d2dd93';
+const VERSION = 'gold-today-431732a5cdcf';
 const PRECACHE = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const PRECACHE = [
   'data/history.json',
   'data/places.json',
   'data/rates.json',
+  'data/shoprates.json',
   'data/why.json',
   'fonts/Almarai-normal-400-arabic.woff2',
   'fonts/Almarai-normal-400-latin.woff2',
@@ -39,6 +40,7 @@ const PRECACHE = [
   'js/main.js',
   'js/money.js',
   'js/price.js',
+  'js/shoprates.js',
   'js/store.js',
   'js/time.js',
   'js/ui/chart.js',

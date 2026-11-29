@@ -1,6 +1,6 @@
 import { gramPrice } from './price.js';
 import { cutOf } from './gold.js';
-import { VAT, KARATS, DEDUCTION, MAKING_TYPICAL, BAR_PREMIUMS, MAX_PRICE } from './config.js';
+import { VAT, KARATS, DEDUCTION, MAKING_TYPICAL, MAKING_CHARGE, BAR_PREMIUMS, MAX_PRICE } from './config.js';
 
 // Western digits, a dot for ٫ and a plain comma for the Arabic one, without spaces
 const normalise = (input) => String(input ?? '')
@@ -56,8 +56,10 @@ const barBand = (grams) => BAR_PREMIUMS.find(([under]) => grams < under).slice(1
  * The buying helper (owner, 2026-11-29): what a piece really costs, for use at the shop counter.
  * With a weight and a karat alone it gives the gold's own worth today at the world price (`gold`), the normal shop
  * price range (`fair`) and what a shop would pay back today (`back`). For jewellery the range is the gold plus
- * what shops add (`typical`, rials a gram: their own gram rate above the world price and the making charge), plus
- * 5% VAT on all of it. For a bar or coin it is the gold plus a premium that falls with size (`band`, percent),
+ * what shops add (their own gram rate above the world price and the making charge), plus 5% VAT on all of it:
+ * with `shop` (the posted rate for this karat, from shoprates.js) that is the posted rate's gap plus a making
+ * charge of `makingRange` rials a gram, and `shopMaking` then says what the price leaves for the making charge
+ * alone. Without it the fixed range `typical` stands in. For a bar or coin it is the gold plus a premium that falls with size (`band`, percent),
  * with no VAT.
  * With the shop's full price it also splits that price: the gold, the VAT inside it (jewellery), and the rest,
  * which is the making charge with the shop's profit (`making`, `perGram`; for a bar the shop's extra and `pct`).
@@ -67,19 +69,25 @@ const barBand = (grams) => BAR_PREMIUMS.find(([under]) => grams < under).slice(1
  * Every figure is rounded as the page shows it, so the rows add up to the price and the verdict never contradicts
  * them. Karat 24 counts as a bar or coin only when `bar` is true. Null for impossible input or without a price.
  */
-export function buyAdvice({ grams, karat, price = null, bar = false }, usdPerOz) {
+export function buyAdvice({ grams, karat, price = null, bar = false, shop = null }, usdPerOz) {
   if (!okGrams(grams) || !KARATS.includes(karat) || !priced(usdPerOz)) return null;
   const rate = gramPrice(usdPerOz, karat), raw = grams * rate, dp = dpOf(raw), r = (x) => roundTo(x, dp);
   const isBar = karat === 24 && bar === true;
   const gold = r(raw), band = isBar ? barBand(grams) : null;
+  // What shops add over the world price, in rials a gram. When the shops' posted gram rate is known (`shop`, from
+  // shoprates.js), it is that rate's gap above the world price plus the making charge they name. Otherwise a
+  // fixed range stands in.
+  const premium = shop && !isBar ? Math.max(rate * (shop.ratio - 1), 0) : null;
+  const over = premium == null ? [MAKING_TYPICAL.low, MAKING_TYPICAL.high] : [premium + MAKING_CHARGE.low, premium + MAKING_CHARGE.high];
   const fair = isBar
     ? [r(raw * (1 + band[0])), r(raw * (1 + band[1]))]
-    : [r((raw + grams * MAKING_TYPICAL.low) * (1 + VAT)), r((raw + grams * MAKING_TYPICAL.high) * (1 + VAT))];
+    : [r((raw + grams * over[0]) * (1 + VAT)), r((raw + grams * over[1]) * (1 + VAT))];
   // on a sale a shop keeps the middle of its usual cut: of a bar as 24 karat, of 24 karat jewellery as jewellery
   const back = r(raw * (1 - middle(isBar || karat !== 24 ? cutOf(karat) : DEDUCTION)));
   const guide = {
     gold, fair, back, dp, bar: isBar, rate,
     typical: [MAKING_TYPICAL.low, MAKING_TYPICAL.high], band: band && band.map((b) => roundTo(b * 100, 1)),
+    makingRange: premium == null ? null : [MAKING_CHARGE.low, MAKING_CHARGE.high],
   };
   if (price == null) return guide;
   if (!okAmount(price)) return null;
@@ -96,7 +104,10 @@ export function buyAdvice({ grams, karat, price = null, bar = false }, usdPerOz)
   const gap = { under: 0, atcost: fair[0] - paid, below: fair[0] - paid, within: paid - fair[0], above: paid - fair[1], far: paid - fair[1] }[position];
   // inside the range, which half: the lower half is nearer the lowest normal price
   const upper = position === 'within' && paid > (fair[0] + fair[1]) / 2;
-  return { ...guide, paid, vat, making, perGram: roundTo(making / grams, 1), pct: roundTo((making / gold) * 100, 1), position, upper, gap: r(gap) };
+  // at the posted shop rate itself, what this price leaves for the making charge alone, in rials a gram: the
+  // page names that rate, so the sum uses it (the range above uses the shops' gap on today's world price)
+  const shopMaking = premium == null ? null : roundTo((paid - vat) / grams - shop.posted, 1);
+  return { ...guide, paid, vat, making, perGram: roundTo(making / grams, 1), shopMaking, pct: roundTo((making / gold) * 100, 1), position, upper, gap: r(gap) };
 }
 
 /**

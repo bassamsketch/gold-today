@@ -1,7 +1,8 @@
 import { buyAdvice, sellAdvice, parseNumber, ambiguousComma, examplePrice, exampleOffer } from '../calc.js';
 import { formatNum } from '../price.js';
 import { MAX_PRICE } from '../config.js';
-import { lastPriceText } from '../i18n.js';
+import { lastPriceText, dayMonth } from '../i18n.js';
+import { shopFor } from '../shoprates.js';
 import { syncKarats } from '../ui/karats.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,7 +53,7 @@ export function mount(app) {
     offerBox: $('offer-box'), offerIcon: $('offer-icon'), offerNote: $('offer-note'), offerTip: $('offer-tip'),
     offerMore: $('offer-more'), offerBasis: $('offer-basis'),
     pcRows: $('pc-rows'), pcGuide: $('pc-guide'), pcGuideGold: $('pc-guide-gold'), pcGuideFair: $('pc-guide-fair'),
-    pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'),
+    pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'), pcGuideShop: $('pc-guide-shop'), pcShop: $('pc-shop'),
     offerRows: $('offer-rows'), offerGuide: $('offer-guide'), offerGuideValue: $('offer-guide-value'), offerGuideFair: $('offer-guide-fair'),
     conv: $('pc-conv'), places: $('places'),
     pcClear: $('pc-clear'), ocClear: $('oc-clear'),
@@ -118,7 +119,10 @@ export function mount(app) {
     setErr(el.pcPrice, el.pcPriceErr, priceBad);
     el.pcClear.hidden = !pcFilled();
     el.pcType.hidden = pcK !== 24;
-    const input = { grams: g, karat: pcK, bar: pcType === 'bar' };
+    // the gram rate Oman's shops posted for this karat, read daily: the normal range follows it (null: a fixed range)
+    const shop = shopFor(app.data.shoprates, pcK);
+    const shopLine = shop ? app.t('baShopRate', shop.posted, pcK, dayMonth(app.state.lang, shop.asOf), shop.source) : '';
+    const input = { grams: g, karat: pcK, bar: pcType === 'bar', shop };
     const known = okGrams(g) && usd != null;
     const r = known && okP ? buyAdvice({ ...input, price: p }, usd) : null;
     const guide = known && !r && !priceBad ? buyAdvice(input, usd) : null;
@@ -130,6 +134,8 @@ export function mount(app) {
     if (guide) {
       el.pcGuideGold.textContent = app.t('baGuideGold', guide.gold, guide.dp);
       el.pcGuideFair.textContent = app.t('baGuideFair', guide.fair[0], guide.fair[1], guide.bar, guide.dp);
+      el.pcGuideShop.hidden = !shop || guide.bar;
+      if (shop && !guide.bar) el.pcGuideShop.textContent = shopLine;
       el.pcGuideStale.hidden = !bp?.old; // an old price names its time here too (review, 2026-11-29)
       if (bp?.old) el.pcGuideStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
     }
@@ -156,7 +162,12 @@ export function mount(app) {
         : app.t({ below: 'baTipBelow', within: 'baTipWithin', above: 'baTipAbove' }[r.position], r.gap, dp, r.upper);
     // folded: how the making compares, where the range comes from, and what comes back on a sale
     el.why.hidden = r.bar;
-    if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram, r.typical[0], r.typical[1]) : app.t('baWhyNone', r.typical[0], r.typical[1]);
+    el.pcShop.hidden = r.bar || r.shopMaking == null;
+    if (!r.bar && r.shopMaking != null) {
+      // with the posted rate: that rate, then what the price leaves for the making charge alone
+      el.pcShop.textContent = shopLine;
+      el.why.textContent = r.shopMaking > 0 ? app.t('baWhyShop', r.shopMaking, r.makingRange[0], r.makingRange[1]) : app.t('baWhyShopNone', r.makingRange[0], r.makingRange[1]);
+    } else if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram, r.typical[0], r.typical[1]) : app.t('baWhyNone', r.typical[0], r.typical[1]);
     el.basis.textContent = r.bar ? app.t('baBarBasis', r.band[0], r.band[1]) : app.t('baBasis');
     money(el.back, el.backU, r.back, dp);
     el.per100.textContent = app.t('pcPer100', Math.round((r.back / r.paid) * 100));
@@ -368,7 +379,9 @@ export function mount(app) {
   });
   app.on('data', () => {
     renderPlaces();
-    if (!el.pcNoPrice.hidden) renderPrice();
+    // the posted shop rates arrive with the data: the answer shown from a weight alone takes them in, while a
+    // result for a typed price stays as it is until something is typed (QA19)
+    if (!el.pcNoPrice.hidden || el.result.hidden) renderPrice();
     if (!el.offerNoPrice.hidden) renderOffer(); // (BS8)
   });
   app.on('view', (v) => { if (v === 'buysell') requestAnimationFrame(syncSelectors); });
