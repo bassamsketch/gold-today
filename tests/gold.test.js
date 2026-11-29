@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatePiece, sellEstimate, pieceGain, totalGain, okPaid, okBoughtYm } from '../app/js/gold.js';
+import { validatePiece, sellEstimate, pieceGain, totalGain, okPaid, okBoughtYm, cutOf } from '../app/js/gold.js';
 import { gramPrice } from '../app/js/price.js';
 
 const piece = (o) => ({ id: 'a', name: '', grams: 100, karat: 21, boughtPrice: null, boughtYm: null, ...o });
@@ -49,13 +49,19 @@ test('a purchase date may be a year alone', () => {
   assert.equal(validatePiece({ grams: 10, karat: 21, boughtYm: '2019-13' }).boughtYm, null);
 });
 
-test('24 karat counts as a bar or coin: shops pay about 1% under, as in the price check (MG3)', () => {
+// What shops keep when they buy gold back differs by karat (Oman price guides and Malabar's exchange terms,
+// November 2026): 1% to 3% of 24 karat, 2% to 6% of 22 and 21 karat, 3% to 9% of 18 karat.
+test('the sell estimate uses the cut for each karat, the same as the selling check (MG3)', () => {
   const usd = 3574, value = (k) => 10 * gramPrice(usd, k);
   const bar = sellEstimate([piece({ grams: 10, karat: 24 })], usd);
-  assert.ok(Math.abs(bar.mid - value(24) * 0.99) < 1e-9);
-  assert.ok(bar.low < bar.mid && bar.mid < bar.high);
+  assert.ok(Math.abs(bar.mid - value(24) * 0.98) < 1e-9);
+  assert.ok(Math.abs(bar.low - value(24) * 0.97) < 1e-9 && Math.abs(bar.high - value(24) * 0.99) < 1e-9);
   const ring = sellEstimate([piece({ grams: 10, karat: 22 })], usd);
   assert.ok(Math.abs(ring.mid - value(22) * 0.96) < 1e-9);
+  assert.ok(Math.abs(sellEstimate([piece({ grams: 10, karat: 21 })], usd).mid - value(21) * 0.96) < 1e-9);
+  const k18 = sellEstimate([piece({ grams: 10, karat: 18 })], usd);
+  assert.ok(Math.abs(k18.low - value(18) * 0.91) < 1e-9 && Math.abs(k18.high - value(18) * 0.97) < 1e-9);
+  assert.deepEqual([cutOf(24), cutOf(22), cutOf(18)], [{ low: 0.01, high: 0.03 }, { low: 0.02, high: 0.06 }, { low: 0.03, high: 0.09 }]);
 });
 
 test('a price paid must be 1 to 1,000,000 rials, and a month bought not after this month (MG7, MG9)', () => {
