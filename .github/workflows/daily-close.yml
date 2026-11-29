@@ -34,7 +34,8 @@ jobs:
         run: node scripts/append-close.mjs
       - run: node scripts/update-rates.mjs
         continue-on-error: true
-      # the gram rates Oman's shops post, so the app's normal price range follows them; a failure never blocks the close
+      # the gram rates Oman's shops post, so the app's normal price range follows them. When they cannot be read the
+      # step shows as failed, the file stays as it was, and the close and the commit below still happen
       - run: node scripts/update-shop-rates.mjs
         continue-on-error: true
       - name: Commit the new close and rates, and redeploy
