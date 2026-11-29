@@ -2,8 +2,9 @@
 // them (owner, 2026-11-29). Gulf News publishes the rates for 24, 22, 21 and 18 karat on one page, the same
 // figures Joyalukkas Oman showed that day. The page is read once per run, as an ordinary visitor would, and its
 // robots rules allow it. A page that cannot be read, or rates that cannot be shop rates, leave
-// app/data/shoprates.json as it was, and the script exits 0, so it never blocks the daily close. The app stops
-// using a file more than a week old and falls back to its fixed range.
+// app/data/shoprates.json as it was. The script then exits 1, so the step shows as failed on GitHub, while the
+// workflow carries on (continue-on-error) and the daily close is never blocked. The app stops using a file more
+// than a week old and falls back to its fixed range.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { gramPrice } from '../app/js/price.js';
@@ -101,7 +102,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   if (!next) {
     console.log('no usable shop rates; shoprates.json left as it was');
-    process.exit(0);
+    process.exit(1); // seen as a failed step; the workflow continues
   }
   if (prev && prev.asOf === next.asOf && JSON.stringify(prev.perGram) === JSON.stringify(next.perGram)) console.log(`shop rates of ${next.asOf} already saved`);
   else {
