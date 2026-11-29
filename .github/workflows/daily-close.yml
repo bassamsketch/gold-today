@@ -11,7 +11,7 @@ on:
   # a change to the close script runs it at once, so it is proven on GitHub's own machines
   push:
     branches: [main]
-    paths: ['scripts/append-close.mjs']
+    paths: ['scripts/append-close.mjs', 'scripts/update-shop-rates.mjs']
 
 permissions:
   contents: write
@@ -34,14 +34,17 @@ jobs:
         run: node scripts/append-close.mjs
       - run: node scripts/update-rates.mjs
         continue-on-error: true
+      # the gram rates Oman's shops post, so the app's normal price range follows them; a failure never blocks the close
+      - run: node scripts/update-shop-rates.mjs
+        continue-on-error: true
       - name: Commit the new close and rates, and redeploy
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet app/data/history.json app/data/rates.json; then echo "no change"; exit 0; fi
+          if git diff --quiet app/data/history.json app/data/rates.json app/data/shoprates.json; then echo "no change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/data/history.json app/data/rates.json
+          git add app/data/history.json app/data/rates.json app/data/shoprates.json
           git commit -m "data: daily close and rates $(date -u +%F)"
           # the news and forecast routines also push to main; take their commits first
           git pull --rebase origin main

@@ -16,6 +16,10 @@ export const VAT = 0.05;               // VAT on jewellery in Oman, on the full 
 // fine work. The range is the one an Oman price guide gives over the raw price. With 8 as the top, a 22 karat
 // piece with a making charge of 6 read "A high price" (independent review).
 export const MAKING_TYPICAL = { low: 4, high: 10 };
+// The making charge a shop names, in rials a gram, from plain pieces to fine work. Used when the shops' posted
+// gram rate is known (app/data/shoprates.json): the normal price is then that rate plus this charge, plus VAT.
+// With the 22 karat rate of 29 Nov 2026 it gives nearly the same range as MAKING_TYPICAL.
+export const MAKING_CHARGE = { low: 2, high: 8 };
 // What a bar or coin costs over its gold, by weight: [for bars under this many grams, lowest, highest]. Small bars
 // cost more a gram. Bars and coins of 99% purity or more carry no VAT in Oman.
 export const BAR_PREMIUMS = [[5, 0.06, 0.14], [20, 0.04, 0.09], [100, 0.03, 0.06], [Infinity, 0.02, 0.04]];

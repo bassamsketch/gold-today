@@ -83,3 +83,13 @@ test('the folded lines give the researched ranges and say where they come from',
   assert.ok(plain(t('ar', 'boardNote')).includes('ضريبة القيمة المضافة 5%'));
   assert.ok(STRINGS.ar.saExchange && STRINGS.en.saExchange);
 });
+
+test('the posted shop rate and the making charge it leaves are said in both languages (owner, 2026-11-29)', () => {
+  assert.equal(t('en', 'baShopRate', 43.85, 22, '29 November', 'Gulf News'), 'Oman shops posted 43.850 rials a gram for 22 karat on 29 November (Gulf News).');
+  assert.equal(t('ar', 'baShopRate', 43.85, 22, '29 نوفمبر', 'Gulf News'), 'أعلنت محلات عُمان 43.850 ريال للجرام لعيار 22 يوم 29 نوفمبر (Gulf News).');
+  assert.equal(t('en', 'baWhyShop', 5, 2, 8), 'At that posted rate, this price leaves about 5.0 rials a gram for the making charge. Making charges usually run from 2 to 8 rials a gram, from plain pieces to fine work.');
+  assert.equal(t('ar', 'baWhyShop', 5, 2, 8), 'بسعر الجرام المعلن، يتبقى من هذا السعر نحو 5.0 ريال للجرام للمصنعية. المصنعية عادةً من 2 إلى 8 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع.');
+  assert.equal(t('ar', 'baWhyShopNone', 2, 8), 'بسعر الجرام المعلن، لا يتبقى من هذا السعر شيء للمصنعية. المصنعية عادةً من 2 إلى 8 ريالات للجرام.');
+  assert.ok(t('en', 'baWhyShopNone', 2, 8).startsWith('At that posted rate, this price leaves nothing for the making charge.'));
+  assert.ok(STRINGS.ar.baWhyShopNone);
+});
