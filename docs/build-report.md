@@ -2,6 +2,9 @@
 
 Date: 2026-11-25. Branch: main. Tests: 68 passing (npm test). Code 41 KB compressed (limit 150 KB), fonts 225 KB (limit 350 KB).
 
+## The shopping helper (2026-11-29, evening)
+The owner rejected the labels of the trust pass ("An unusual price" for 1,800 rials on 1,716 of gold): the family needs the money, to haggle with. Both checks in Buy & sell now show, from a weight and a karat alone, what the gold itself costs and what a normal shop price is. With the shop's price they show a receipt (the gold, the making and the shop's profit in rials and a gram, the VAT, the price), the normal range and the distance from it in rials. Selling shows the gold's value, what the shop keeps, the usual range and the distance. "Less than the gold costs" needs a shortfall of more than 1.5% of the gold. New functions `buyAdvice` and `sellAdvice` (app/js/calc.js), tests in tests/advice.test.js. Checked at 360, 390 and 430 px in Arabic and English: no overflow, no text off screen, no console errors. Details in [qa-2026-11-29.md](qa-2026-11-29.md).
+
 ## Full QA and trust pass (2026-11-29)
 Tests: 186 passing. Offline cache: named by the app's fingerprint (`node scripts/precache.mjs` before every release). The full list of findings, with what was and was not changed, is in [qa-2026-11-29.md](qa-2026-11-29.md).
 - **The owner's report:** the selling check called every offer above the gold value "An excellent offer" (3,000 rials for 1,715 rials of gold). More than 2% above the gold value now reads "An unusual offer" and points to the buying check. The label says the shop pays.

@@ -86,6 +86,72 @@ export function priceCheck({ grams, karat, price, bar = false }, usdPerOz) {
 
 const EXAMPLE = { grams: 20, karat: 22 };
 const priced = (usd) => Number.isFinite(usd) && usd > 0;
+const okAmount = (v) => Number.isFinite(v) && v > 0 && v <= MAX_PRICE;
+// The world price and a shop's own gold rate differ a little, and the price moves through the day. A price counts
+// as "less than the gold costs" only when it is short by more than this share of the gold.
+const TOLERANCE = 0.015;
+
+/**
+ * The buying helper (owner, 2026-11-29): what a piece really costs, for use at the shop counter.
+ * With a weight and a karat alone it gives the gold's own worth today (`gold`), the normal shop price range
+ * (`fair`: making of 3 to 6 rials a gram and 5% VAT for jewellery, 2% to 9% and VAT if charged for a small bar or
+ * coin) and what a shop would pay back today (`back`).
+ * With the shop's full price it also splits that price: the gold, the VAT inside it (jewellery), and the rest,
+ * which is the making charge with the shop's profit (`making`, `perGram`; for a bar the shop's extra and `pct`).
+ * `position` places the price: 'under' the gold's cost, 'atcost' (the shop adds nothing), 'below', 'within' or
+ * 'above' the normal range, or 'far' above it. `gap` is the distance in rials: to the range from outside it, or down to its lowest price from inside.
+ * Every figure is rounded as the page shows it, so the rows add up to the price and the verdict never contradicts
+ * them. Karat 24 counts as a bar or coin only when `bar` is true. Null for impossible input or without a price.
+ */
+export function buyAdvice({ grams, karat, price = null, bar = false }, usdPerOz) {
+  if (!okGrams(grams) || !KARATS.includes(karat) || !priced(usdPerOz)) return null;
+  const rate = gramPrice(usdPerOz, karat), raw = grams * rate, dp = dpOf(raw), r = (x) => roundTo(x, dp);
+  const isBar = karat === 24 && bar === true;
+  const gold = r(raw);
+  const fair = isBar
+    ? [r(raw * (1 + BAR.premiumLow)), r(raw * (1 + BAR.premiumHigh) * (1 + VAT))]
+    : [r((raw + grams * MAKING_TYPICAL.low) * (1 + VAT)), r((raw + grams * MAKING_TYPICAL.high) * (1 + VAT))];
+  const guide = { gold, fair, back: r(raw * (1 - (isBar ? BAR.deduction : JEWEL_DEDUCTION))), dp, bar: isBar, rate };
+  if (price == null) return guide;
+  if (!okAmount(price)) return null;
+  const paid = r(price);
+  const vat = isBar ? 0 : r(paid - paid / (1 + VAT)); // jewellery carries 5% VAT inside its price; a bar may not
+  const making = r(paid - vat - gold);
+  // nothing left for the shop: 'atcost' within the tolerance, 'under' beyond it. Neither is "a good price", and
+  // the negative amount is shown as its own row, so the receipt still adds up (review, 2026-11-29)
+  const position = making < -r(raw * TOLERANCE) ? 'under'
+    : making <= 0 ? 'atcost'
+      : paid < fair[0] ? 'below'
+      : paid <= fair[1] ? 'within'
+        : paid - gold > 2 * (fair[1] - gold) ? 'far' : 'above';
+  const gap = { under: 0, atcost: fair[0] - paid, below: fair[0] - paid, within: paid - fair[0], above: paid - fair[1], far: paid - fair[1] }[position];
+  return { ...guide, paid, vat, making, perGram: roundTo(making / grams, 1), pct: roundTo((making / gold) * 100, 1), position, gap: r(gap) };
+}
+
+/**
+ * The selling helper: what a shop's offer for gold is worth. With a weight and a karat alone it gives the gold's
+ * value today and what shops usually pay for it (`fair`: 2% to 6% under the value, about 1% for 24 karat).
+ * With the offer it also gives what the shop keeps (`keeps`, `pct`; negative when the offer is above the value)
+ * and a verdict: 'vlow' (the shop keeps more than twice the usual most), 'low', 'usual', 'good', or 'over' when
+ * the offer is more than 2% above the gold's value, which no shop pays. `gap` is the distance in rials to the
+ * usual range from outside it, or up to its highest offer from inside. Null for impossible input.
+ */
+export function sellAdvice({ grams, karat, offer = null }, usdPerOz) {
+  if (!okGrams(grams) || !KARATS.includes(karat) || !priced(usdPerOz)) return null;
+  const raw = grams * gramPrice(usdPerOz, karat), dp = dpOf(raw), r = (x) => roundTo(x, dp), cut = cutOf(karat);
+  const value = r(raw);
+  const fair = [r(raw * (1 - cut.high)), r(raw * (1 - cut.low))];
+  const guide = { value, fair, dp, bar: karat === 24, cut: [cut.low * 100, cut.high * 100] };
+  if (offer == null) return guide;
+  if (!okAmount(offer)) return null;
+  const paid = r(offer), keeps = r(value - paid);
+  const verdict = keeps < -r(raw * DEDUCTION.low) ? 'over'
+    : paid > fair[1] ? 'good'
+      : paid >= fair[0] ? 'usual'
+        : keeps > 2 * (value - fair[0]) ? 'vlow' : 'low';
+  const gap = { over: 0, good: paid - fair[1], usual: fair[1] - paid, low: fair[0] - paid, vlow: fair[0] - paid }[verdict];
+  return { ...guide, paid, keeps, pct: (keeps / value) * 100, verdict, gap: r(gap) };
+}
 
 /** The buying example: 20 g of 22 karat at a price in the middle of the usual extra, in whole rials. */
 export function examplePrice(usdPerOz) {
