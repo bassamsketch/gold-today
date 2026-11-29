@@ -1,5 +1,5 @@
 import { validatePiece } from './gold.js';
-import { KARATS, DEFAULT_KARAT, CURRENCIES } from './config.js';
+import { KARATS, DEFAULT_KARAT, CURRENCIES, USD_RANGE } from './config.js';
 
 const KEY = 'goldToday';
 
@@ -22,16 +22,17 @@ export function load(storage) {
     karat: KARATS.includes(raw.karat) ? raw.karat : d.karat,
     currency: CURRENCIES.includes(raw.currency) ? raw.currency : d.currency,
     pieces: Array.isArray(raw.pieces) ? raw.pieces.map(validatePiece).filter(Boolean).slice(0, 20) : [],
-    last: last && Number.isFinite(last.usd) && Number.isFinite(last.updatedAt) ? { usd: last.usd, updatedAt: last.updatedAt } : null,
+    last: last && Number.isFinite(last.usd) && last.usd >= USD_RANGE[0] && last.usd <= USD_RANGE[1] && Number.isFinite(last.updatedAt) ? { usd: last.usd, updatedAt: last.updatedAt } : null,
     tips: raw.tips && typeof raw.tips === 'object' && !Array.isArray(raw.tips) ? raw.tips : {},
   };
 }
 
-/** Save state; storage that is full or blocked is ignored (the app keeps working in memory). */
+/** Save state. False when storage is full, blocked or missing: the app keeps working in memory and can say so. */
 export function save(state, storage) {
   try {
     storage.setItem(KEY, JSON.stringify(state));
+    return true;
   } catch {
-    /* storage unavailable */
+    return false;
   }
 }

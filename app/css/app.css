@@ -308,7 +308,9 @@
 .try-row .try { margin-top: 0; }
 .try-clear { gap: 6px; }
 .try-clear svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.step { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 8px; border-radius: 50%; background: var(--car-soft); color: var(--car-d); font-family: var(--serif); font-size: 15px; font-weight: 600; vertical-align: 1px; }
+/* a long label wraps beside its step number, not under it (owner's screenshot, 2026-11-29) */
+.field > label:has(> .step), .field > .label:has(> .step) { display: flex; align-items: baseline; }
+.step { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 8px; border-radius: 50%; background: var(--car-soft); color: var(--car-d); font-family: var(--serif); font-size: 15px; font-weight: 600; vertical-align: 1px; }
 .type-seg { margin-top: 10px; margin-bottom: 0; }
 .pc { margin-top: 20px; padding: 18px 16px 16px; border-radius: var(--radius); background: var(--surface); }
 #pc-result .pc { margin-top: 12px; } /* what a shop pays back and the reasons, under the verdict box */
@@ -384,7 +386,7 @@
 .cur-list .val .num { font-size: 19px; font-weight: 500; color: var(--ink); }
 .cur-foot { font-size: 16px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
 .cur-foot b { color: var(--ink); font-weight: 700; }
-.cur-foot a { color: var(--car-d); }
+.cur-foot a { color: var(--car-d); padding-block: 12px; } /* a taller touch area; an inline link keeps the line's height */
 .src-list { list-style: none; margin-top: 4px; }
 .src-list li { padding: 14px 0; border-top: 1px solid var(--hair); font-size: 16px; line-height: 1.6; }
 .src-list b { font-size: 17px; }

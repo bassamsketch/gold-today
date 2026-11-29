@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendClose, closeDay, missingCloseDays, closeFromCandles, candleUrl, run } from '../scripts/append-close.mjs';
+import { appendClose, closeDay, missingCloseDays, closeFromCandles, candleUrl, run, feedIsCurrent } from '../scripts/append-close.mjs';
 
 // The live feed shows the close only in the hour after 21:00 UTC (design D7). GitHub sometimes starts a
 // scheduled run hours late: on 2026-11-26 it ran at 03:20 UTC and saved that morning's price as a close.
@@ -162,6 +162,31 @@ test('a day with no trading is skipped without an alarm', async () => {
   const r = await run({ history: hist(), now: new Date('2026-11-30T03:15:00Z'), fetchCandles: s.fetchCandles, liveUsd: noLive });
   assert.deepEqual(r.saved, ['2026-11-27']);
   assert.deepEqual(r.stuck, []);
+});
+
+// A close of 0, or ten times the real one, was saved as it came, and would mark the year's low or high for 400
+// days (independent review, 2026-11-29). Gold has never moved 12% in a day.
+test('a close that is zero or far from the close before it is refused, and raises the alarm at once', async () => {
+  const s = stub({ '2026-11-26': bars(1100, () => 35661.3), '2026-11-27': bars(1184, () => 3653.935) });
+  const r = await run({ history: hist(), now: new Date('2026-11-28T03:15:23Z'), fetchCandles: s.fetchCandles, liveUsd: noLive });
+  assert.deepEqual(r.saved, ['2026-11-27']);
+  assert.deepEqual(r.stuck, ['2026-11-26']);
+  assert.equal(r.history.daily.some((x) => x.d === '2026-11-26'), false);
+  const zero = await run({ history: hist(), now: new Date('2026-11-27T03:15:00Z'), fetchCandles: stub({ '2026-11-26': bars(1100, () => 0) }).fetchCandles, liveUsd: noLive });
+  assert.deepEqual([zero.saved, zero.stuck], [[], ['2026-11-26']]);
+  // the live feed on an on-time run is held to the same rule
+  const live = await run({ history: hist(), now: new Date('2026-11-26T21:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 36500 });
+  assert.deepEqual([live.saved, live.stuck], [[], ['2026-11-26']]);
+  // a real move of a few percent is saved
+  const moved = await run({ history: hist(), now: new Date('2026-11-26T21:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 3600 * 1.08 });
+  assert.deepEqual(moved.saved, ['2026-11-26']);
+});
+
+test('the live feed counts as the close only when its own time is in the last half hour', () => {
+  const now = Date.parse('2026-11-26T21:07:00Z');
+  assert.equal(feedIsCurrent({ usd: 3566, updatedAt: now - 60e3 }, now), true);
+  assert.equal(feedIsCurrent({ usd: 3566, updatedAt: Date.parse('2026-11-26T09:00:00Z') }, now), false); // stalled since the morning, same UTC day
+  assert.equal(feedIsCurrent({ usd: 3566, updatedAt: now + 3600e3 }, now), false);
 });
 
 test('a missing, failed or partial file raises the alarm once the close is two days overdue, and other days still save', async () => {

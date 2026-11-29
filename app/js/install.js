@@ -25,8 +25,30 @@ export function opensItself({ ios, android, standalone, canPrompt, tips }) {
   return Boolean(android && canPrompt && !tips.installApp);
 }
 
+/**
+ * Whether the page reloads when a new version of the offline worker takes over. The page and its code come from
+ * the worker's own cache (sw.js), so a release reaches the screen by one reload. Never on a first visit (`had`:
+ * a worker already served this page), never while something is typed or a sheet is open, never twice in a minute.
+ */
+export function reloadsForNewVersion({ had, busy, lastAt, now }) {
+  return Boolean(had) && !busy && !(now - lastAt < 60e3);
+}
+
+function watchForNewVersion() {
+  const sw = navigator.serviceWorker, had = Boolean(sw.controller);
+  sw.register('sw.js').catch(() => {});
+  sw.addEventListener('controllerchange', () => {
+    const busy = Boolean(document.querySelector('dialog[open]')) || [...document.querySelectorAll('input')].some((i) => i.value.trim() !== '');
+    let lastAt = 0;
+    try { lastAt = Number(sessionStorage.getItem('gt-reloaded')) || 0; } catch { /* no session storage */ }
+    if (!reloadsForNewVersion({ had, busy, lastAt, now: Date.now() })) return; // the next opening shows the new version
+    try { sessionStorage.setItem('gt-reloaded', String(Date.now())); } catch { /* no session storage */ }
+    location.reload();
+  });
+}
+
 export function mount(app) {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) watchForNewVersion();
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const android = /Android/.test(navigator.userAgent);

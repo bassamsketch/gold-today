@@ -112,6 +112,7 @@
             <p class="note" data-t="beforeNote"></p>
           </div>
         </div>
+        <p class="notice" id="gold-save-failed" data-t="saveFailed" role="alert" hidden></p>
         <p class="notice" id="gold-noprice" data-t="noPrice" hidden></p>
         <div class="empty" id="gold-empty" hidden>
           <svg class="empty-mark" aria-hidden="true"><use href="#ring"/></svg>
@@ -276,6 +277,10 @@
               <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="offer-tip"></span></p>
             </div>
             <p class="verdict-sub" id="offer-stale" hidden></p>
+            <details class="more-info pc-more" id="offer-more">
+              <summary data-t="showDetails"></summary>
+              <p class="pc-why" id="offer-basis"></p>
+            </details>
           </div>
           <p class="prompt" id="offer-prompt" data-t="offerPrompt"></p>
           <p class="notice" id="offer-noprice" data-t="noPrice" hidden></p>
@@ -340,7 +345,7 @@
         <div class="field">
           <p class="label" id="piece-when-label" data-t="boughtWhen"></p>
           <div class="when" role="group" aria-labelledby="piece-when-label">
-            <select class="input select" id="piece-month" name="month" data-aria="monthLabel"></select>
+            <select class="input select" id="piece-month" name="month" data-aria="monthPick"></select>
             <select class="input select" id="piece-year" name="year" data-aria="yearLabel"></select>
           </div>
           <p class="err" id="piece-when-err" data-t="badWhen" hidden></p>

@@ -1,5 +1,7 @@
 // Facts from gold's own history for the Outlook and My gold tabs (design 7.3). Pure functions, USD per ounce.
 import { muscatDate } from './history.js';
+import { isMarketClosed, closedFriday, closedSince, AHEAD } from './time.js';
+import { plausible } from './live.js';
 
 const DAY = 864e5;
 const since1971 = (monthly) => (monthly || []).filter((m) => m.d >= '1971-01');
@@ -61,21 +63,32 @@ export function higherOdds(monthly, years) {
   for (let i = 0; i + span < m.length; i++) changes.push({ from: m[i].d, r: m[i + span].c / m[i].c - 1 });
   const sorted = [...changes].sort((a, b) => a.r - b.r);
   const share = changes.filter((x) => x.r > 0).length / changes.length;
-  return { share, tens: Math.round(share * 10), typical: sorted[Math.floor(sorted.length / 2)].r, worst: sorted[0].r, worstFrom: sorted[0].from.slice(0, 4), worstMonth: sorted[0].from };
+  // "10 in 10" only when every case was higher, and "0 in 10" only when none was
+  const tens = Math.min(Math.max(Math.round(share * 10), share > 0 ? 1 : 0), share < 1 ? 9 : 10);
+  return { share, tens, typical: sorted[Math.floor(sorted.length / 2)].r, worst: sorted[0].r, worstFrom: sorted[0].from.slice(0, 4), worstMonth: sorted[0].from };
 }
 
 const OLD_AFTER = 15 * 60e3;
+const GAP_DAYS = 5; // a weekend with a holiday on each side
 
 /**
  * The price to show: the saved live price, unless the last daily close (21:00 UTC on its day) is newer.
- * `old` says it is more than 15 minutes old, so a tab can name its time (design 6.1). Null without either.
+ * While trading is shut it is the saved close of the last trading day, one steady figure for the whole weekend:
+ * the feed answered 3650 and 3668.5 in turn on Sunday 29 Nov 2026 (owner, 2026-11-29). A saved price that is not
+ * a believable gold price is never used. `old` says the price is more than 15 minutes old, or dated ahead of the
+ * phone's clock, so a tab can name its time (design 6.1). Null without either.
  */
 export function bestPrice(price, daily, now = Date.now()) {
   const last = daily?.at(-1);
   const closeAt = last ? Date.parse(`${last.d}T21:00:00Z`) : -Infinity;
-  const saved = Number.isFinite(price?.usd) ? { usd: price.usd, at: Number.isFinite(price.updatedAt) ? price.updatedAt : -Infinity } : null;
-  const pick = saved && (saved.at >= closeAt || !last) ? saved : last ? { usd: last.c, at: closeAt } : null;
-  return pick && { usd: pick.usd, at: pick.at, old: now - pick.at > OLD_AFTER };
+  const real = Number.isFinite(price?.usd) && plausible(price.usd, { close: last?.c ?? null, closeAt, now });
+  const saved = real ? { usd: price.usd, at: Number.isFinite(price.updatedAt) ? price.updatedAt : -Infinity } : null;
+  // The Friday close stands while trading is shut, and after the reopening until a price from open trading
+  // arrives: the saved price may be the quote the phone kept during the weekend.
+  const weekendQuote = saved && Number.isFinite(saved.at) && saved.at >= closedSince(now) && isMarketClosed(new Date(saved.at));
+  const shut = Boolean(last) && last.d === closedFriday(now) && (isMarketClosed(new Date(now)) || weekendQuote);
+  const pick = saved && !shut && (saved.at >= closeAt || !last) ? saved : last ? { usd: last.c, at: closeAt } : null;
+  return pick && { usd: pick.usd, at: pick.at, old: now - pick.at > OLD_AFTER || pick.at - now > AHEAD };
 }
 
 /** The 60 completed months before the current Muscat month (the current one is drawn as today's price). */
@@ -106,7 +119,9 @@ export function moveSince(daily, priceUsd, now, days) {
   if (!Number.isFinite(priceUsd) || !daily?.length) return null;
   const cut = +now - days * DAY;
   for (let i = daily.length - 1; i >= 0; i--) {
-    if (Date.parse(`${daily[i].d}T21:00:00Z`) <= cut) return priceUsd / daily[i].c - 1;
+    const at = Date.parse(`${daily[i].d}T21:00:00Z`);
+    // that close must be near the moment: closes that stopped weeks ago gave a "past week" of +21.7% (review, 2026-11-29)
+    if (at <= cut) return cut - at <= GAP_DAYS * DAY ? priceUsd / daily[i].c - 1 : null;
   }
   return null;
 }
@@ -115,24 +130,29 @@ export function moveSince(daily, priceUsd, now, days) {
  * The lowest and highest close in the 365 days up to `now` (Muscat dates); null without data. A price `usd` for
  * today counts as a day of its own, so today is never outside the range (MG2).
  */
-export function yearRange(daily, now, usd) {
+export function yearRange(daily, now, usd, at = +now) {
   const cutoff = muscatDate(+now - 365 * DAY);
   const year = (daily || []).filter((x) => x.d >= cutoff);
   if (!year.length) return null;
   const pick = (better) => year.reduce((a, b) => (better(b.c, a.c) ? b : a));
   let lo = pick((x, y) => x < y), hi = pick((x, y) => x > y);
   if (Number.isFinite(usd)) {
-    const today = { d: muscatDate(+now), c: usd };
+    const today = { d: muscatDate(at), c: usd }; // the price's own day: a weekend price is Friday's, not today's
     if (usd < lo.c) lo = today;
     if (usd > hi.c) hi = today;
   }
   return { lo: { d: lo.d, c: lo.c }, hi: { d: hi.d, c: hi.c } };
 }
 
-/** The monthly close for the same month `years` before the latest month; null when the data does not reach back. */
-export function closeYearsAgo(monthly, years) {
+/**
+ * The monthly close for the same month `years` before the latest month; null when the data does not reach back,
+ * or when its latest month is older than last month (it would name the wrong month as "5 years ago").
+ */
+export function closeYearsAgo(monthly, years, now = Date.now()) {
   const last = monthly?.at(-1);
   if (!last) return null;
+  const [cy, cm] = muscatDate(now).split('-').map(Number);
+  if (last.d < (cm === 1 ? `${cy - 1}-12` : `${cy}-${String(cm - 1).padStart(2, '0')}`)) return null;
   const [y, mo] = last.d.split('-');
   const want = `${Number(y) - years}-${mo}`;
   const hit = monthly.find((x) => x.d === want);

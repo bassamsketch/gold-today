@@ -1,5 +1,5 @@
 import { sellEstimate, pieceGain, totalGain, validatePiece, okPaid, okBoughtYm } from '../gold.js';
-import { parseNumber } from '../calc.js';
+import { parseNumber, ambiguousComma } from '../calc.js';
 import { formatNum } from '../price.js';
 import { monthYear, monthNames, dayMonthYear, lastPriceText } from '../i18n.js';
 import { yearRange, closeYearsAgo } from '../insights.js';
@@ -26,7 +26,7 @@ export function mount(app) {
     cancel: $('piece-cancel'), removeRow: $('piece-remove-row'), remove: $('piece-remove'), confirm: $('piece-confirm'),
     removeYes: $('piece-remove-yes'), removeNo: $('piece-remove-no'),
     before: $('gold-before'), beforeHi: $('before-hi'), beforeLo: $('before-lo'), before5: $('before-5'), before10: $('before-10'),
-    stale: $('gold-stale'), fx: $('gold-fx'), whenErr: $('piece-when-err'),
+    stale: $('gold-stale'), fx: $('gold-fx'), whenErr: $('piece-when-err'), saveFailed: $('gold-save-failed'),
   };
   // the price every tab shows: the saved live price, or the last close when that is newer (MG1)
   const liveUsd = () => app.best()?.usd ?? null;
@@ -86,6 +86,7 @@ export function mount(app) {
     el.total.hidden = n === 0 || !has;
     el.noPrice.hidden = n === 0 || has; // never a 100% "loss" while the price is missing (QA10)
     el.keep.hidden = n === 0;
+    el.saveFailed.hidden = app.saved !== false; // the phone refused the last save: the pieces live only in this open app
     el.storageNote.parentElement.hidden = installed(); // home-screen apps keep their data
     el.add.disabled = n >= MAX_PIECES;
     el.max.hidden = n < MAX_PIECES;
@@ -120,7 +121,7 @@ export function mount(app) {
     const rows = [];
     if (show && h) {
       // today's price counts in the 12-month range (MG2); the dates carry their year (MG11)
-      const lang = app.state.lang, yr = yearRange(h.daily, new Date(), liveUsd());
+      const lang = app.state.lang, yr = yearRange(h.daily, new Date(), liveUsd(), app.best()?.at);
       if (yr) rows.push([el.beforeHi, yr.hi.c, dayMonthYear(lang, yr.hi.d)], [el.beforeLo, yr.lo.c, dayMonthYear(lang, yr.lo.d)]);
       for (const [row, n] of [[el.before5, 5], [el.before10, 10]]) {
         const c = closeYearsAgo(h.monthly, n);
@@ -143,7 +144,7 @@ export function mount(app) {
   function fillPickers() {
     const lang = app.state.lang;
     const now = new Date().getFullYear();
-    el.month.replaceChildren(new Option(app.t('monthLabel'), ''), ...monthNames(lang).map((m, i) => new Option(m, String(i + 1).padStart(2, '0'))));
+    el.month.replaceChildren(new Option(app.t('monthPick'), ''), ...monthNames(lang).map((m, i) => new Option(m, String(i + 1).padStart(2, '0'))));
     el.year.replaceChildren(new Option(app.t('yearLabel'), ''), ...Array.from({ length: now - 1959 }, (_, i) => new Option(String(now - i), String(now - i))));
     el.chips.replaceChildren(...app.t('nameChips').map((c) => {
       const b = document.createElement('button');
@@ -157,6 +158,8 @@ export function mount(app) {
   const setError = (input, err, on) => {
     err.hidden = !on;
     input.setAttribute('aria-invalid', String(on));
+    // "1,200" could be 1200 or 1.2: the message says why it was not read
+    if (err.dataset.t) err.textContent = app.t(on && ambiguousComma(input.value) ? 'badComma' : err.dataset.t);
   };
 
   async function openEditor(piece) {
@@ -267,6 +270,6 @@ export function mount(app) {
   closeOnBackdrop(el.sheet);
 
   app.on('currency', () => { el.mid._v = undefined; }); // count in the new currency from its own figure
-  ['pieces', 'price', 'lang', 'data', 'currency'].forEach((evt) => app.on(evt, render));
+  ['pieces', 'price', 'lang', 'data', 'currency', 'saved'].forEach((evt) => app.on(evt, render));
   render();
 }
