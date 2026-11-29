@@ -12,16 +12,25 @@ export function lastClose(daily, now) {
   return null;
 }
 
-/** Share (0..1) of the closes in the last 365 days that are strictly below price; null without data. */
-export function yearShareBelow(daily, price, now) {
-  const cutoff = dayNum(sessionDate(now)) - 365;
-  let n = 0, below = 0;
+const MIN_CLOSES = 150, FRESH_DAYS = 7, PRICE_DAYS = 4;
+/**
+ * Share (0..1) of the closes in the last 365 days that are strictly below `price`. Null without a year that can be
+ * trusted: fewer than 150 closes in it, the newest more than 7 days old, or a price (from `priceAt`) more than
+ * 4 days old, for which "today" would be false. One close alone used to say "cheaper than almost every day in the
+ * past 12 months" (review, 2026-11-29).
+ */
+export function yearShareBelow(daily, price, now, priceAt = +now) {
+  if (+now - priceAt > PRICE_DAYS * DAY) return null;
+  const today = dayNum(sessionDate(now)), cutoff = today - 365;
+  let n = 0, below = 0, newest = -Infinity;
   for (const { d, c } of daily) {
-    if (dayNum(d) < cutoff) continue;
+    const day = dayNum(d);
+    if (day < cutoff) continue;
     n++;
+    if (day > newest) newest = day;
     if (c < price) below++;
   }
-  return n ? below / n : null;
+  return n >= MIN_CLOSES && today - newest <= FRESH_DAYS ? below / n : null;
 }
 
 /** 0 cheapest ... 4 most expensive, cut at 10%, 35%, 65% and 90% (design 7.4). */
@@ -48,7 +57,11 @@ function prevTradingDay(ymd) {
 
 /** A news line dated `ymd` stays up until the trading day after it has passed (QA22). */
 export function newsVisible(ymd, now) {
-  return typeof ymd === 'string' && YMD.test(ymd) && ymd >= prevTradingDay(muscatDate(now));
+  if (typeof ymd !== 'string' || !YMD.test(ymd)) return false;
+  const t = Date.parse(`${ymd}T00:00:00Z`);
+  if (!Number.isFinite(t) || ymdOf(t) !== ymd) return false; // 2026-13-45 or 31 November
+  const today = muscatDate(now);
+  return ymd >= prevTradingDay(today) && ymd <= today; // never a date that has not come
 }
 
 /**

@@ -21,7 +21,7 @@ const put = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttri
  */
 export function drawHistory(svg, { past, today, record, words, values }, animate) {
   const series = past.concat(today);
-  const step = (XT - X0) / (series.length - 1);
+  const step = (XT - X0) / Math.max(series.length - 1, 1); // one point alone must not divide by zero
   const all = series.concat(record ? [record.value] : []);
   const lo = Math.min(...all) * 0.94, hi = Math.max(...all) * 1.05;
   const Y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (H - TOP - BOT);

@@ -39,3 +39,11 @@ test('sessionDate rolls over at the New York close', () => {
   assert.equal(sessionDate(new Date('2026-11-25T22:00:00Z')), '2026-11-26');
   assert.equal(sessionDate(new Date('2026-07-17T21:00:00Z')), '2026-07-18'); // summer
 });
+
+test('a price dated ahead of the phone clock is not called recent (review, 2026-11-29)', () => {
+  const wed = Date.parse('2026-11-25T12:00:00Z');
+  // the clock is a day behind and nothing has been fetched: "updated just now" would be false
+  assert.equal(liveStatus({ price: 3470, updatedAt: wed + 864e5, fetchedAt: null, now: wed }), 'delayed');
+  // a fetch that has just answered is live whatever the clock says
+  assert.equal(liveStatus({ price: 3470, updatedAt: wed + 864e5, fetchedAt: wed - 5e3, now: wed }), 'live');
+});

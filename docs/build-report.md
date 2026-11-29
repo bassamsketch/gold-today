@@ -2,6 +2,17 @@
 
 Date: 2026-11-25. Branch: main. Tests: 68 passing (npm test). Code 41 KB compressed (limit 150 KB), fonts 225 KB (limit 350 KB).
 
+## Full QA and trust pass (2026-11-29)
+Tests: 186 passing. Offline cache: named by the app's fingerprint (`node scripts/precache.mjs` before every release). The full list of findings, with what was and was not changed, is in [qa-2026-11-29.md](qa-2026-11-29.md).
+- **The owner's report:** the selling check called every offer above the gold value "An excellent offer" (3,000 rials for 1,715 rials of gold). More than 2% above the gold value now reads "An unusual offer" and points to the buying check. The label says the shop pays.
+- **The same fault in the buying check:** a jewellery price that 5% VAT alone would exceed read "A good price". It now reads "An unusual price". Over twice the gold value, the tip asks to check the numbers.
+- **One deduction per karat** in the selling check, My gold and the buying check (24 karat about 1%, jewellery 2% to 6%), with the estimate named in a fold.
+- **Weekend price:** the feed answered $3,650 and $3,668.5 in turn while trading was shut. Every tab now shows the saved Friday close all weekend.
+- **Feed and data safety:** a price outside $100 to $100,000, more than 20% from the last close, or without its own time is dropped. The daily job refuses a close of 0 or more than 12% from the one before and fails at once. Comparisons hide when the closes are old or few.
+- **Offline layer:** the page and its code come from one version's cache, installed all or nothing past the browser cache. A Wi-Fi sign-in page can no longer replace the app's files. A new release reloads the page once, never while something is typed.
+- **Smaller fixes:** the month picker read "Past month" (a wording key written twice), the examples follow the price, an ambiguous "1,200" says why it was not read, a karat chosen on Today reaches the calculators, My gold warns when the phone refuses to save, and nine wording corrections.
+- **Not changed, for the owner to decide:** whether the headline should say "gold value" instead of "gold price" (W1), and alerts when the news line, forecasts or exchange rates stop arriving (R10).
+
 ## The bangles crop, the daily close and the news job (2026-11-28)
 Tests: 151 passing. Offline cache v18.
 - **Photo crop:** the Buy & sell band is 3:1 and shows half of the 3:2 photo's height. The centred crop cut off the tops of the bangles (the owner's screenshot, 2026-11-28). The band now frames the photo from 35% down (`object-position: 50% 35%`), so the bangles sit inside it with dark space above and the start of their reflection below. Measured on screenshots at 360, 390 and 430 px in Arabic and English: on the live site before the fix, gold touched the band's top row in all six. After it, the gold starts 14.5 to 17.5 px below the top.

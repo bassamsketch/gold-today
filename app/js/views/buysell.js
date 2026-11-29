@@ -1,4 +1,4 @@
-import { offerCheck, priceCheck, parseNumber } from '../calc.js';
+import { offerCheck, priceCheck, parseNumber, ambiguousComma, examplePrice, exampleOffer } from '../calc.js';
 import { formatNum } from '../price.js';
 import { MAX_PRICE } from '../config.js';
 import { lastPriceText } from '../i18n.js';
@@ -20,6 +20,7 @@ export const PRICE_VIEW = {
   under: { head: 'pcHeadUnder', tip: 'pcTipUnder', icon: ICON.low },
 };
 export const OFFER_VIEW = {
+  over: { head: 'offerHeadOver', note: 'offerNoteOver', tip: 'offerTipOver', icon: ICON.low }, // far above the gold value: not good news, a number to check
   above: { head: 'offerHeadAbove', note: 'offerNoteAbove', tip: 'offerTipAbove', icon: ICON.good },
   close: { head: 'offerHeadClose', note: 'offerNoteClose', tip: 'offerTipClose', icon: ICON.good },
   usual: { head: 'offerHeadUsual', note: 'offerNoteUsual', tip: 'offerTipUsual', icon: ICON.fair },
@@ -47,6 +48,7 @@ export function mount(app) {
     offerAmount: $('offer-amount'), offerAmountErr: $('offer-amount-err'), offerResult: $('offer-result'), verdictO: $('offer-verdict'),
     offerMoney: $('offer-money'), offerPrompt: $('offer-prompt'), offerNoPrice: $('offer-noprice'), offerStale: $('offer-stale'),
     offerBox: $('offer-box'), offerIcon: $('offer-icon'), offerNote: $('offer-note'), offerTip: $('offer-tip'),
+    offerMore: $('offer-more'), offerBasis: $('offer-basis'),
     conv: $('pc-conv'), places: $('places'),
     pcClear: $('pc-clear'), ocClear: $('oc-clear'),
   };
@@ -60,10 +62,13 @@ export function mount(app) {
   const setErr = (input, err, on) => {
     err.hidden = !on;
     input.setAttribute('aria-invalid', String(on));
+    // "1,200" could be 1200 or 1.2: the message says why it was not read, not that it is out of range
+    err.textContent = app.t(on && ambiguousComma(input.value) ? 'badComma' : err.dataset.t);
   };
-  const money = (node, unit, v) => {
-    node.textContent = formatNum(v, 0);
-    unit.textContent = app.t('rialWord', v);
+  // whole rials, or a tenth of a rial for a small piece (dp = 1); after a decimal the unit takes its plain form
+  const money = (node, unit, v, dp = 0) => {
+    node.textContent = formatNum(v, dp);
+    unit.textContent = app.t('rialWord', dp ? 100 : v);
   };
   // a Clear button stands beside each example once any box holds a number; the example button never changes
   // one way to give the price: the full price the shop asks (the rate-and-making route is gone, owner 2026-11-26)
@@ -91,15 +96,16 @@ export function mount(app) {
     el.pcBox.dataset.verdict = r.position;
     el.pcIcon.innerHTML = v.icon;
     el.verdict.textContent = app.t(v.head);
-    el.pcMoney.textContent = app.t('pcMoney', r.gold, Math.round(r.extra) + 0);
-    el.pcNote.textContent = under ? app.t('pcNoteUnder') : app.t('pcNote', r.bar, r.position, r.usual[0], r.usual[1]);
-    el.pcTip.textContent = app.t(r.bar && v.tipBar ? v.tipBar : v.tip);
+    el.pcMoney.textContent = app.t('pcMoney', r.gold, r.shown, r.dp);
+    el.pcNote.textContent = !under ? app.t('pcNote', r.bar, r.position, r.usual[0], r.usual[1], r.dp)
+      : r.under === 'vat' ? app.t('pcNoteUnderVat', r.vat, r.dp) : app.t('pcNoteUnder');
+    el.pcTip.textContent = app.t(r.far ? (r.bar ? 'pcTipFarBar' : 'pcTipFar') : r.bar && v.tipBar ? v.tipBar : v.tip);
     el.more.hidden = under;
     if (!under) {
       el.why.textContent = app.t(r.bar ? 'pcWhyBar' : 'pcWhy', r.extraPct * 100);
       el.basis.textContent = app.t(r.bar ? 'pcBarBasis' : 'pcBasis');
     }
-    money(el.back, el.backU, r.back);
+    money(el.back, el.backU, r.back, r.dp);
     el.per100.hidden = r.per100 == null;
     if (r.per100 != null) el.per100.textContent = app.t('pcPer100', r.per100);
     // shopping stays in rials; one line shows the price in the display currency (design 9)
@@ -133,9 +139,10 @@ export function mount(app) {
     el.offerBox.dataset.verdict = res.verdict;
     el.offerIcon.innerHTML = v.icon;
     el.verdictO.textContent = app.t(v.head);
-    el.offerMoney.textContent = app.t('offerMoney', res.value, res.diff, res.dir); // in rials, not a percent (U3)
-    el.offerNote.textContent = app.t(v.note, res.usual[0], res.usual[1]);
+    el.offerMoney.textContent = app.t('offerMoney', res.value, res.diff, res.dir, res.dp); // in rials, not a percent (U3)
+    el.offerNote.textContent = app.t(v.note, res.usual[0], res.usual[1], res.dp);
     el.offerTip.textContent = app.t(v.tip);
+    el.offerBasis.textContent = app.t('offerBasis', res.cut[0], res.cut[1], res.bar); // where the usual range comes from, folded
     const bp = price();
     el.offerStale.hidden = !bp?.old; // as the price check says it (BR3)
     if (bp?.old) el.offerStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
@@ -196,10 +203,12 @@ export function mount(app) {
     syncSelectors();
     renderPrice();
   }
+  // the examples follow today's price, so they always show the ordinary case (they sat on the edge of a band)
   function showPcExample() {
-    el.pcGrams.value = '20';
-    el.pcPrice.value = '950.000';
-    pcK = 22;
+    const ex = examplePrice(live());
+    el.pcGrams.value = String(ex.grams);
+    el.pcPrice.value = `${ex.price}.000`;
+    pcK = ex.karat;
     pcExampleOn = true;
     syncSelectors();
     renderPrice();
@@ -233,6 +242,7 @@ export function mount(app) {
   });
 
   function clearOc() {
+    el.offerMore.open = false;
     el.offerGrams.value = el.offerAmount.value = '';
     offerK = app.state.karat;
     ocExampleOn = false;
@@ -258,9 +268,10 @@ export function mount(app) {
     el.ocExample.focus();
   });
   el.ocExample.addEventListener('click', () => {
-    el.offerGrams.value = '20';
-    el.offerAmount.value = '780.000';
-    offerK = 22;
+    const ex = exampleOffer(live());
+    el.offerGrams.value = String(ex.grams);
+    el.offerAmount.value = `${ex.offer}.000`;
+    offerK = ex.karat;
     ocExampleOn = true;
     syncSelectors();
     renderOffer();
@@ -278,6 +289,14 @@ export function mount(app) {
   });
   app.on('currency', () => {
     renderPrice();
+  });
+  // a karat chosen on Today carries over to a check whose boxes are still empty (it did only after a reload)
+  app.on('karat', () => {
+    if (!pcFilled()) pcK = app.state.karat;
+    if (!ocFilled()) offerK = app.state.karat;
+    syncSelectors();
+    renderPrice();
+    renderOffer();
   });
   app.on('data', () => {
     renderPlaces();

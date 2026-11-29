@@ -12,6 +12,7 @@ export const MAKING_TYPICAL = { low: 3, high: 6 }; // rials a gram for plain 22 
 export const JEWEL_DEDUCTION = 0.04;   // the middle of DEDUCTION, what shops take when buying jewellery back
 export const BAR = { premiumLow: 0.02, premiumHigh: 0.09, premium: 0.05, deduction: 0.01 }; // small bars (design 6.4)
 export const MAX_PRICE = 1000000;      // the price check refuses larger prices, in rials
+export const USD_RANGE = [100, 100000]; // dollars an ounce: a number outside this is not a gold price
 export const FEED_URL = 'https://api.gold-api.com/price/XAU';
 export const POLL_MS = 10000;
 export const BACKOFF_MS = 60000;

@@ -17,6 +17,7 @@ const DAY = 864e5;
 const CLOSE_HOUR = 21;
 const BARS = 1440, BAR_BYTES = 24;
 const OVERDUE = 2 * DAY;
+const MAX_DAY_MOVE = 0.12; // gold's largest one-day moves on record are under this
 const DUKASCOPY = 'https://datafeed.dukascopy.com/datafeed/XAUUSD';
 const closeAt = (day) => Date.parse(`${day}T${CLOSE_HOUR}:00:00Z`);
 
@@ -109,6 +110,14 @@ export async function run({ history, now, fetchCandles, liveUsd }) {
       if (+now - closeAt(day) > OVERDUE) stuck.push(day);
       continue;
     }
+    // a close of 0, or far from the close before it, is a broken source, not a price: it is not saved, and the
+    // alarm goes at once so the owner can set the day by hand
+    const before = history.daily.filter((x) => x.d < day).at(-1)?.c;
+    if (!(usd > 0) || (before > 0 && Math.abs(usd / before - 1) > MAX_DAY_MOVE)) {
+      log.push(`${day}: ${round2(usd)} is not a believable close after ${before}, not saved`);
+      stuck.push(day);
+      continue;
+    }
     history = appendClose(history, { usd, at: new Date(closeAt(day)) });
     saved.push(day);
     log.push(`close ${day} = ${round2(usd)} (from ${day === closeDay(now) ? 'the live feed' : 'Dukascopy'})`);
@@ -138,13 +147,16 @@ async function dukascopyCandles(day) {
   throw err;
 }
 
-/** The live price, only when the feed's own time is on `day` (a holiday's feed still shows the day before). */
-async function feedUsd(day) {
+/** Whether a feed price is from the last half hour: a feed stalled since the morning is not the 21:00 close. */
+export const feedIsCurrent = (price, now) => now - price.updatedAt <= 30 * 60e3 && price.updatedAt - now <= 5 * 60e3;
+
+/** The live price, only when the feed's own time is current (a holiday's or a stalled feed shows an older one). */
+async function feedUsd() {
   const res = await fetch(FEED_URL, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`the live feed answered HTTP ${res.status}`);
   const price = parseFeed(await res.json());
   if (!price) throw new Error('the live feed gave no usable price');
-  if (new Date(price.updatedAt).toISOString().slice(0, 10) !== day) throw new Error(`the live price is from ${new Date(price.updatedAt).toISOString()}`);
+  if (!feedIsCurrent(price, Date.now())) throw new Error(`the live price is from ${new Date(price.updatedAt).toISOString()}`);
   return price.usd;
 }
 

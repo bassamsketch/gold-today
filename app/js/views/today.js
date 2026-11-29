@@ -2,7 +2,7 @@ import { gramPrice } from '../price.js';
 import { KARATS, TOLA_G } from '../config.js';
 import { liveStatus } from '../time.js';
 import { yearShareBelow, tierOf, hintOf, newsVisible, compareClose } from '../history.js';
-import { startLive } from '../live.js';
+import { startLive, plausible, steadyPrice } from '../live.js';
 import { agoText, dayMonth, lastPriceText, closeDay, newsText } from '../i18n.js';
 import { odometer } from '../ui/odometer.js';
 import { syncKarats, setKaratText } from '../ui/karats.js';
@@ -36,7 +36,9 @@ export function mount(app) {
   function renderCaption(s) {
     const k = app.state.karat;
     // "now" while live or loading, "last price" for a delayed or weekend price, neither when there is none (TD11)
-    const key = s === 'none' ? 'perGram' : ['live', 'recent', 'loading'].includes(s) ? 'perGramNow' : 'lastGram';
+    // while the first answer is awaited, an old saved price is not captioned "now" (review, 2026-11-29)
+    const nowish = s === 'live' || s === 'recent' || (s === 'loading' && !best()?.old);
+    const key = s === 'none' ? 'perGram' : nowish ? 'perGramNow' : 'lastGram';
     setKaratText(el.cap, app.t(key, k), app.t('karatN', k));
     el.skel.hidden = has() || s !== 'loading';
     el.missing.hidden = has() || s === 'loading';
@@ -109,7 +111,8 @@ export function mount(app) {
   }
 
   function renderYear() {
-    const share = has() && app.data.history ? yearShareBelow(app.data.history.daily, usd(), new Date()) : null;
+    // only from a full, fresh year of closes and a price of the last few days: "today" must be true
+    const share = has() && app.data.history ? yearShareBelow(app.data.history.daily, usd(), new Date(), shownAt() ?? Date.now()) : null;
     el.year.hidden = share == null;
     if (share == null) return;
     const tier = tierOf(share);
@@ -177,8 +180,12 @@ export function mount(app) {
   }
 
   let live = null;
-  const onPrice = (p) => {
-    app.price = { ...p, fetchedAt: Date.now() };
+  const onPrice = (next) => {
+    const now = Date.now(), last = app.data.history?.daily?.at(-1);
+    // a price that cannot be a gold price is dropped: the last good one stays and ages into "delayed"
+    if (!plausible(next.usd, { close: last?.c ?? null, closeAt: last ? Date.parse(`${last.d}T21:00:00Z`) : null, now })) return;
+    const p = steadyPrice(app.state.last, next, now); // one figure while trading is shut
+    app.price = { ...p, fetchedAt: now };
     app.state.last = { usd: p.usd, updatedAt: p.updatedAt };
     app.persist();
     app.emit('price');

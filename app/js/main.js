@@ -38,8 +38,14 @@ export const app = {
     }
   },
   t: (key, ...args) => t(state.lang, key, ...args),
+  saved: true, // false when the last save did not reach the phone's storage
   persist() {
-    save(state, storage);
+    const ok = save(state, storage);
+    if (ok !== app.saved) {
+      app.saved = ok;
+      app.emit('saved');
+    }
+    return ok;
   },
   setLang(lang) {
     state.lang = lang;
@@ -129,13 +135,26 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-lang-toggle]')) app.setLang(state.lang === 'ar' ? 'en' : 'ar');
 });
 
+let dataAt = 0;
 async function loadData() {
   const names = ['history', 'forecasts', 'why', 'places', 'rates'];
   const files = await Promise.all(
     names.map((n) => fetch(`data/${n}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)),
   );
-  names.forEach((n, i) => { app.data[n] = files[i]; });
+  // a file that failed to load never replaces one already in hand
+  names.forEach((n, i) => { if (files[i] != null || app.data[n] == null) app.data[n] = files[i]; });
+  dataAt = Date.now();
 }
+
+// An app left open on the home screen for days kept the closes and the news of the day it was opened
+// (review, 2026-11-29): back on screen after an hour, the data files are read again.
+const DATA_MAX_AGE = 3600e3;
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !app.dataReady || Date.now() - dataAt < DATA_MAX_AGE) return;
+  navigator.serviceWorker?.getRegistration?.().then((r) => r?.update()).catch(() => {}); // and look for a new release
+  await loadData();
+  app.emit('data');
+});
 
 const VIEWS = ['./views/today.js', './views/mygold.js', './views/future.js', './views/buysell.js', './ui/share.js', './ui/currency.js', './install.js'];
 

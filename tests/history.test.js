@@ -13,19 +13,36 @@ test('lastClose accepts Friday as yesterday on Monday', () => {
   assert.equal(lastClose([{ d: '2026-11-27', c: 3500 }], new Date('2026-11-30T10:00:00Z')).d, '2026-11-27');
 });
 
+// n closes on consecutive days ending on `end`, rising from `first` by one each day
+const closes = (n, end, first = 4000) => Array.from({ length: n }, (_, i) => ({ d: new Date(Date.parse(`${end}T00:00:00Z`) - (n - 1 - i) * 864e5).toISOString().slice(0, 10), c: first + i }));
+
 test('year share, tiers and hints', () => {
   const now = new Date('2026-11-25T10:00:00Z');
-  const daily = Array.from({ length: 100 }, (_, i) => ({ d: new Date(Date.UTC(2026, 7, 1) + i * 864e5).toISOString().slice(0, 10), c: 4000 + i }));
+  const daily = closes(200, '2026-11-24');
   assert.equal(yearShareBelow(daily, 3500, now), 0);
-  assert.equal(yearShareBelow(daily, 4050, now), 0.5);
+  assert.equal(yearShareBelow(daily, 4100, now), 0.5);
   assert.deepEqual([0.05, 0.2, 0.5, 0.8, 0.95].map(tierOf), [0, 1, 2, 3, 4]);
   assert.deepEqual([0, 1, 2, 3, 4].map(hintOf), [0, 0, 1, 2, 2]);
 });
 
 test('year share ignores closes older than 365 days', () => {
   const now = new Date('2026-11-25T10:00:00Z');
-  const daily = [{ d: '2025-11-01', c: 1000 }, { d: '2026-11-01', c: 5000 }];
+  const daily = [{ d: '2025-11-01', c: 1000 }, ...closes(200, '2026-11-24', 5000)];
   assert.equal(yearShareBelow(daily, 4000, now), 0);
+});
+
+// One close alone said "cheaper than almost every day in the past 12 months", and so did closes that had stopped
+// months before (independent review, 2026-11-29).
+test('the year comparison needs a year of closes that reaches this week, and a price from the last few days', () => {
+  const now = new Date('2026-11-25T10:00:00Z');
+  assert.equal(yearShareBelow([{ d: '2026-11-24', c: 5000 }], 3650, now), null);
+  assert.equal(yearShareBelow(closes(149, '2026-11-24'), 3650, now), null);
+  assert.equal(yearShareBelow(closes(300, '2026-06-30'), 3650, now), null); // the closes stopped in June
+  assert.equal(yearShareBelow(closes(300, '2026-11-17'), 3650, now), null); // eight days without a close
+  assert.equal(yearShareBelow(closes(300, '2026-11-20'), 3650, now), 0); // a long weekend is fine
+  // a price from five days ago is not "today"
+  assert.equal(yearShareBelow(closes(300, '2026-11-24'), 3650, now, +now - 5 * 864e5), null);
+  assert.equal(yearShareBelow(closes(300, '2026-11-24'), 3650, now, +now - 3 * 864e5), 0);
 });
 
 test('the news line shows until the next trading day has passed', () => {
@@ -56,4 +73,12 @@ test('the change line compares with the close before the price, and says when th
   // Tuesday: against Monday's close, yesterday
   assert.deepEqual(compareClose(daily, muscat('2026-12-01T10:00:00Z'), muscat('2026-12-01T10:00:00Z')), { d: '2026-11-30', c: 3470, yesterday: true });
   assert.equal(compareClose([], Date.now(), Date.now()), null);
+});
+
+test('a news line dated in the future, or with an impossible date, is not shown (review, 2026-11-29)', () => {
+  const now = new Date('2026-11-29T10:00:00Z');
+  assert.equal(newsVisible('2099-01-01', now), false);
+  assert.equal(newsVisible('2026-13-45', now), false);
+  assert.equal(newsVisible('2026-11-31', now), false);
+  assert.equal(newsVisible('2026-11-27', now), true);
 });

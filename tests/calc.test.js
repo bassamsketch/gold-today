@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumber, pieceCost, offerCheck, priceCheck, jewelleryVsBar } from '../app/js/calc.js';
+import { parseNumber, pieceCost, offerCheck, priceCheck, jewelleryVsBar, examplePrice, exampleOffer, ambiguousComma } from '../app/js/calc.js';
 import { gramPrice } from '../app/js/price.js';
 
 const near = (a, b, tol = 0.05) => Math.abs(a - b) <= tol;
@@ -56,8 +56,63 @@ test('priceCheck judges the whole rials the box shows: the extra against the usu
   assert.equal(at(gold + usual[0] - 1).position, 'below');
   assert.equal(at(gold + usual[1]).position, 'within');
   assert.equal(at(gold + usual[1] + 1).position, 'above');
-  assert.equal(at(gold - 0.3).position, 'below'); // shows as the gold's own value, not "under"
+  assert.equal(at(gold - 0.3).under, 'vat'); // shows as the gold's own value, so not "below the gold"
   assert.equal(at(gold - 2).position, 'under');
+  assert.equal(at(gold - 2).under, 'gold');
+});
+
+// The buying check called every price from the gold's own value up to the usual extra "A good price", even one
+// that the 5% VAT alone would exceed (independent review, 2026-11-29).
+test('a jewellery price that 5% VAT alone would exceed is unusual, not good', () => {
+  const at = (price) => priceCheck({ grams: 20, karat: 22, price }, 3650);
+  const gold = 20 * gramPrice(3650, 22), vat = Math.round(gold * 0.05);
+  for (const price of [gold + 1, gold * 1.024, gold + vat - 1]) {
+    const r = at(price);
+    assert.equal(r.position, 'under', String(price));
+    assert.equal(r.under, 'vat');
+    assert.equal(r.vat, vat);
+    assert.equal(r.per100, null);
+  }
+  assert.equal(at(gold + vat).position, 'below'); // from the VAT up to the usual extra: a good price
+  // a bar or coin can sell without VAT, so only a price under the gold itself is unusual
+  const bar = priceCheck({ grams: 20, karat: 24, price: 20 * gramPrice(3650, 24) * 1.005, bar: true }, 3650);
+  assert.equal(bar.position, 'below');
+});
+
+test('a small piece is judged to a tenth of a rial, so whole-rial rounding cannot hide the answer', () => {
+  const gold = 0.1 * gramPrice(3650, 18); // about 3.4 rials
+  const r = priceCheck({ grams: 0.1, karat: 18, price: gold * 0.9 }, 3650);
+  assert.equal(r.dp, 1);
+  assert.equal(r.shown, -0.3);
+  assert.equal(r.position, 'under'); // it read "A normal price"
+  assert.equal(priceCheck({ grams: 20, karat: 22, price: 950 }, 3650).dp, 0);
+  const o = offerCheck({ grams: 0.1, karat: 22, offer: 0.1 * gramPrice(3650, 22) * 0.9 }, 3650);
+  assert.equal(o.dp, 1);
+  assert.equal(o.verdict, 'low'); // 10% under the gold value read "A good offer"
+  assert.deepEqual(o.usual, [0.1, 0.2]);
+});
+
+test('the offer check uses the same deduction as My gold: about 1% for 24 karat, 2% to 6% for jewellery', () => {
+  const value = 10 * gramPrice(3650, 24);
+  const at = (f) => offerCheck({ grams: 10, karat: 24, offer: value * f }, 3650);
+  assert.deepEqual(at(0.97).usual, [Math.round(value * 0.005), Math.round(value * 0.015)]);
+  assert.equal(at(0.97).verdict, 'low'); // 3% under read "A fair offer", while My gold says shops pay 98.5% to 99.5%
+  assert.equal(at(0.99).verdict, 'usual');
+  assert.equal(at(0.997).verdict, 'close');
+  assert.deepEqual(at(0.97).cut, [0.5, 1.5]); // in percent, for the details line
+  const jewel = offerCheck({ grams: 10, karat: 22, offer: 10 * gramPrice(3650, 22) * 0.97 }, 3650);
+  assert.equal(jewel.verdict, 'usual');
+  assert.deepEqual(jewel.cut, [2, 6]);
+});
+
+test('with both separators the last one is the decimal point, and a thousands mark sits before three digits', () => {
+  assert.equal(parseNumber('1.234,5'), 1234.5); // was read as 1.2345
+  assert.equal(parseNumber('3.500,00'), 3500);
+  assert.equal(parseNumber('1,234.5'), 1234.5);
+  assert.equal(parseNumber('1.200.000,5'), 1200000.5);
+  assert.equal(parseNumber('1,2.5'), null);
+  assert.equal(parseNumber('1٬5'), null); // was read as 15
+  assert.equal(parseNumber('١٬٢٠٠٫٥'), 1200.5);
 });
 
 test('priceCheck has no per-100 figure when the price is under the gold value', () => {
@@ -108,6 +163,36 @@ test('offerCheck verdicts', () => {
   assert.deepEqual([400, 390, 380, 360].map(v), ['above', 'close', 'usual', 'low']);
 });
 
+// The owner's case (2026-11-29): 38 g of 24 karat is worth about 1,715 rials at $3,650 an ounce, and an offer of
+// 3,000 rials was called "An excellent offer". Every offer above the gold value was, up to 999,999 rials.
+test('an offer well above the gold value is unusual, never excellent', () => {
+  const at = (offer) => offerCheck({ grams: 38, karat: 24, offer }, 3650);
+  assert.equal(at(3000).verdict, 'over');
+  assert.equal(at(999999).verdict, 'over');
+  assert.equal(at(3000).dir, 'above'); // the money line still says how far above
+  // "excellent" only up to what shops usually take off at least (2%), on the other side of the gold value
+  const value = 38 * gramPrice(3650, 24), lo = Math.round(value * 0.02);
+  assert.equal(at(value + lo).verdict, 'above');
+  assert.equal(at(value + lo + 1).verdict, 'over');
+});
+
+test('the offer verdicts rise in order and then stop at unusual, for every karat and weight', () => {
+  const order = ['low', 'usual', 'close', 'above', 'over'];
+  for (const karat of [24, 22, 21, 18]) {
+    for (const grams of [0.1, 1, 7.5, 38, 250, 5000]) {
+      const value = grams * gramPrice(3650, karat);
+      let last = 0;
+      for (let f = 0.02; f <= 30; f *= 1.07) {
+        const offer = Math.min(value * f, 1000000); // the largest amount the box accepts
+        const rank = order.indexOf(offerCheck({ grams, karat, offer }, 3650).verdict);
+        assert.ok(rank >= last, `${grams} g of ${karat} karat at ${f.toFixed(2)} times the value`);
+        last = rank;
+      }
+      assert.equal(order[last], 'over', `${grams} g of ${karat} karat`);
+    }
+  }
+});
+
 test('extreme inputs return null instead of NaN', () => {
   assert.equal(pieceCost({ grams: 0, karat: 22, rate: null, making: 0, mode: 'perGram' }, 3470), null);
   assert.equal(pieceCost({ grams: 10, karat: 22, rate: null, making: -1, mode: 'perGram' }, 3470), null);
@@ -151,4 +236,36 @@ test('the offer check gives the difference in rials and its direction (U3)', () 
   assert.ok(Math.abs(at(value - 29.3).diff - 29.3) < 1e-9);
   assert.equal(at(value + 4).dir, 'above');
   assert.equal(at(value - 0.2).dir, 'same'); // under half a rial shows as no difference
+});
+
+test('a price of more than twice the gold value is marked, so the tip can ask for the numbers to be checked', () => {
+  const gold = 10 * gramPrice(3650, 22);
+  assert.equal(priceCheck({ grams: 10, karat: 22, price: 100000 }, 3650).far, true); // read only "A high price"
+  assert.equal(priceCheck({ grams: 10, karat: 22, price: gold * 2.1 }, 3650).far, true);
+  assert.equal(priceCheck({ grams: 10, karat: 22, price: gold * 1.5 }, 3650).far, false);
+  assert.equal(priceCheck({ grams: 10, karat: 22, price: gold * 1.5 }, 3650).position, 'above');
+});
+
+// The examples used fixed amounts (950 and 780 rials for 20 g), which sat on the edge of a band: the selling
+// example read "A fair offer" at one price and "A low offer" a moment later (browser QA, 2026-11-29).
+test('the examples follow the price, so they always show the ordinary case', () => {
+  for (const usd of [1200, 2500, 3650, 3668.5, 5400, 9000]) {
+    const p = examplePrice(usd), o = exampleOffer(usd);
+    assert.equal(priceCheck(p, usd).position, 'within', `price example at ${usd}`);
+    assert.equal(offerCheck(o, usd).verdict, 'usual', `offer example at ${usd}`);
+    assert.equal(p.price, Math.round(p.price));
+    assert.equal(o.offer, Math.round(o.offer));
+  }
+  assert.deepEqual([examplePrice(3650).grams, examplePrice(3650).karat], [20, 22]);
+  assert.deepEqual(examplePrice(null), { grams: 20, karat: 22, price: 950 }); // without a price, the old figures
+  assert.deepEqual(exampleOffer(null), { grams: 20, karat: 22, offer: 780 });
+});
+
+test('a number with a comma before three digits is ambiguous, and says so', () => {
+  assert.equal(ambiguousComma('1,200'), true);
+  assert.equal(ambiguousComma('950،500'), true);
+  assert.equal(ambiguousComma(' ١٬٢٠٠ '), false);
+  assert.equal(ambiguousComma('12,5'), false);
+  assert.equal(ambiguousComma('1,200,000'), false);
+  assert.equal(ambiguousComma('abc'), false);
 });

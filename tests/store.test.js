@@ -36,3 +36,17 @@ test('the display currency defaults to rials and refuses unknown codes', () => {
   assert.equal(load(memory([['goldToday', JSON.stringify({ currency: 'LBP' })]])).currency, 'LBP');
   assert.equal(load(memory([['goldToday', JSON.stringify({ currency: 'XYZ' })]])).currency, 'OMR');
 });
+
+test('a saved last price must be a real price (review, 2026-11-29)', () => {
+  const withLast = (last) => load(memory([['goldToday', JSON.stringify({ v: 1, last })]])).last;
+  assert.deepEqual(withLast({ usd: 3650, updatedAt: 1795608000000 }), { usd: 3650, updatedAt: 1795608000000 });
+  assert.equal(withLast({ usd: 0, updatedAt: 1795608000000 }), null);
+  assert.equal(withLast({ usd: -5, updatedAt: 1795608000000 }), null);
+  assert.equal(withLast({ usd: 1e12, updatedAt: 1795608000000 }), null);
+});
+
+test('save says whether the state was stored, so My gold can warn when it was not (review, 2026-11-29)', () => {
+  assert.equal(save({ v: 1 }, memory([])), true);
+  assert.equal(save({ v: 1 }, { setItem: () => { throw new Error('QuotaExceededError'); } }), false);
+  assert.equal(save({ v: 1 }, undefined), false);
+});

@@ -71,7 +71,7 @@ export function mount(app) {
     el.moves.hidden = wk == null && mo == null; // no empty strip at the foot of the answer box
     if (wk != null) el.weekV.textContent = app.t('moveBy', wk * 100);
     if (mo != null) el.monthV.textContent = app.t('moveBy', mo * 100);
-    const share = yearShareBelow(h.daily, live, at);
+    const share = yearShareBelow(h.daily, live, new Date(), bp.at);
     el.mood.hidden = share == null;
     if (share != null) el.mood.textContent = app.t(`mood${tierOf(share)}`);
     el.today.textContent = app.money.fmt(g(live), 'short');

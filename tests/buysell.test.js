@@ -14,7 +14,7 @@ test('the Clear button shows beside the example once any box holds a number', ()
 });
 
 test('every offer verdict has a headline, a note, a tip and an icon, in both languages', () => {
-  for (const verdict of ['above', 'close', 'usual', 'low']) {
+  for (const verdict of ['over', 'above', 'close', 'usual', 'low']) {
     const v = OFFER_VIEW[verdict];
     assert.ok(v && v.icon, verdict);
     for (const key of [v.head, v.note, v.tip]) {

@@ -1,4 +1,6 @@
 const HOUR = 3600e3;
+/** A price dated more than this far ahead of the phone's clock has an unknown age. */
+export const AHEAD = 5 * 60e3;
 const utcYmd = (t) => new Date(t).toISOString().slice(0, 10);
 
 // the n-th Sunday of a month (1-12), as a day of the month
@@ -26,6 +28,18 @@ export function isMarketClosed(now) {
   if (day === 5 && h >= close) return true;
   if (day === 0 && h < close + 1) return true;
   return false;
+}
+
+/** The Friday (YYYY-MM-DD) whose close began the weekend closure that `now` is in, or was last in. */
+export function closedFriday(now) {
+  const d = new Date(now);
+  return utcYmd(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 2) % 7)));
+}
+
+/** When that closure began: the New York close on that Friday. */
+export function closedSince(now) {
+  const fri = closedFriday(now);
+  return Date.parse(`${fri}T00:00:00Z`) + closeHourUtc(fri) * HOUR;
 }
 
 /** The trading session a moment belongs to, as YYYY-MM-DD: after the New York close it is the next day's. */
@@ -56,5 +70,6 @@ export function liveStatus({ price, updatedAt, fetchedAt = null, now, startedAt 
   if (starting) return 'loading';
   if (updatedAt == null || now - updatedAt > 15 * 60e3) return 'delayed';
   if (fetchedAt != null && now - fetchedAt <= 30e3) return 'live';
-  return 'recent';
+  // a time ahead of the phone's clock means the clock is wrong, so the price's age is unknown (review, 2026-11-29)
+  return updatedAt - now > AHEAD ? 'delayed' : 'recent';
 }
