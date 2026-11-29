@@ -1,11 +1,11 @@
 import { gramPrice } from './price.js';
-import { DEDUCTION, KARATS, BAR, MAX_PRICE } from './config.js';
+import { DEDUCTION, CUTS, KARATS, MAX_PRICE } from './config.js';
 
-// 24 karat counts as a bar or coin, which shops buy back about 1% under its gold value (0.5-1.5%), the figure the
-// price check uses (MG3). Jewellery loses 2-6%.
-const CUT_24 = { low: BAR.deduction / 2, high: BAR.deduction * 1.5 };
-/** What shops take off the gold value when they buy a piece of this karat, as { low, high } fractions. */
-export const cutOf = (karat) => (karat === 24 ? CUT_24 : DEDUCTION);
+/**
+ * What shops keep of the gold value when they buy a piece of this karat, as { low, high } fractions: 1% to 3% of
+ * 24 karat (bars and coins), 2% to 6% of 22 and 21 karat, 3% to 9% of 18 karat (MG3; Oman figures of Nov 2026).
+ */
+export const cutOf = (karat) => CUTS[karat] || DEDUCTION;
 
 /** A price paid, in rials: 1 to 1,000,000, the price check's own ceiling (MG7). */
 export const okPaid = (v) => Number.isFinite(v) && v >= 1 && v <= MAX_PRICE;

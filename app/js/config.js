@@ -6,11 +6,19 @@ export const PEGS = { USD: 1, OMR: OMR_PER_USD, AED: 3.6725 }; // per US dollar,
 export const TOLA_G = 11.6638;         // grams in one tola
 export const KARATS = [24, 22, 21, 18];
 export const DEFAULT_KARAT = 22;
-export const DEDUCTION = { low: 0.02, high: 0.06 }; // shop buy-back deduction range (estimate)
+// The ranges below are estimates from what Oman's jewellers and price guides published in November 2026
+// (docs/research-oman-prices-2026-11-29.md). They are not rules, and shops differ.
+export const DEDUCTION = { low: 0.02, high: 0.06 }; // what shops keep when they buy 22 and 21 karat jewellery back
+export const CUTS = { 24: { low: 0.01, high: 0.03 }, 18: { low: 0.03, high: 0.09 } }; // and of the other karats
 export const VAT = 0.05;               // VAT on jewellery in Oman, on the full price (VAT Law 121/2020)
-export const MAKING_TYPICAL = { low: 3, high: 6 }; // rials a gram for plain 22 karat pieces in Muscat (design 6.4)
-export const JEWEL_DEDUCTION = 0.04;   // the middle of DEDUCTION, what shops take when buying jewellery back
-export const BAR = { premiumLow: 0.02, premiumHigh: 0.09, premium: 0.05, deduction: 0.01 }; // small bars (design 6.4)
+// What a shop adds over the world price of the gold in a piece, in rials a gram, before VAT: its own gram rate
+// (0.6 to 2.4 rials above the world price on 29 Nov 2026) and the making charge together, from plain pieces to
+// fine work. The range is the one an Oman price guide gives over the raw price. With 8 as the top, a 22 karat
+// piece with a making charge of 6 read "A high price" (independent review).
+export const MAKING_TYPICAL = { low: 4, high: 10 };
+// What a bar or coin costs over its gold, by weight: [for bars under this many grams, lowest, highest]. Small bars
+// cost more a gram. Bars and coins of 99% purity or more carry no VAT in Oman.
+export const BAR_PREMIUMS = [[5, 0.06, 0.14], [20, 0.04, 0.09], [100, 0.03, 0.06], [Infinity, 0.02, 0.04]];
 export const MAX_PRICE = 1000000;      // the price check refuses larger prices, in rials
 export const USD_RANGE = [100, 100000]; // dollars an ounce: a number outside this is not a gold price
 export const FEED_URL = 'https://api.gold-api.com/price/XAU';

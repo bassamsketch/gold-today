@@ -153,11 +153,11 @@ export function mount(app) {
     el.pcNote.textContent = app.t('baGuideFair', r.fair[0], r.fair[1], r.bar, dp);
     el.pcTip.textContent = r.position === 'under' ? app.t('baTipUnder')
       : r.position === 'far' || r.position === 'atcost' ? app.t(r.position === 'far' ? 'baTipFar' : 'baTipAtcost', r.gap, r.bar, dp)
-        : app.t({ below: 'baTipBelow', within: 'baTipWithin', above: 'baTipAbove' }[r.position], r.gap, dp);
+        : app.t({ below: 'baTipBelow', within: 'baTipWithin', above: 'baTipAbove' }[r.position], r.gap, dp, r.upper);
     // folded: how the making compares, where the range comes from, and what comes back on a sale
     el.why.hidden = r.bar;
-    if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram) : app.t('baWhyNone');
-    el.basis.textContent = app.t(r.bar ? 'baBarBasis' : 'baBasis');
+    if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram, r.typical[0], r.typical[1]) : app.t('baWhyNone', r.typical[0], r.typical[1]);
+    el.basis.textContent = r.bar ? app.t('baBarBasis', r.band[0], r.band[1]) : app.t('baBasis');
     money(el.back, el.backU, r.back, dp);
     el.per100.textContent = app.t('pcPer100', Math.round((r.back / r.paid) * 100));
     // shopping stays in rials; one line shows the price in the display currency (design 9)
@@ -209,7 +209,8 @@ export function mount(app) {
     );
     el.offerNote.textContent = app.t('saGuideFair', res.fair[0], res.fair[1], dp);
     el.offerTip.textContent = app.t(v.tip, res.gap, dp);
-    el.offerBasis.textContent = app.t('offerBasis', res.cut[0], res.cut[1], res.bar); // where the usual range comes from, folded
+    // folded: where the usual range comes from, and that an exchange for new jewellery often gives more
+    el.offerBasis.textContent = `${app.t('offerBasis', res.cut[0], res.cut[1], res.bar)} ${app.t('saExchange')}`;
     const bp = price();
     el.offerStale.hidden = !bp?.old; // as the price check says it (BR3)
     if (bp?.old) el.offerStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
