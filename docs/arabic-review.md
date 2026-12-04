@@ -72,7 +72,7 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | col10g | 10 جرامات | 10 grams |
 | listSep | ،  | ,  |
 | gramsOf | 50 جراماً | 50 grams |
-| gainSame | سعر الشراء 300 ريال (مارس 2019)، دون تغيير حتى الآن | Paid 300 rials in March 2019, no change so far |
+| gainSame | سعر الشراء 300 ريال (مارس 2019)، دون تغيير حتى الآن | Paid 300 rials in مارس 2019, no change so far |
 | totalSame | دون تغيير منذ الشراء | No change since bought |
 | pastAtToday | المبالغ السابقة، مثل سعر الشراء، محسوبة بسعر صرف اليوم. | Past amounts, such as the price paid, use today's exchange rate. |
 | badWhen | يُرجى اختيار السنة مع الشهر، على ألا يكون بعد الشهر الحالي. | Please choose the year with the month, no later than this month. |
@@ -174,63 +174,44 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | worst10 | من اشترى الذهب في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات. | gold bought in July 1980 was 44% lower 10 years later. |
 | pastMethod | بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم. | Month-end prices in US dollars since 1971, before inflation. |
 | plTitle | حاسبة الربح | Profit calculator |
-| plLead | حساب لذهب يُشترى اليوم ويُباع لاحقاً بسعر يُختار هنا، وليس توقعاً. | Sums for gold bought today and sold later, at a price chosen here. Not a forecast. |
 | plOpenFrom | حاسبة الربح: عند البيع لاحقاً | Profit calculator: if sold later |
-| plPaid | السعر المدفوع بالريال | Price paid, in rials |
-| plHint | السعر المعتاد في المحلات اليوم: 965 إلى 1,091 ريالاً. يمكن كتابة السعر الذي طلبه المحل. | A normal shop price today is 965 to 1,091 rials. Type the price the shop asks to use that instead. |
-| plErr | الوزن بالجرام: يُرجى كتابة وزن بين 0.1 و5,000 جرام. | Weight in grams: please enter a weight between 0.1 and 5,000 grams. |
-| plBadPaid | يُرجى كتابة السعر بالأرقام، من 1 إلى 1,000,000 ريال، مثل 950. | Please enter the price in numbers, from 1 to 1,000,000 rials, for example 950. |
-| plIf | إذا صار سعر الجرام 54.9 ريال بعد 3 سنوات | If a gram is 54.9 rials in 3 years |
-| plWin | ربح قدره نحو 26 ريالاً | A profit of about 26 rials |
-| plLoss | خسارة قدرها نحو 236 ريالاً | A loss of about 236 rials |
+| plStep | الخطوة 2 من 3 | Step 2 of 3 |
+| plQ1 | القطعة التي أشتريها | What am I buying? |
+| plPay | السعر الذي أدفعه للقطعة | Price I pay for the piece |
+| plTodayShop | سعر المحلات اليوم | Today's shop price |
+| plOther | سعر آخر | Another price |
+| plAbout | نحو 1,028 ريالاً | about 1,028 rials |
+| plPayIn | سعر القطعة كاملاً بالريال | Price of the whole piece, in rials |
+| plPayPh | سعر القطعة كاملاً | Price of the whole piece |
+| plRialsU | ريال | rials |
+| plBadPaid | يُرجى كتابة السعر بالأرقام، من 1 إلى 1,000,000 ريال، مثل 950 ريالاً. | Please enter the price in numbers, from 1 to 1,000,000 rials, for example 950. |
+| plNext | التالي | Next |
+| plQ2 | عندما أبيع لاحقاً، كم يكون سعر جرام عيار 22؟ | What might a gram of 22 karat be worth when I sell later? |
+| plTodayGold | سعر الذهب اليوم | Today's gold price |
+| plGram | 41.248 ريال | 41.248 rials |
+| plUnit | ريال للجرام، أعلى من سعر اليوم بنسبة 46% | rials a gram, 46% above today |
+| plGramIn | سعر الجرام بالريال | Price of a gram, in rials |
+| plGramPh | السعر | Price |
+| plLess | ريال أقل | One rial less |
+| plMore | ريال أكثر | One rial more |
+| plBadPrice | يُرجى كتابة سعر للجرام بين 1 و1,000 ريال، مثل 55 ريالاً. | Please enter a price for a gram between 1 and 1,000 rials, for example 55. |
+| plSee | عرض النتيجة | See the answer |
+| plBack | رجوع | Back |
+| plQ3 | إذا بعتُ بسعر 60 ريالاً للجرام | If I sell at 60 rials a gram |
+| plQ3Today | إذا بعتُ بسعر اليوم | If I sell at today's price |
+| plWin | أربح نحو 124 ريالاً | I gain about 124 rials |
+| plLoss | أخسر نحو 236 ريالاً | I lose about 236 rials |
 | plEven | لا ربح ولا خسارة | No profit and no loss |
-| plShare | 23.0% من السعر المدفوع | 23.0% of the price paid |
-| plShareRate | 2.5% من السعر المدفوع، أي نحو 0.8% في السنة على هذا المبلغ | 2.5% of the price paid, or about 0.8% a year on that money |
-| plLossWhy | لم يرتفع الذهب بما يكفي لتغطية أجرة المصنعية والضريبة وخصم المحل. | Gold has not risen enough to cover the making charge, the VAT and the shop's cut. |
-| plOwnName | سعر الجرام | The price of a gram |
-| plRateName | الارتفاع في السنة | A rise a year |
-| plPaidFig | السعر المدفوع | Price paid |
-| plPays | ما يدفعه المحل وقتها | A shop would pay |
-| plPayRange | 1,032 إلى 1,076 حسب المحل | 1,032 to 1,076, by shop |
-| plCap | سعر الجرام وقتها | Price of a gram then |
-| plLossZ | خسارة | Loss |
-| plWinZ | ربح | Profit |
-| plBe | يُسترد المبلغ عند | Covers the price paid |
-| plRangeAria | 54.9 ريال للجرام، أعلى من اليوم بـ 33%. ربح قدره نحو 26 ريالاً | 54.9 rials a gram, 33% above today. A profit of about 26 rials |
-| plOwn | أو كتابة السعر | Or type the price |
-| plOwnRate | أو الارتفاع في السنة (%) | Or a rise a year (%) |
-| plBadPrice | يُرجى كتابة سعر للجرام بين 1 و1,000 ريال، مثل 55. | Please enter a price for a gram between 1 and 1,000 rials, for example 55. |
-| plBadRate | يُرجى كتابة نسبة حتى 100، مثل 8. | Please enter a percentage up to 100, for example 8. |
-| plGramNote | سعر الجرام هنا هو سعر الذهب نفسه كما في صفحة اليوم. المحلات تعلن سعراً أعلى قليلاً. | A gram's price here is the gold's own price, as on the Today tab. Shops post a little more. |
-| plYearsT | البيع بعد | Sold after |
-| plPace | ، مع ارتفاع الذهب 10% في السنة | , with gold rising 10% a year |
-| plAtPrice | ، بالسعر المختار | , at the price chosen |
-| plYear | 3 سنوات | 3 years |
-| plPricesT | أسعار للتجربة | Gram prices to try |
-| plToday | سعر اليوم | Today's price |
-| plLo | أدنى توقع للبنوك | Lowest forecast |
-| plHi | أعلى توقع للبنوك | Highest forecast |
-| plOnly | توقع البنك | Bank forecast |
-| plRec | أعلى سعر للذهب | Highest ever |
-| plTWin | ربح 114 | profit 114 |
-| plTLoss | خسارة 236 | loss 236 |
-| plTEven | لا خسارة | no loss |
-| plBanksFor | توقعات البنوك تخص نهاية 2027 فقط. | The banks' forecasts are for the end of 2027 only. |
-| plTagBack | متى يُسترد المبلغ المدفوع | Covering the price paid |
-| plBeSay | حتى يُباع بما دُفع فيه، يلزم أن يرتفع الذهب 30%. | Gold must rise 30% before this sells for what it cost. |
-| plBePast | السعر المدفوع أقل مما يدفعه المحل اليوم، فلا خسارة لو بيع الآن. | The price paid is under what a shop pays today, so selling now would lose nothing. |
-| plBeWhy | أي 53.5 ريال للجرام. أجرة المصنعية والضريبة وخصم المحل عند البيع لا تُسترد. | That is 53.5 rials a gram. The making charge, the VAT and the shop's cut do not come back. |
-| plBeWhyBar | أي 48.0 ريال للجرام. الزيادة في سعر السبيكة وخصم المحل عند البيع لا يُستردان. | That is 48.0 rials a gram. The bar's extra cost and the shop's cut do not come back. |
-| plTagOdds | كم مرة ارتفع الذهب بهذا القدر منذ 1971 | How often gold rose that far since 1971 |
-| plInTen | من 10 | in 10 |
-| plOddsRise | ارتفاع بـ 33% أو أكثر بعد 3 سنوات | A rise of 33% or more after 3 years |
-| plOddsFall | انخفاض بـ 20% أو أكثر بعد 3 سنوات | A fall of 20% or more after 3 years |
-| plOddsSame | السعر نفسه أو أعلى بعد 3 سنوات | The same price or higher after 3 years |
-| plOddsBe | ارتفاع بـ 30% يكفي لاسترداد المبلغ المدفوع بعد 3 سنوات | A 30% rise, enough to cover the price paid, after 3 years |
-| plOddsNote | الأرقام محسوبة من كل شهر، بالدولار قبل احتساب التضخم. ما حدث سابقاً ليس وعداً. | Counted from every month, in dollars before inflation. What happened before is not a promise. |
-| plTagBar | للمقارنة: المبلغ نفسه في سبيكة عيار 24 | Compared with a 24 karat bar |
-| plBarSay | 1,028 ريالاً تشتري سبيكة وزنها نحو 21.9 جرام. لو بيعت في اليوم نفسه، يدفع المحل نحو 1,283 ريالاً، أي ربح قدره 255 ريالاً. | 1,028 rials buy a bar of about 21.9 grams. Sold on the same day, a shop would pay about 1,283 rials: a profit of 255 rials. |
-| plBarWhy | السبيكة بلا أجرة مصنعية وبلا ضريبة، وخصم المحل عند بيعها أقل منه في المشغولات. وهي ذهب للادخار لا للّبس. | A bar carries no making charge and no VAT, and a shop takes a smaller cut than on jewellery. It is gold to keep, not to wear. |
+| plRowPay | أدفع نحو | I pay about |
+| plPaySub | مع المصنعية والضريبة | with making charge and VAT |
+| plRowBack | يدفع لي المحل نحو | A shop pays me about |
+| plBackSub | ثمن الذهب في القطعة 1,200 ريال، يخصم منه المحل نحو 4% | the gold in the piece is worth 1,200 rials, and the shop keeps about 4% |
+| plWhy | المصنعية والضريبة وخصم المحل لا تُسترد. | The making charge, the VAT and the shop's cut are not paid back. |
+| plAmount | 1,152 ريالاً | 1,152 rials |
+| plFact | لا أخسر إذا بلغ سعر جرام الذهب عيار 22 نحو 53.6 ريال أو أكثر. سعره اليوم 41.248 ريال. | I do not lose if a gram of 22 karat gold is worth about 53.6 rials or more. Today it is worth 41.248 rials. |
+| plFrom | يبدأ ربحي إذا بلغ سعر جرام الذهب عيار 22 نحو 53.6 ريال. سعره اليوم 41.248 ريال. | My gain starts when a gram of 22 karat gold is worth about 53.6 rials. Today it is worth 41.248 rials. |
+| plAgain | تجربة سعر آخر | Try another price |
+| plChange | تعديل القطعة | Change what I buy |
 | ago5 | قبل 5 سنوات | 5 years ago |
 | today | اليوم | Today |
 | sources | المصادر | Sources |
@@ -246,17 +227,17 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | curPerGram | مليون ليرة للجرام | million pounds per gram |
 | curPerGramFull | مليون ليرة لبنانية للجرام | million Lebanese pounds per gram |
 | boardIn | بملايين الليرات اللبنانية | In millions of Lebanese pounds |
-| curAria | عملة العرض: درهم إماراتي | undefined: display currency, UAE dirham |
+| curAria | عملة العرض: درهم إماراتي | undefined: display currency, درهم إماراتي |
 | curTitle | العملة | Currency |
 | curCap | سعر جرام عيار 22 اليوم بكل عملة | Today's price per gram of 22 karat in each currency |
 | curShopping | الشراء والبيع والحاسبات بالريال العماني دائماً. | Buying, selling and the calculators always use Omani rials. |
-| curRatesA | الريال والدرهم مربوطان بالدولار. سعر اليورو والليرة بتاريخ 26 نوفمبر 2026 من | The rial and dirham are fixed to the dollar. Euro and pound rates of 26 November 2026, from |
+| curRatesA | الريال والدرهم مربوطان بالدولار. سعر اليورو والليرة بتاريخ 26 نوفمبر 2026 من | The rial and dirham are fixed to the dollar. Euro and pound rates of 26 نوفمبر 2026, from |
 | curRatesB | ، والأرقام السابقة بسعر صرف اليوم. | . Past figures use today's rate. |
 | curLbpNote | الليرة تُعرض بالملايين: 9.427 مليون تعني 9,427,000 ليرة. | Pounds show in millions: 9.427 million means 9,427,000 pounds. |
 | curUnavailable | غير متاح الآن | Not available right now |
 | pricesIn | الأسعار بالدرهم الإماراتي. | Prices in UAE dirhams. |
 | backToRials | العودة إلى الريال | Back to rials |
-| pcConverted | السعر المطلوب بالعملة المختارة: نحو 9,074 درهماً | The asked price in the chosen currency: about 9,074 dirhams |
+| pcConverted | السعر المطلوب بالعملة المختارة: نحو 9,074 درهماً | The asked price in the chosen currency: about 9,074 درهماً |
 | belowRecord | أقل بـ 34% من أعلى سعر وصل إليه | 34% below its highest ever |
 | atRecord | عند أعلى سعر وصل إليه | At its highest ever |
 | nearRecord | قريب جداً من أعلى سعر وصل إليه | Very close to its highest ever |
@@ -310,7 +291,7 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | pcPrompt | بعد كتابة الوزن يظهر ثمن الذهب والسعر المعتاد، وبعد كتابة سعر المحل تظهر المقارنة. | Enter the weight to see what the gold costs and a normal price. Add the shop's price to compare it. |
 | offerAmount | المبلغ الذي يعرض المحل دفعه مقابل الذهب، بالريال | What the shop offers to pay for the gold, in rials |
 | offerMoney | قيمة الذهب اليوم نحو 809 ريالات، والعرض أقل منها بـ 29 ريالاً. | Today's gold value is about 809 rials, and the offer is 29 rials below it. |
-| staleUse | آخر سعر: الخميس 4:57 م. الأرقام هنا محسوبة به. | Last price: Thursday 4:57 pm. These figures use it. |
+| staleUse | آخر سعر: الخميس 4:57 م. الأرقام هنا محسوبة به. | آخر سعر: الخميس 4:57 م. These figures use it. |
 | offerPrompt | بعد كتابة الوزن تظهر قيمة الذهب وما تدفعه المحلات عادةً، وبعد كتابة عرض المحل تظهر المقارنة. | Enter the weight to see the gold's value and what shops usually pay. Add the shop's offer to compare it. |
 | badOffer | يُرجى كتابة المبلغ بالأرقام، أكبر من صفر وحتى 1,000,000 ريال، مثل 780.000. | Please enter the offer in numbers, above zero and up to 1,000,000 rials, for example 780.000. |
 | offerHeadOver | عرض غير معتاد | An unusual offer |
