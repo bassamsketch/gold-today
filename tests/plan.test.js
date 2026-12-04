@@ -2,7 +2,8 @@
 // Worked by hand first, at 3,640 dollars an ounce: a gram of 22 karat is 41.248 rials, of 24 karat 44.998.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planOutcome, breakEven, riseOdds, moveOdds, growth, paceOf, yearlyRate, sameMoneyBar, normalPrice } from '../app/js/plan.js';
+import { gramPrice } from '../app/js/price.js';
+import { planOutcome, breakEven, normalPrice, guessMove, coverGram } from '../app/js/plan.js';
 
 const near = (a, b, tol = 1e-3) => assert.ok(Math.abs(a - b) < tol, `${a} is not ${b}`);
 const NOW = 3640;
@@ -69,47 +70,6 @@ test('the price gold must reach before the piece sells for what it cost', () => 
   assert.equal(breakEven({ grams: 20, karat: 22, paid: 0 }, NOW), null);
 });
 
-test('how often gold rose at least that much in that many years, over every month since 1971', () => {
-  // a year at 100, then two years at 150: of the 24 periods of one year, 12 rose 50% and 12 did not move
-  const monthly = Array.from({ length: 36 }, (_, i) => ({ d: `${1971 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, c: i < 12 ? 100 : 150 }));
-  assert.deepEqual(riseOdds(monthly, 1, 0.2), { share: 0.5, tens: 5, periods: 24 });
-  assert.equal(riseOdds(monthly, 1, 0.5).tens, 5);   // a rise of exactly that much counts
-  assert.equal(riseOdds(monthly, 1, 0.6).tens, 0);   // never
-  assert.equal(riseOdds(monthly, 1, 0).tens, 10);    // every period ended at least where it began
-  assert.equal(riseOdds(monthly, 1, -0.1).tens, 10);
-  // "10 in 10" only when it happened every time, and "0 in 10" only when it never did
-  const once = monthly.map((m, i) => (i === 12 ? { ...m, c: 151 } : m)); // one period of 24 rose 51%
-  assert.equal(riseOdds(once, 1, 0.505).tens, 1);
-  assert.equal(riseOdds(monthly.map((m, i) => (i === 35 ? { ...m, c: 99 } : m)), 1, 0).tens, 9);
-  // the data must cover the period
-  assert.equal(riseOdds(monthly, 3, 0.2), null);
-  assert.equal(riseOdds([], 1, 0.2), null);
-  assert.equal(riseOdds(monthly, 1, NaN), null);
-});
-
-test('the yearly rate that turns the price paid into the price a shop pays', () => {
-  near(yearlyRate(1000, 1142, 3), 0.04525, 1e-4);
-  near(yearlyRate(1000, 792, 2), -0.11006, 1e-4);
-  near(yearlyRate(1000, 1100, 1), 0.1);
-  assert.equal(yearlyRate(0, 1100, 1), null);
-  assert.equal(yearlyRate(1000, 1100, 0), null);
-});
-
-test('the same money in a 24 karat bar: how many grams it buys at a normal premium', () => {
-  // 1,000 rials at 44.998 a gram: bars of 20 g to 100 g cost 3% to 6% over their gold, 4.5% in the middle
-  const bar = sameMoneyBar(1000, NOW);
-  near(bar.grams, 1000 / (44.9975 * 1.045), 0.01);
-  near(bar.premium, 0.045);
-  // 150 rials buys about 3 g, where small bars cost 6% to 14% over their gold
-  near(sameMoneyBar(150, NOW).premium, 0.10);
-  assert.equal(sameMoneyBar(0, NOW), null);
-  assert.equal(sameMoneyBar(1000, null), null);
-  // and what that bar brings later: 21.27 g at 64.9 a gram is 1,380, less a 2% cut
-  const later = planOutcome({ grams: bar.grams, karat: 24, paid: 1000, bar: true }, NOW, 5250);
-  assert.equal(later.payMid, 1353);
-  assert.equal(later.profit, 353);
-});
-
 test('without a price typed, the middle of the normal shop price stands in', () => {
   // 20 g of 22 karat: the gold plus 4 to 10 rials a gram, plus 5% VAT, is 950 to 1,076
   assert.equal(normalPrice({ grams: 20, karat: 22 }, NOW), 1013);
@@ -118,28 +78,40 @@ test('without a price typed, the middle of the normal shop price stands in', () 
   assert.equal(normalPrice({ grams: 0, karat: 22 }, NOW), null);
 });
 
-test('a move is counted the way it is said: a rise, a fall, or a price that held', () => {
-  // a year at 150, then two years at 100: of the 24 periods of one year, 12 fell a third and 12 did not move
-  const monthly = Array.from({ length: 36 }, (_, i) => ({ d: `${1971 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, c: i < 12 ? 150 : 100 }));
-  assert.deepEqual(moveOdds(monthly, 1, -0.2), { kind: 'fall', share: 0.5, tens: 5 }); // a fall of 20% or more
-  assert.equal(moveOdds(monthly, 1, -0.4).tens, 0);                                    // never that far
-  assert.deepEqual(moveOdds(monthly, 1, 0), { kind: 'hold', share: 0.5, tens: 5 });   // the same price or higher
-  assert.deepEqual(moveOdds(monthly, 1, 0.2), { kind: 'rise', share: 0, tens: 0 });
-  // a change that shows as 0% is said as "held", though it is a hair above or below
-  assert.equal(moveOdds(monthly, 1, 0.004).kind, 'hold');
-  assert.equal(moveOdds(monthly, 1, -0.004).kind, 'hold');
-  assert.equal(moveOdds(monthly, 3, 0.1), null);
-  assert.equal(moveOdds(monthly, 1, NaN), null);
+test('a guess is placed against today\'s price in whole percent, and a hair of difference is no difference', () => {
+  assert.equal(guessMove(60, 41.2), 46);    // 45.6% above
+  assert.equal(guessMove(39, 41.2), -5);    // 5.3% below
+  assert.equal(guessMove(41, 41.2), 0);     // half a percent under: about today's price
+  assert.equal(guessMove(41.2, 41.2), 0);
+  assert.equal(guessMove(0, 41.2), null);
+  assert.equal(guessMove(60, 0), null);
+  assert.equal(guessMove(NaN, 41.2), null);
 });
 
-test('a rise a year and the change it makes over the years are two readings of one path', () => {
-  near(growth(0.10, 3), 0.331);        // 10% a year for 3 years is 33.1%
-  near(growth(0.10, 1), 0.10);
-  near(growth(-0.05, 2), -0.0975);
-  near(paceOf(0.331, 3), 0.10);
-  near(paceOf(0.4423, 1), 0.4423);
-  near(paceOf(-0.0975, 2), -0.05);
-  assert.equal(growth(0.1, 0), null);
-  assert.equal(paceOf(-1.2, 3), null);  // a price cannot fall by more than all of it
-  assert.equal(growth(NaN, 3), null);
+test('the price that gets the money back is the lowest tenth of a rial at which the answer is no longer a loss', () => {
+  // 20 g of 22 karat for 1,028: a shop pays 96% of the gold, so 53.54 rials a gram covers it exactly. At 53.5 the
+  // answer shows a loss of 1 rial, so the price said is 53.6
+  const plan = { grams: 20, karat: 22, paid: 1028 };
+  assert.equal(coverGram(plan, 3640), 53.6);
+  // whatever the piece, the answer at the price said is not a loss, and a tenth of a rial lower it is
+  for (const p of [plan, { grams: 2, karat: 21, paid: 94.9 }, { grams: 250, karat: 18, paid: 10484 }, { grams: 20, karat: 24, paid: 941, bar: true }, { grams: 5.5, karat: 22, paid: 300 }, { grams: 100, karat: 24, paid: 5000 }, { grams: 20, karat: 22, paid: 700 }]) {
+    const price = coverGram(p, 3640), unit = gramPrice(1, p.karat);
+    assert.equal(price, Math.round(price * 10) / 10);
+    assert.ok(planOutcome(p, 3640, price / unit).profit >= 0, JSON.stringify(p));
+    assert.ok(planOutcome(p, 3640, (price - 0.1) / unit).profit < 0, JSON.stringify(p));
+  }
+  // a piece of a tenth of a gram: many prices show the same amounts, and the lowest of them is the one said (review, 2026-12-04)
+  const tiny = { grams: 0.1, karat: 22, paid: 5 }, at = coverGram(tiny, 4230), per = gramPrice(1, 22);
+  assert.ok(planOutcome(tiny, 4230, at / per).profit >= 0);
+  assert.ok(planOutcome(tiny, 4230, (at - 0.1) / per).profit < 0, `a tenth under ${at} is not a loss`);
+  assert.equal(coverGram({ grams: 0, karat: 22, paid: 1028 }, 3640), null);
+  assert.equal(coverGram(plan, 0), null);
+});
+
+test('the outcome names the share of the gold a shop keeps, the middle of its range for the karat', () => {
+  assert.equal(planOutcome({ grams: 20, karat: 22, paid: 1028 }, 3640, 3640).cut, 0.04);
+  assert.equal(planOutcome({ grams: 20, karat: 21, paid: 1028 }, 3640, 3640).cut, 0.04);
+  assert.equal(planOutcome({ grams: 20, karat: 18, paid: 900 }, 3640, 3640).cut, 0.06);
+  assert.equal(planOutcome({ grams: 20, karat: 24, paid: 1089 }, 3640, 3640).cut, 0.04); // 24 karat jewellery
+  assert.equal(planOutcome({ grams: 20, karat: 24, paid: 941, bar: true }, 3640, 3640).cut, 0.02);
 });
