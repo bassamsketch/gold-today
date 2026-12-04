@@ -1,7 +1,7 @@
 // The profit calculator (owner, 2026-12-04): gold bought today and sold later at a price the reader chooses.
 // It answers with money, as the shopping helper does: what the gold would be worth then, what a shop would pay for
 // it, and that against the price paid today. A piece of jewellery starts behind, because the making charge, the
-// VAT and the shop's cut on the way out do not come back: `breakEven` says how far gold must rise first.
+// VAT and the shop's cut on the way out do not come back: `coverGram` is the price of a gram that ends the loss.
 // Pure sums over the app's own ranges (config.js). Nothing here forecasts: the price later is the reader's.
 import { gramPrice } from './price.js';
 import { cutOf } from './gold.js';

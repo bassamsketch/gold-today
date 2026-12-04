@@ -175,43 +175,32 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | pastMethod | بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم. | Month-end prices in US dollars since 1971, before inflation. |
 | plTitle | حاسبة الربح | Profit calculator |
 | plOpenFrom | حاسبة الربح: عند البيع لاحقاً | Profit calculator: if sold later |
-| plStep | الخطوة 2 من 3 | Step 2 of 3 |
-| plQ1 | القطعة التي أشتريها | What am I buying? |
-| plPay | السعر الذي أدفعه للقطعة | Price I pay for the piece |
+| plPay | سعر الشراء | Purchase price |
 | plTodayShop | سعر المحلات اليوم | Today's shop price |
 | plOther | سعر آخر | Another price |
 | plAbout | نحو 1,028 ريالاً | about 1,028 rials |
-| plPayIn | سعر القطعة كاملاً بالريال | Price of the whole piece, in rials |
-| plPayPh | سعر القطعة كاملاً | Price of the whole piece |
+| plPayIn | سعر شراء القطعة كاملة بالريال | Purchase price of the whole piece, in rials |
 | plRialsU | ريال | rials |
 | plBadPaid | يُرجى كتابة السعر بالأرقام، من 1 إلى 1,000,000 ريال، مثل 950 ريالاً. | Please enter the price in numbers, from 1 to 1,000,000 rials, for example 950. |
-| plNext | التالي | Next |
-| plQ2 | عندما أبيع لاحقاً، كم يكون سعر جرام عيار 22؟ | What might a gram of 22 karat be worth when I sell later? |
+| plSell | سعر الجرام عند البيع | Selling price per gram |
 | plTodayGold | سعر الذهب اليوم | Today's gold price |
 | plGram | 41.248 ريال | 41.248 rials |
-| plUnit | ريال للجرام، أعلى من سعر اليوم بنسبة 46% | rials a gram, 46% above today |
-| plGramIn | سعر الجرام بالريال | Price of a gram, in rials |
-| plGramPh | السعر | Price |
-| plLess | ريال أقل | One rial less |
-| plMore | ريال أكثر | One rial more |
+| plGramIn | سعر الجرام عند البيع بالريال | Selling price of a gram, in rials |
+| plGramU | ريال للجرام | rials a gram |
+| plMove | أعلى من سعر اليوم بنسبة 46% | 46% above today's price |
 | plBadPrice | يُرجى كتابة سعر للجرام بين 1 و1,000 ريال، مثل 55 ريالاً. | Please enter a price for a gram between 1 and 1,000 rials, for example 55. |
-| plSee | عرض النتيجة | See the answer |
-| plBack | رجوع | Back |
-| plQ3 | إذا بعتُ بسعر 60 ريالاً للجرام | If I sell at 60 rials a gram |
-| plQ3Today | إذا بعتُ بسعر اليوم | If I sell at today's price |
-| plWin | أربح نحو 124 ريالاً | I gain about 124 rials |
-| plLoss | أخسر نحو 236 ريالاً | I lose about 236 rials |
-| plEven | لا ربح ولا خسارة | No profit and no loss |
-| plRowPay | أدفع نحو | I pay about |
-| plPaySub | مع المصنعية والضريبة | with making charge and VAT |
-| plRowBack | يدفع لي المحل نحو | A shop pays me about |
-| plBackSub | ثمن الذهب في القطعة 1,200 ريال، يخصم منه المحل نحو 4% | the gold in the piece is worth 1,200 rials, and the shop keeps about 4% |
-| plWhy | المصنعية والضريبة وخصم المحل لا تُسترد. | The making charge, the VAT and the shop's cut are not paid back. |
+| plWin | الربح التقديري | Estimated profit |
+| plLoss | الخسارة التقديرية | Estimated loss |
+| plEven | لا ربح ولا خسارة | No profit, no loss |
 | plAmount | 1,152 ريالاً | 1,152 rials |
-| plFact | لا أخسر إذا بلغ سعر جرام الذهب عيار 22 نحو 53.6 ريال أو أكثر. سعره اليوم 41.248 ريال. | I do not lose if a gram of 22 karat gold is worth about 53.6 rials or more. Today it is worth 41.248 rials. |
-| plFrom | يبدأ ربحي إذا بلغ سعر جرام الذهب عيار 22 نحو 53.6 ريال. سعره اليوم 41.248 ريال. | My gain starts when a gram of 22 karat gold is worth about 53.6 rials. Today it is worth 41.248 rials. |
-| plAgain | تجربة سعر آخر | Try another price |
-| plChange | تعديل القطعة | Change what I buy |
+| plRowBack | ما يدفعه المحل | Resale value at a shop |
+| plRowEven | سعر البيع بلا خسارة للجرام | No-loss price per gram |
+| plPricePh | السعر | Price |
+| plPerGram | 53.6 ريال | 53.6 rials |
+| plHow | طريقة الحساب | How it is calculated |
+| plHowGold | قيمة الذهب، 20 جرام × 60 | Gold value, 20 g × 60 |
+| plHowCut | خصم المحل، نحو 4% | Shop deduction, about 4% |
+| plHowNote | المصنعية والضريبة ضمن سعر الشراء لا تُستردان عند البيع. | The making charge and VAT in the purchase price are not recovered at resale. |
 | ago5 | قبل 5 سنوات | 5 years ago |
 | today | اليوم | Today |
 | sources | المصادر | Sources |

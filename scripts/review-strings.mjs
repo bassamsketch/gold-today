@@ -16,7 +16,7 @@ const SAMPLES = {
   missBest: [15, true], missAvg: [7, true, true], missVerdict: ['both'], banksT: ['2027-12'], banksSub: ['ريال للجرام'],
   pastHead: [5, true], fallFrom: [1980], fellBy: [62], belowToday: [33], soFar: ['10 أشهر'], pastBuy: [21, 62, 33],
   keptAfter: [5], tensOf: [6], worst10: ['يوليو 1980', 44], yearsAgo: [5],
-  plStep: [2], plAbout: [1028], plQ2: [22], plGram: ['41.248'], plUnit: [46], plQ3: [60], plWin: [124], plLoss: [236], plRowPay: [true], plPaySub: [false], plBackSub: [1200, 4], plWhy: [false], plAmount: [1152], plFact: [22, 53.6, '41.248'], plFrom: [22, 53.6, '41.248'],
+  plAbout: [1028], plGram: ['41.248'], plMove: [46], plAmount: [1152], plPerGram: [53.6], plHowGold: ['20', '60'], plHowCut: [4], plHowNote: [false],
   rialWord: [810], pcWhy: [17], pcWhyBar: [6],
   pcMoney: [810, 140], pcNote: [false, 'within', 104, 167], pcPer100: [82], offerNoteClose: [34, 101], offerNoteUsual: [34, 101], offerNoteLow: [34, 101], offerMoney: [809.136, 29.3, 'below'],
   targetBy: ['2027-12'], srcGram: [22], srcOz: [4650], publishedVia: ['14 نوفمبر 2026'], staleUse: ['آخر سعر: الخميس 4:57 م'],

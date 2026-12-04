@@ -8,35 +8,33 @@ import { syncKarats } from '../ui/karats.js';
 
 const $ = (id) => document.getElementById(id);
 const gram3 = (x) => formatNum(x, 3); // today's price of a gram, written as the Today tab writes it
-const round3 = (x) => Math.round(x * 1000) / 1000 + 0; // a price of a gram, to the three decimals the app writes
+const plain = (x) => formatNum(x, (String(x).split('.')[1] || '').length); // a typed figure, with the decimals it has
 const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 const okGrams = (v) => v >= 0.1 && v <= 5000;
 const okPaid = (v) => v >= 1 && v <= MAX_PRICE;
 const okGram = (v) => v >= 1 && v <= 1000;
 
 /**
- * The profit calculator, step by step (owner, 2026-12-04): gold bought today and sold later. Three short screens,
- * one question each: the piece and the price paid, the price of a gram on the day of the sale, then the answer.
- * Each price is asked the same way: today's price, or another price. Sums in rials on the reader's own price: the
- * page never forecasts and never says to buy.
+ * The profit calculator (owner, 2026-12-04): gold bought today and sold later. A plain calculator on
+ * one screen: the weight, the karat, the purchase price and the selling price of a gram, then one result card that
+ * follows them as they change, with the working folded under a link. Each price is today's price or another price.
+ * Sums in rials on the reader's own figures: the page never forecasts and never says to buy.
  */
 export function mount(app) {
   const el = {
-    sheet: $('plan-sheet'), close: $('plan-close'), dots: [...$('pl-dots').children], stepN: $('pl-step'), noPrice: $('pl-noprice'),
-    s: [null, $('pl-s1'), $('pl-s2'), $('pl-s3')], h: [null, $('pl-h1'), $('pl-h2'), $('pl-h3')],
+    sheet: $('plan-sheet'), close: $('plan-close'), noPrice: $('pl-noprice'),
     grams: $('pl-grams'), gramsErr: $('pl-grams-err'), karats: $('pl-karats'), kindF: $('pl-kind-f'), kind: $('pl-kind'),
-    pay: $('pl-pay'), normal: $('pl-normal'), paidBox: $('pl-paid-box'), paid: $('pl-paid'), paidErr: $('pl-paid-err'), next: $('pl-next'),
-    sell: $('pl-sell'), now: $('pl-now'), guess: $('pl-guess'), then: $('pl-then'), thenErr: $('pl-then-err'), unit: $('pl-unit'),
-    less: $('pl-less'), more: $('pl-more'), see: $('pl-see'), back: $('pl-back'),
-    ans: $('pl-ans'), head: $('pl-head'), rPay: $('pl-r-pay'), sPay: $('pl-s-pay'), vPay: $('pl-v-pay'), sBack: $('pl-s-back'), vBack: $('pl-v-back'), note: $('pl-note'), why: $('pl-why'), fact: $('pl-fact'), again: $('pl-again'), change: $('pl-change'),
+    pay: $('pl-pay'), normal: $('pl-normal'), paidBox: $('pl-paid-box'), paid: $('pl-paid'), paidErr: $('pl-paid-err'),
+    sell: $('pl-sell'), now: $('pl-now'), thenBox: $('pl-then-box'), then: $('pl-then'), thenErr: $('pl-then-err'), move: $('pl-move'),
+    res: $('pl-res'), resL: $('pl-res-l'), resV: $('pl-res-v'), vPay: $('pl-v-pay'), vBack: $('pl-v-back'), even: $('pl-even'), vEven: $('pl-v-even'),
+    how: $('pl-how'), hGold: $('pl-h-gold'), hvGold: $('pl-hv-gold'), hCut: $('pl-h-cut'), hvCut: $('pl-hv-cut'), hvBack: $('pl-hv-back'), hNote: $('pl-h-note'),
   };
-  // `pay` is how the price paid is given: 'today' for the normal shop price of the piece today, 'other' for the
-  // price typed (`paid`). `sell` is the price of a gram on the day of the sale: 'today' for today's price, 'other'
-  // for the one set with the two buttons or typed (`then`, rials a gram: null until one is set, and the box
-  // is then empty). A typed figure that cannot be used is kept as NaN, with its message.
-  // The answer is a snapshot, so a live price update never changes it while it is read: `paidUsed` is the price
-  // paid as the first screen showed it when "Next" was pressed, `usdUsed` the gold price when "See the answer" was.
-  const s = { step: 1, grams: 20, karat: 22, bar: false, pay: 'today', paid: null, sell: 'today', then: null, paidUsed: null, usdUsed: null };
+  // `pay` is how the purchase price is given: 'today' for the normal shop price of the piece today, 'other' for the
+  // price in the field (`paid`). `sell` is the selling price of a gram: 'today' for today's gold price, 'other' for
+  // the price in the field (`then`, rials a gram). A field opens empty, and while it is empty today's figure still
+  // stands, so the result stays where it was until a figure is typed. A typed figure stays as typed whatever else
+  // changes. `paid` and `then` are null while their field is empty and NaN when what it holds cannot be used.
+  const s = { grams: 20, karat: 22, bar: false, pay: 'today', paid: null, sell: 'today', then: null };
   let open = false;
 
   const usdNow = () => app.best()?.usd ?? null;
@@ -58,88 +56,77 @@ export function mount(app) {
   function render() {
     if (!open) return;
     const usd = usdNow();
-    el.noPrice.hidden = usd != null || s.step === 3;
-    el.dots.forEach((d, i) => d.classList.toggle('on', i < s.step));
-    setText(el.stepN, app.t('plStep', s.step));
+    el.noPrice.hidden = usd != null;
 
-    // 1: the piece and the price paid
+    // the entries
     syncKarats(el.karats, s.karat, 'plk');
     el.kindF.hidden = s.karat !== 24;
     mark(el.kind, 'plbar', isBar() ? '1' : '0');
     mark(el.pay, 'pay', s.pay);
+    mark(el.sell, 'sell', s.sell);
     const normal = normalOf(usd);
     setText(el.normal, normal ? app.t('plAbout', normal.price, normal.dp) : '');
     el.paidBox.hidden = s.pay !== 'other';
     if (s.pay !== 'other') el.paidErr.hidden = true;
-    el.next.disabled = usd == null;
+    setText(el.now, usd == null ? '' : app.t('plGram', gram3(gramNow(usd))));
+    el.thenBox.hidden = s.sell !== 'other';
+    if (s.sell !== 'other') el.thenErr.hidden = true;
+    // another selling price says how far it is from today's, once it differs
+    const move = usd != null && s.sell === 'other' && Number.isFinite(s.then) ? guessMove(s.then, gramNow(usd)) : null;
+    el.move.hidden = !move;
+    if (move) setText(el.move, app.t('plMove', move));
 
-    // 2: the price of a gram on the day of the sale
-    setText(el.h[2], app.t('plQ2', s.karat));
-    mark(el.sell, 'sell', s.sell);
-    el.guess.hidden = s.sell !== 'other';
-    el.see.disabled = usd == null;
-    if (usd != null) {
-      setText(el.now, app.t('plGram', gram3(gramNow(usd))));
-      // the figure in use goes into the box, unless the reader is typing there or what was typed could not be used
-      if (Number.isFinite(s.then) && document.activeElement !== el.then && el.then.value !== String(s.then)) el.then.value = String(s.then);
-      setText(el.unit, app.t('plUnit', Number.isFinite(s.then) ? guessMove(s.then, gramNow(usd)) : null));
-    }
-
-    // 3: the answer, and the price that gets the money back
-    const was = s.usdUsed, plan = { grams: s.grams, karat: s.karat, bar: isBar(), paid: s.paidUsed };
-    const then = was == null ? null : s.sell === 'today' ? was : s.then / gramPrice(1, s.karat);
-    const out = s.step === 3 && then > 0 ? planOutcome(plan, was, then) : null;
-    el.s.forEach((sec, i) => { if (sec) sec.hidden = i !== s.step || (i === 3 && !out); });
+    // the result follows the entries. Nothing shows while an entry is missing or cannot be used
+    const ownPaid = s.pay === 'other' && s.paid != null, ownThen = s.sell === 'other' && s.then != null;
+    const plan = { grams: s.grams, karat: s.karat, bar: isBar(), paid: ownPaid ? s.paid : normal?.price };
+    const then = usd == null ? null : ownThen ? s.then / gramPrice(1, s.karat) : usd;
+    const out = then > 0 ? planOutcome(plan, usd, then) : null;
+    el.res.hidden = !out;
+    el.how.hidden = !out;
     if (!out) return;
-    const guess = s.sell === 'today' ? null : s.then;
-    setText(el.h[3], guess == null ? app.t('plQ3Today') : app.t('plQ3', guess));
-    setText(el.head, out.profit > 0 ? app.t('plWin', out.profit, out.dp) : out.profit < 0 ? app.t('plLoss', -out.profit, out.dp) : app.t('plEven'));
-    el.ans.classList.toggle('win', out.profit > 0);
-    // the two figures the answer is made of: what is paid, and what a shop pays back. Today's shop price is an
-    // estimate that holds the making charge and the VAT (a typed price is the reader's own, and nothing is said of
-    // it). What a shop pays is the gold at that price less its cut, said under it so the sum can be checked
-    const est = s.pay === 'today';
-    setText(el.rPay, app.t('plRowPay', est));
-    setText(el.sPay, est ? app.t('plPaySub', isBar()) : '');
+    const gain = out.profit > 0, loss = out.profit < 0;
+    el.res.classList.toggle('win', gain);
+    el.res.classList.toggle('even', !gain && !loss);
+    setText(el.resL, app.t(gain ? 'plWin' : loss ? 'plLoss' : 'plEven'));
+    setText(el.resV, gain || loss ? app.t('plAmount', Math.abs(out.profit), out.dp) : '');
+    // the two amounts the result is the difference of
     setText(el.vPay, app.t('plAmount', out.paid, out.dp));
-    setText(el.sBack, app.t('plBackSub', out.value, Math.round(out.cut * 100), out.dp));
     setText(el.vBack, app.t('plAmount', out.payMid, out.dp));
-    // one quiet card under the answer. A piece that would sell at a loss today starts behind, and a loss says why
-    // in one plain sentence. Then the price of a gram at which this page's own answer stops being a loss, beside
-    // today's: under a loss it is where the loss ends, under a gain where the gain starts. Nothing is said when a
-    // sale today is already no loss
-    const behind = planOutcome(plan, was, was).profit < 0, say = out.profit <= 0 || behind, why = out.profit < 0 && behind;
-    el.note.hidden = !say;
-    el.why.hidden = !why;
-    if (why) setText(el.why, app.t('plWhy', isBar()));
-    el.fact.hidden = !say;
-    if (say) setText(el.fact, app.t(out.profit > 0 ? 'plFrom' : 'plFact', s.karat, coverGram(plan, was), gram3(gramNow(was))));
+    // the price of a gram at which this page's own result stops being a loss. It is left out when a sale at today's
+    // price would be no loss either, and when the result is neither a profit nor a loss (the selling price is then
+    // that price already)
+    const say = loss || (gain && planOutcome(plan, usd, usd).profit < 0);
+    el.even.hidden = !say;
+    if (say) setText(el.vEven, app.t('plPerGram', coverGram(plan, usd)));
+
+    // the working, one tap down: the gold at the selling price, what a shop deducts, and what is left. The deduction
+    // is the difference of the two amounts shown, so the three add up
+    const dec = 10 ** out.dp, cut = Math.round((out.value - out.payMid) * dec) / dec;
+    setText(el.hGold, app.t('plHowGold', plain(s.grams), ownThen ? plain(s.then) : gram3(gramNow(usd))));
+    setText(el.hvGold, app.t('plAmount', out.value, out.dp));
+    setText(el.hCut, app.t('plHowCut', Math.round(out.cut * 100)));
+    setText(el.hvCut, app.t('plAmount', cut, out.dp));
+    setText(el.hvBack, app.t('plAmount', out.payMid, out.dp));
+    // today's shop price holds the making charge and the VAT (a bar's, its premium). A typed price is the reader's
+    // own, and nothing is said of what it holds
+    setText(el.hNote, ownPaid ? '' : app.t('plHowNote', isBar()));
   }
 
-  // Show a step from its top, with its question in focus so a screen reader starts there.
-  function go(step) {
-    s.step = step;
-    render();
-    el.sheet.scrollTop = 0;
-    el.h[step].focus({ preventScroll: true });
-  }
-
-  // A typed number: null when the field is empty, NaN when it cannot be read or is out of range. An empty field
-  // shows its message only when `must` is set, so nothing complains while a figure is being retyped.
-  function typed(input, err, okFn, must = false) {
+  // A typed number: null when the field is empty, NaN when it cannot be read or is out of range (its message then
+  // shows under its own field).
+  function typed(input, err, okFn) {
     const text = input.value.trim();
     const v = text === '' ? null : parseNumber(text);
-    const bad = text === '' ? must : v == null || !okFn(v);
+    const bad = text !== '' && (v == null || !okFn(v));
     input.setAttribute('aria-invalid', String(bad));
     err.hidden = !bad;
     if (bad) err.textContent = app.t(ambiguousComma(text) ? 'badComma' : err.dataset.t);
     return bad ? NaN : v;
   }
-  // The same check when a button moves on: a field that cannot be used keeps the reader on the screen, in focus.
-  function need(input, err, okFn) {
-    const v = typed(input, err, okFn, true);
-    if (Number.isNaN(v)) input.focus();
-    return v;
+  // "Another price" opens its field, ready to type in.
+  function another(input) {
+    render();
+    input.focus();
   }
 
   el.grams.addEventListener('input', () => {
@@ -153,9 +140,6 @@ export function mount(app) {
     if (karat === s.karat) return;
     s.karat = karat;
     if (karat !== 24) s.bar = false;
-    s.then = null; // a gram of another karat has another price: the box is empty again
-    el.then.value = '';
-    clear(el.then, el.thenErr);
     render();
   });
   el.kind.addEventListener('click', (e) => {
@@ -166,106 +150,64 @@ export function mount(app) {
   });
   el.pay.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pay]');
-    if (!b) return;
+    if (!b || b.dataset.pay === s.pay) return;
     s.pay = b.dataset.pay;
-    // back on "another price", what the field holds is checked again: a marked field never stands without its message
-    if (s.pay === 'other') s.paid = typed(el.paid, el.paidErr, okPaid);
+    if (s.pay !== 'other') return render();
+    s.paid = typed(el.paid, el.paidErr, okPaid); // what the field holds is checked again, so its message is back with it
+    another(el.paid);
+  });
+  el.paid.addEventListener('input', () => {
+    s.paid = typed(el.paid, el.paidErr, okPaid);
     render();
-    if (s.pay === 'other') el.paid.focus(); // "another price" is typed next
   });
-  el.paid.addEventListener('input', () => { s.paid = typed(el.paid, el.paidErr, okPaid); });
-  el.next.addEventListener('click', () => {
-    const grams = need(el.grams, el.gramsErr, okGrams);
-    if (Number.isNaN(grams)) return;
-    s.grams = grams;
-    if (s.pay === 'other') {
-      const paid = need(el.paid, el.paidErr, okPaid);
-      if (Number.isNaN(paid)) return;
-      s.paid = paid;
-    }
-    const normal = normalOf(usdNow());
-    if (s.pay === 'today' && !normal) return;
-    s.paidUsed = s.pay === 'today' ? normal.price : s.paid; // the price paid, as this screen shows it now
-    go(2);
-  });
-
   el.sell.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sell]');
-    if (!b) return;
+    if (!b || b.dataset.sell === s.sell) return;
     s.sell = b.dataset.sell;
-    render();
+    if (s.sell !== 'other') return render();
+    s.then = typed(el.then, el.thenErr, okGram);
+    another(el.then);
   });
   el.then.addEventListener('input', () => {
-    const v = typed(el.then, el.thenErr, okGram);
-    s.then = v == null ? NaN : round3(v); // to the three decimals the answer's heading can say
+    s.then = typed(el.then, el.thenErr, okGram);
     render();
   });
-  el.then.addEventListener('focus', () => el.then.select());
-  // to the next whole rial up or down, from the figure in use (from today's price when the box holds nothing usable)
-  const nudge = (by) => {
-    const usd = usdNow();
-    if (usd == null) return;
-    const from = Number.isFinite(s.then) ? s.then : round3(gramNow(usd));
-    s.then = Math.min(1000, Math.max(1, by > 0 ? Math.floor(from + 1e-9) + 1 : Math.ceil(from - 1e-9) - 1));
-    clear(el.then, el.thenErr);
-    el.then.value = String(s.then);
-    render();
-  };
-  el.less.addEventListener('click', () => nudge(-1));
-  el.more.addEventListener('click', () => nudge(1));
-  el.see.addEventListener('click', () => {
-    if (s.sell === 'other') {
-      const then = need(el.then, el.thenErr, okGram);
-      if (Number.isNaN(then)) return;
-      s.then = round3(then);
-    }
-    s.usdUsed = usdNow(); // today's price, as this screen shows it now
-    if (s.usdUsed == null) return;
-    go(3);
-  });
-  el.back.addEventListener('click', () => go(1));
-  el.again.addEventListener('click', () => {
-    s.sell = 'other';
-    go(2);
-  });
-  el.change.addEventListener('click', () => go(1));
+  // the working opens below the result: bring it into view, so a tap on its link is seen to do something
+  el.how.addEventListener('toggle', () => { if (el.how.open) el.how.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 
-  /** Open the calculator at its first step, with a piece to start from when it comes from the price check. */
+  /** Open the calculator, with a piece to start from when it comes from the price check. */
   function openPlan(start = {}) {
-    s.step = 1;
     s.karat = KARATS.includes(start.karat) ? start.karat : app.state.karat;
     s.bar = start.bar === true && s.karat === 24;
     if (Number.isFinite(start.grams)) s.grams = start.grams;
     else if (!Number.isFinite(s.grams)) s.grams = 20;
-    // a price typed in the price check is "another price" here; without one, today's normal price stands
+    // a price typed in the price check is "another price" here; without one, today's shop price stands
     s.pay = Number.isFinite(start.paid) ? 'other' : 'today';
     s.paid = Number.isFinite(start.paid) ? start.paid : null;
     s.sell = 'today';
     s.then = null;
-    s.paidUsed = null;
-    s.usdUsed = null;
     el.grams.value = String(s.grams);
     el.paid.value = s.paid == null ? '' : String(s.paid);
     el.then.value = '';
     clear(el.grams, el.gramsErr);
     clear(el.paid, el.paidErr);
     clear(el.then, el.thenErr);
+    el.how.open = false;
     open = true;
     render();
     openSheet(el.sheet).then(() => { open = false; });
     el.sheet.scrollTop = 0;
   }
-  app.openPlan = openPlan;
 
   el.close.addEventListener('click', () => el.sheet.close(''));
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-open-plan]')) return openPlan();
     if (e.target.closest('#pc-plan')) {
-      // from the price check: the piece typed there, read from its own fields
+      // from the price check: the piece typed there, read from its own fields. A price comes only with its weight
       const karat = Number(document.querySelector('#pc-karats [aria-checked=true]')?.dataset.ck);
       const bar = document.querySelector('#pc-type [aria-checked=true]')?.dataset.type === 'bar';
       const grams = parseNumber($('pc-grams').value), paid = parseNumber($('pc-price').value);
-      openPlan({ karat, bar, grams: okGrams(grams) ? grams : NaN, paid: okGrams(grams) && okPaid(paid) ? paid : NaN }); // a price only with its weight
+      openPlan({ karat, bar, grams: okGrams(grams) ? grams : NaN, paid: okGrams(grams) && okPaid(paid) ? paid : NaN });
     }
   });
   ['price', 'data', 'lang'].forEach((evt) => app.on(evt, render));
