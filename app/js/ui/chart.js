@@ -11,6 +11,19 @@ function smooth(pts) {
   }
   return d;
 }
+const LABEL_W = 76; // the widest "Today" label with its value, and the gap to the dot
+/**
+ * Whether today's label sits above its dot. `lineYs` are the heights of the line where the label would be, `ty`
+ * the dot's. The side the line crosses less wins. With nothing to choose, it is the side the last step did not
+ * come from (OL5). The label always stays inside the drawing.
+ */
+export function labelAbove(lineYs, ty, fromBelow) {
+  if (ty + 42 > H - 4) return true;
+  if (ty <= 46) return false;
+  const crossing = (lo, hi) => lineYs.filter((y) => y >= lo && y <= hi).length;
+  const above = crossing(ty - 46, ty - 2), below = crossing(ty + 2, ty + 46);
+  return above === below ? fromBelow : above < below;
+}
 const put = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, typeof v === 'number' ? f1(v) : v));
 
 /**
@@ -40,9 +53,11 @@ export function drawHistory(svg, { past, today, record, words, values }, animate
     rec[2].textContent = values.record;
   }
 
-  // today's label goes on the side the line does not come from, so a rising line never crosses it (OL5)
+  // today's label goes on the side the line leaves free. Judging by the last step alone put it on the line when
+  // the price ticked up after a long fall (owner's screenshot, 2026-12-04): the months under the label count
   const ty = Y(today), fromBelow = Y(series[series.length - 2] ?? today) > ty;
-  const above = fromBelow && ty > 46;
+  const under = series.slice(0, -1).map((v, i) => [X0 + i * step, Y(v)]).filter(([x]) => x >= XT - LABEL_W).map(([, y]) => y);
+  const above = labelAbove(under, ty, fromBelow);
   put(q('.f-now'), { cx: XT, cy: ty });
   put(q('.f-now-w'), { x: XT - 4, y: above ? ty - 28 : ty + 22 });
   put(q('.f-now-v'), { x: XT - 4, y: above ? ty - 11 : ty + 38 });
