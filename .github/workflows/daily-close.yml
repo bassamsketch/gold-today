@@ -8,10 +8,12 @@ on:
     - cron: '7 21 * * 1-5'
     - cron: '37 21 * * 1-5'
   workflow_dispatch:
-  # a change to the close script runs it at once, so it is proven on GitHub's own machines
+  # a change to the close script runs it at once, so it is proven on GitHub's own machines. A new news line
+  # (app/data/why.json, pushed by the news job) runs it too, so the line joins the archive before the next one
+  # replaces it
   push:
     branches: [main]
-    paths: ['scripts/append-close.mjs', 'scripts/update-shop-rates.mjs']
+    paths: ['scripts/append-close.mjs', 'scripts/update-shop-rates.mjs', 'scripts/archive-news.mjs', 'app/data/why.json']
 
 permissions:
   contents: write
@@ -38,14 +40,17 @@ jobs:
       # step shows as failed, the file stays as it was, and the close and the commit below still happen
       - run: node scripts/update-shop-rates.mjs
         continue-on-error: true
+      # the news line of each day, kept so the first page can say why gold moved on each of the last days
+      - run: node scripts/archive-news.mjs
+        continue-on-error: true
       - name: Commit the new close and rates, and redeploy
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet app/data/history.json app/data/rates.json app/data/shoprates.json; then echo "no change"; exit 0; fi
+          if git diff --quiet app/data/history.json app/data/rates.json app/data/shoprates.json app/data/news.json; then echo "no change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/data/history.json app/data/rates.json app/data/shoprates.json
+          git add app/data/history.json app/data/rates.json app/data/shoprates.json app/data/news.json
           git commit -m "data: daily close and rates $(date -u +%F)"
           # the news and forecast routines also push to main; take their commits first
           git pull --rebase origin main

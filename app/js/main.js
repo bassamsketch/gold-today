@@ -20,7 +20,7 @@ const listeners = new Map();
 /** Shared app object handed to every view's mount(app). Events: lang, karat, currency, price, data, view, pieces, layout, installoffer. */
 export const app = {
   state,
-  data: { history: null, forecasts: null, why: null, places: null, rates: null, shoprates: null },
+  data: { history: null, forecasts: null, why: null, news: null, places: null, rates: null, shoprates: null },
   price: { usd: state.last?.usd ?? null, updatedAt: state.last?.updatedAt ?? null, fetchedAt: null },
   startedAt: Date.now(),
   view: 'today',
@@ -137,7 +137,7 @@ document.addEventListener('click', (e) => {
 
 let dataAt = 0;
 async function loadData() {
-  const names = ['history', 'forecasts', 'why', 'places', 'rates', 'shoprates'];
+  const names = ['history', 'forecasts', 'why', 'news', 'places', 'rates', 'shoprates'];
   const files = await Promise.all(
     names.map((n) => fetch(`data/${n}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)),
   );

@@ -4,8 +4,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { STRINGS } from '../app/js/i18n.js';
 
 const SAMPLES = {
-  karatN: [22], editNamed: ['أساور'], perGramNow: [22], lastGram: [22], onDay: ['الجمعة'],
-  less: ['0.903', 'أمس'], more: ['0.903', 'أمس'], same: ['أمس'], priceAria: ['39.144', 22], whyTitle: ['25 نوفمبر'],
+  karatN: [22], editNamed: ['أساور'], onDay: ['الجمعة'],
+  less: ['0.903', 'أمس'], more: ['0.903', 'أمس'], same: ['أمس'], priceAria: ['39.144', 22],
+  storyHead: ['drop'], stLevel: [true, '9 نوفمبر'], stRun: [false, 3], stBig: [false, '19 نوفمبر'], dayAria: ['الخميس', '0.919', 1], dayPrice: ['42.415'],
+  dayNow: ['41.303'], dayYesterday: ['الخميس 3 ديسمبر'], closeOfDay: ['الخميس'],
+  cmpAgo: ['month'], cmpWord: ['month', -1], chartAria: ['month'], visitLabel: ['الثلاثاء'], visitMove: ['0.397', 1], goldAbout: [1961], goldMove: [53, -1, 'أمس'],
   world: [3454], range: [2183, 2276], worthToday: [449], gainUp: [300, 'مارس 2019', 41, '14'], gainDown: [300, 'مارس 2019', 41, '14'],
   totalUp: [41, '14'], totalDown: [41, '14'], covers: [1, 2], listPaid: [300, 'مارس 2019'], updatedOn: ['25 نوفمبر 2026'],
   pricesPerGram: [22], belowRecord: [34], moveBy: [-4], fallsLine: [[6, 43, 316, 18, 106], true, 1980],
@@ -17,9 +20,9 @@ const SAMPLES = {
   mapOf: ['ملابار للذهب والألماس', 'روي'],
   curName: ['AED'], curShort: ['AED'], curUnit: ['AED'], curPerGram: ['LBP'], curPerGramFull: ['LBP'], boardIn: ['LBP'], curAria: ['درهم إماراتي'],
   curCap: [22], curRatesA: ['26 نوفمبر 2026'], curLbpNote: ['9.427', '9,427,000'], pricesIn: ['AED'], pcConverted: ['9,074 درهماً'],
-  curWord: [810, 'AED'], perGram: [22], gramsOf: ['50', 50], gainSame: [300, 'مارس 2019'], banksCapOf: ['نهاية 2027', 'ريال للجرام'],
+  curWord: [810, 'AED'], gramsOf: ['50', 50], gainSame: [300, 'مارس 2019'], banksCapOf: ['نهاية 2027', 'ريال للجرام'],
 };
-const EN_SAMPLES = { ...SAMPLES, editNamed: ['Bangles'], onDay: ['Friday'], less: ['0.903', 'yesterday'], more: ['0.903', 'yesterday'], same: ['yesterday'], whyTitle: ['25 November'], gainUp: [300, 'March 2019', 41, '14'], gainDown: [300, 'March 2019', 41, '14'], listPaid: [300, 'March 2019'], updatedOn: ['25 November 2026'], publishedVia: ['14 November 2026'], mapOf: ['Malabar Gold & Diamonds', 'Ruwi'], worstText: ['July 1980', -44], curAria: ['UAE dirham'], curRatesA: ['26 November 2026'], pcConverted: ['9,074 dirhams'], staleUse: ['Last price: Thursday 4:57 pm'], gainSame: [300, 'March 2019'], banksCapOf: ['end of 2027', 'rials per gram'] };
+const EN_SAMPLES = { ...SAMPLES, editNamed: ['Bangles'], onDay: ['Friday'], less: ['0.903', 'yesterday'], more: ['0.903', 'yesterday'], same: ['yesterday'], stLevel: [true, '9 November'], stBig: [false, '19 November'], dayAria: ['Thursday', '0.919', 1], visitLabel: ['Tuesday'], goldMove: [53, -1, 'yesterday'], dayYesterday: ['Thursday 3 December'], closeOfDay: ['Thursday'], gainUp: [300, 'March 2019', 41, '14'], gainDown: [300, 'March 2019', 41, '14'], listPaid: [300, 'March 2019'], updatedOn: ['25 November 2026'], publishedVia: ['14 November 2026'], mapOf: ['Malabar Gold & Diamonds', 'Ruwi'], worstText: ['July 1980', -44], curAria: ['UAE dirham'], curRatesA: ['26 November 2026'], pcConverted: ['9,074 dirhams'], staleUse: ['Last price: Thursday 4:57 pm'], gainSame: [300, 'March 2019'], banksCapOf: ['end of 2027', 'rials per gram'] };
 
 const cell = (v, args, comma) => {
   const s = typeof v === 'function' ? v(...(args || [])) : Array.isArray(v) ? v.join(comma) : String(v);

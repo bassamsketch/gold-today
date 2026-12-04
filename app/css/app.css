@@ -103,57 +103,116 @@
 .kline { position: absolute; left: 0; bottom: 3px; height: 3px; width: 0; border-radius: 2px; background: var(--car); transition: transform 0.55s var(--ease-out), width 0.55s var(--ease-out); pointer-events: none; }
 
 /* ---------- Today ---------- */
-.hero { position: relative; aspect-ratio: 4 / 3; max-height: 330px; width: 100%; overflow: hidden; background: var(--surface); }
-.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform-origin: 58% 42%; animation: kb 26s ease-in-out infinite alternate; }
+.hero { position: relative; height: 140px; width: 100%; overflow: hidden; background: var(--surface); }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; transform-origin: 58% 42%; animation: kb 26s ease-in-out infinite alternate; }
 @keyframes kb { from { transform: scale(1); } to { transform: scale(1.08); } }
 .sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, 0.55) 49%, transparent 60%); background-size: 320% 100%; mix-blend-mode: soft-light; animation: sheen 9s cubic-bezier(0.45, 0, 0.2, 1) infinite; pointer-events: none; }
 @keyframes sheen { 0% { background-position: 125% 0; } 55%, 100% { background-position: -70% 0; } }
 .hero.off img, .hero.off .sheen { animation-play-state: paused; }
-.price-block { text-align: center; padding: 20px var(--gutter) 0; }
-.price { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-top: 2px; min-height: 92px; }
-.price .odo { font-family: var(--serif); font-weight: 600; font-size: 76px; letter-spacing: -0.01em; }
-.price-missing { font-size: 17px; color: var(--muted); align-self: center; }
-.price-skel { align-self: center; width: 210px; max-width: 70%; height: 62px; border-radius: 10px; background: linear-gradient(90deg, var(--surface) 20%, var(--hair) 50%, var(--surface) 80%); background-size: 220% 100%; animation: skel 1.5s ease-in-out infinite; }
-@keyframes skel { from { background-position: 110% 0; } to { background-position: -110% 0; } }
-.karat-label { font-size: 15px; color: var(--muted); margin-top: 10px; }
-.status { font-size: 16px; color: var(--muted); margin-top: 14px; min-height: 26px; line-height: 1.6; text-wrap: balance; }
-.status .sep { margin: 0 7px; }
-#status-text { white-space: pre-line; } /* the weekend message breaks between its two sentences */
-.live-dot { position: relative; display: inline-block; vertical-align: 0.05em; width: 8px; height: 8px; margin-inline-end: 9px; border-radius: 50%; background: var(--field); }
-.status.live .live-dot { background: var(--car); }
-.status.live .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 2s var(--ease-out) infinite; }
-@keyframes ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3); opacity: 0; } }
-.change { font-size: 16px; color: var(--ink); margin-top: 4px; }
-.cur-note { font-size: 16px; color: var(--muted); margin-top: 4px; }
-.cur-note .link-btn { min-height: 48px; }
-/* pounds in millions and other long prices shrink to fit (design 9) */
-.price.long .odo { font-size: 60px; }
-/* the news card: oxblood velvet lit from the reading corner, a hairline of gold, champagne title */
-.why {
-  margin: 24px var(--gutter) 0; padding: 18px 20px 6px; border-radius: var(--radius);
+/* the day's story (owner, 2026-12-04): oxblood velvet lit from the reading corner, a hairline of gold. It holds
+   what gold did, the price, the karat, how far the price is from the close before, and one line that stands out */
+.story {
+  position: relative; margin: -52px var(--gutter) 0; padding: 18px 20px 12px; border-radius: 16px;
   background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo));
   box-shadow: inset 0 0 0 1px var(--gold-line);
   color: var(--on-deep);
 }
-[dir='rtl'] .why { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
-.why-title { font-size: 15px; font-weight: 700; color: var(--gold); }
-.why-text { font-size: 17px; line-height: 1.65; margin-top: 6px; }
-.why-src { display: inline-block; padding: 12px 0; line-height: 24px; font-size: 15px; color: var(--gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--gold-line); border-radius: 8px; }
-.why-src:active { background-color: oklch(1 0 0 / 0.1); }
-.why-src:focus-visible { outline-color: var(--gold); }
-.year { margin: 28px var(--gutter) 0; padding-top: 24px; border-top: 1px solid var(--hair); text-align: center; }
-.year-sent { font-family: var(--display-ar); font-weight: 600; font-size: 22px; line-height: 1.7; text-wrap: balance; }
-:lang(en) .year-sent { font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.45; }
-.track { position: relative; height: 2px; background: var(--field); margin: 26px 8px 10px; }
-.track .dot {
-  position: absolute; top: 50%; inset-inline-start: var(--pos, 50%);
-  width: 14px; height: 14px; margin-top: -7px; margin-inline-start: -7px; border-radius: 50%;
-  background: var(--car); box-shadow: 0 0 0 6px var(--car-soft);
-  transition: inset-inline-start 1.8s var(--ease-out);
-}
-.ends { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--muted); }
-.hint { font-size: 16px; line-height: 1.6; margin-top: 14px; }
+[dir='rtl'] .story { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
+.story :focus-visible { outline-color: var(--gold); }
+.story-date { font-size: 15px; color: var(--gold); }
+.story-head { margin-top: 2px; font-family: var(--display-ar); font-weight: 700; font-size: clamp(27px, 8.4vw, 34px); line-height: 1.35; text-wrap: balance; }
+:lang(en) .story-head { margin-top: 4px; font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 8vw, 33px); line-height: 1.15; }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: 10px; min-height: 67px; }
+.price .odo { font-family: var(--serif); font-weight: 600; font-size: 58px; letter-spacing: -0.01em; }
+.price .unit { font-size: 15px; color: inherit; opacity: 0.86; }
+.price-missing { font-size: 17px; line-height: 1.5; align-self: center; }
+.price-skel { align-self: center; width: 190px; max-width: 70%; height: 50px; border-radius: 10px; background: linear-gradient(90deg, oklch(1 0 0 / 0.07) 20%, oklch(1 0 0 / 0.2) 50%, oklch(1 0 0 / 0.07) 80%); background-size: 220% 100%; animation: skel 1.5s ease-in-out infinite; }
+@keyframes skel { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+/* pounds in millions and other long prices shrink to fit (design 9) */
+.price.long .odo { font-size: 46px; }
+.story-karats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.karat-label { font-size: 15px; opacity: 0.86; }
+.karats.pills { display: flex; gap: 8px; max-width: none; margin: 0; }
+.karats.pills button { min-width: 50px; min-height: 46px; padding: 0 6px; border-radius: 999px; font-size: 19px; font-weight: 500; color: var(--on-deep); box-shadow: inset 0 0 0 1px var(--gold-line); transition: background-color 0.3s, color 0.3s; }
+.karats.pills button.on { background: var(--gold); color: var(--deep-lo); font-weight: 600; box-shadow: none; }
+.karats.pills button:not(.on):active { background-color: oklch(1 0 0 / 0.14); }
+.story-move { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 19px; font-weight: 700; line-height: 1.3; color: var(--gold); }
+.story-move #change-text { text-wrap: balance; }
+/* an arrow in a ring: the hero's change and each day of the strip */
+.arrow { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+.arrow svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.story-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
+.story-note { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; font-size: 16px; line-height: 1.5; }
+.story-note svg { flex: none; width: 19px; height: 19px; margin-top: 3px; fill: var(--gold); }
+.story-note span { text-wrap: balance; }
+/* the dot, then the text in a block of its own, so a message of two or three lines keeps one edge */
+.status { display: flex; align-items: flex-start; gap: 9px; font-size: 15px; line-height: 1.6; min-height: 24px; opacity: 0.88; }
+.status-tx { min-width: 0; text-wrap: balance; }
+.status .sep { margin: 0 7px; }
+/* a delayed price says so on one line and names the price on the next */
+.status.delayed .sep { display: none; }
+.status.delayed #status-ago { display: block; }
+#status-text { white-space: pre-line; } /* the weekend message breaks between its two sentences */
+.live-dot { position: relative; flex: none; width: 8px; height: 8px; margin-top: 0.5em; border-radius: 50%; background: oklch(1 0 0 / 0.45); }
+.status.live .live-dot { background: var(--gold); }
+.status.live .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 2s var(--ease-out) infinite; }
+@keyframes ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3); opacity: 0; } }
+.cur-note { margin: 8px var(--gutter) 0; font-size: 16px; color: var(--muted); text-align: center; }
+.cur-note .link-btn { min-height: 48px; }
+/* the last five trading days: a tile a day with its change, and the reason for the day chosen */
+.days-sec, .cmp-sec { margin: 28px var(--gutter) 0; }
+.days-sec .cap, .cmp-sec .cap { margin-top: 2px; font-size: 15px; }
+/* time runs left to right in both languages, as in the drawing below: the earliest day on the left, today on the right */
+.days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 14px; direction: ltr; }
+.days button { min-width: 0; padding: 11px 2px 10px; border-radius: 12px; background: var(--surface); text-align: center; transition: background-color 0.3s; }
+.day-n { display: block; font-size: 14px; line-height: 1.5; color: var(--muted); white-space: nowrap; }
+.days .arrow { width: 34px; height: 34px; margin: 7px auto 6px; background: var(--bg); color: var(--car-d); box-shadow: inset 0 0 0 1.5px var(--hair); }
+.days .arrow svg { width: 16px; height: 16px; }
+.day-v { display: block; font-family: var(--serif); font-size: 16px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.days button.on { background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 60%, var(--deep-lo)); }
+.days button.on .day-n { color: var(--gold); }
+.days button.on .day-v { color: var(--on-deep); }
+.days button.on .arrow { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.days button.on:focus-visible { outline-offset: 2px; }
+.day-story { margin-top: 12px; padding: 15px 18px 6px; border-radius: 12px; background: var(--surface); }
+.day-story.bare { padding-bottom: 15px; }
+.day-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--car-d); }
+.day-price { font-weight: 400; color: var(--muted); }
+.day-text { margin-top: 5px; font-size: 17px; line-height: 1.65; text-wrap: pretty; }
+.day-src { display: inline-block; padding: 10px 0; border-radius: 8px; font-size: 15px; line-height: 24px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--field); }
+/* the price against a week, a month and a year ago: a tile each, and one drawing of the period chosen */
+.cmp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 12px; }
+.cmp button { min-width: 0; padding: 13px 9px 12px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px transparent; text-align: start; transition: background-color 0.3s, box-shadow 0.3s; }
+.cmp button.on { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--car); }
+.cmp-v { display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; direction: ltr; unicode-bidi: isolate; }
+[dir='rtl'] .cmp-v { justify-content: flex-end; }
+.cmp-v svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-v.long { font-size: 19px; }
+.cmp-w { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; text-wrap: balance; }
+.chart { margin-top: 18px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .line { fill: none; stroke: var(--car); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.chart .area { fill: var(--car-soft); opacity: 0.55; }
+.chart .base { stroke: var(--hair); stroke-width: 1; }
+.chart .pt { fill: var(--bg); stroke: var(--car); stroke-width: 2; }
+.chart .now { fill: var(--car); stroke: var(--bg); stroke-width: 2.5; }
+.chart text { font-family: var(--text); font-size: 13.5px; fill: var(--muted); }
+.chart .b { fill: var(--ink); font-weight: 700; }
+.chart .n { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.cmp-sec .note { margin-top: 10px; font-size: 15px; }
+/* the reader's own two lines */
+.mine { margin: 26px var(--gutter) 0; border-top: 1px solid var(--hair); }
+.mine-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 0; text-align: start; }
+.mine-row:not([hidden]) ~ .mine-row { border-top: 1px solid var(--hair); }
+.mine-row > svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--car-d); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mine-tx { flex: 1; min-width: 0; }
+.mine-l { display: block; font-size: 15px; color: var(--muted); }
+.mine-v { display: block; margin-top: 2px; font-size: 17px; line-height: 1.45; text-wrap: balance; }
+.mine-s { display: block; font-size: 15px; color: var(--muted); }
+.mine-row > .mine-go { width: 18px; height: 18px; stroke: var(--field); stroke-width: 2; }
+[dir='rtl'] .mine-go { transform: scaleX(-1); }
 .board { margin: 30px var(--gutter) 0; padding-top: 24px; border-top: 1px solid var(--hair); }
+.board .note { text-wrap: pretty; } /* no "5%" alone on the last line */
 .board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 /* separate borders so the chosen karat's oxblood row can have round ends */
 .board-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; }
@@ -432,8 +491,12 @@
 
 @media (max-width: 370px) {
   :root { --gutter: 18px; }
-  .price .odo { font-size: 68px; }
-  .price.long .odo { font-size: 54px; }
+  .price .odo { font-size: 54px; }
+  .price.long .odo { font-size: 42px; }
+  .karats.pills button { min-width: 46px; }
+  .cmp { gap: 7px; }
+  .cmp button { padding-inline: 6px; }
+  .cmp-w { font-size: 13.5px; }
   .big { font-size: 50px; }
   .board-table td { font-size: 17px; }
   .board-table td:first-child { font-size: 18px; }
