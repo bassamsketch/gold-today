@@ -165,6 +165,7 @@
             <button type="button" role="tab" id="o-tab-banks" data-seg="banks" aria-controls="o-banks" data-t="segBanks"></button>
             <button type="button" role="tab" id="o-tab-past" data-seg="past" aria-controls="o-past" data-t="segPast"></button>
           </div>
+          <button class="pl-open" type="button" data-open-plan><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span data-t="plTitle"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 
           <!-- the price now: the verdict, five years in one drawing, then what it says to a buyer and to a seller -->
           <div class="o-panel" id="o-now" role="tabpanel" aria-labelledby="o-tab-now" tabindex="-1">
@@ -324,6 +325,8 @@
                 <p class="pc-why" id="pc-per100"></p>
               </details>
             </div>
+            <!-- the same piece, sold later: the profit calculator opens with this weight, karat and price -->
+            <button class="pl-open" type="button" id="pc-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span data-t="plOpenFrom"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           </div>
           <!-- with a weight and a karat alone: what the gold costs and what a normal shop price is (owner, 2026-11-29) -->
           <div class="guide-box" id="pc-guide" hidden>
@@ -476,6 +479,78 @@
   <dialog class="sheet" id="sources-sheet" aria-labelledby="sources-title">
     <div class="sheet-head sticky"><h2 class="sec-title" id="sources-title" data-t="sources"></h2><button class="btn-quiet" type="button" id="sources-close" data-t="close"></button></div>
     <ul class="src-list" id="src-list"></ul>
+  </dialog>
+  <!-- the profit calculator (owner, 2026-12-04): its own screen, opened from the Outlook and from the price check.
+       Gold bought today and sold later at a price the reader chooses; sums in rials, never a forecast -->
+  <dialog class="sheet tall" id="plan-sheet" aria-labelledby="plan-title">
+    <div class="sheet-head sticky"><h2 class="sec-title" id="plan-title" data-t="plTitle" tabindex="-1" autofocus></h2><button class="btn-quiet" type="button" id="plan-close" data-t="close"></button></div>
+    <p class="cap" data-t="plLead"></p>
+    <section class="pl-buy">
+      <div class="pl-row">
+        <div class="pl-f"><label for="pl-grams" data-t="weightG"></label><input class="input" id="pl-grams" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pl-grams-err"></div>
+        <div class="pl-f"><label for="pl-paid" data-t="plPaid"></label><input class="input" id="pl-paid" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pl-hint pl-paid-err"></div>
+      </div>
+      <p class="err" id="pl-grams-err" data-t="badWeight" hidden></p>
+      <p class="err" id="pl-paid-err" data-t="plBadPaid" hidden></p>
+      <div class="o-ks pl-ks"><span id="pl-k-label" data-t="karat"></span><div class="karats opills" id="pl-karats" role="radiogroup" aria-labelledby="pl-k-label"><button type="button" role="radio" data-plk="24">24</button><button type="button" role="radio" data-plk="22">22</button><button type="button" role="radio" data-plk="21">21</button><button type="button" role="radio" data-plk="18">18</button></div></div>
+      <div class="pl-kind" id="pl-kind" role="radiogroup" data-aria="pieceType" hidden><button type="button" role="radio" data-plbar="0" data-t="pieceOpt"></button><button type="button" role="radio" data-plbar="1" data-t="barOpt"></button></div>
+      <p class="pl-hint" id="pl-hint"></p>
+    </section>
+    <p class="notice" id="pl-noprice" data-t="noPrice" hidden></p>
+    <div id="pl-out">
+      <!-- the answer: one sentence, and the two figures it is the difference of -->
+      <section class="o-verdict pl-card" id="pl-card">
+        <p class="pl-if" id="pl-if"></p>
+        <h3 id="pl-head"></h3>
+        <p class="pl-share" id="pl-share"></p>
+        <p class="pl-why" id="pl-why" hidden></p>
+        <div class="o-figs">
+          <div><span class="o-l" id="pl-paid-l"></span><span class="o-v" id="pl-fpaid"></span></div>
+          <div><span class="o-l" data-t="plPays"></span><span class="o-v" id="pl-fpay"></span><span class="o-s" id="pl-frange"></span></div>
+        </div>
+      </section>
+      <!-- the day of the sale: drag the price of a gram, type it, or type a rise a year -->
+      <section class="pr-box">
+        <div class="pr-cap"><span data-t="plCap"></span><span><b id="pl-then"></b> <span class="chg" id="pl-chg"></span></span></div>
+        <div class="pr" id="pl-ruler">
+          <span class="pr-flag be" id="pl-flag-be"><span data-t="plBe"></span> <b id="pl-be-v"></b></span>
+          <i class="pr-tick be" id="pl-tick-be"></i>
+          <div class="pr-track"><i class="pr-win" id="pl-win"></i></div>
+          <span class="pr-zone l" id="pl-zone-l" data-t="plLossZ"></span><span class="pr-zone w" id="pl-zone-w" data-t="plWinZ"></span>
+          <i class="pr-thumb" id="pl-thumb"></i>
+          <i class="pr-tick now" id="pl-tick-now"></i>
+          <span class="pr-flag now" id="pl-flag-now"><span data-t="today"></span> <b id="pl-now-v"></b></span>
+          <input type="range" id="pl-range" min="-40" max="120" step="0.5" data-aria="plCap">
+        </div>
+        <div class="pr-own">
+          <div class="pl-f"><label for="pl-own" data-t="plOwn"></label><input class="input" id="pl-own" data-name="plOwnName" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pl-own-err"></div>
+          <div class="pl-f"><label for="pl-rate" data-t="plOwnRate"></label><input class="input" id="pl-rate" data-name="plRateName" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pl-rate-err"></div>
+        </div>
+        <p class="err" id="pl-own-err" data-t="plBadPrice" hidden></p>
+        <p class="err" id="pl-rate-err" data-t="plBadRate" hidden></p>
+        <p class="o-note" data-t="plGramNote"></p>
+        <h3 class="pl-sub" id="pl-years-t"><span data-t="plYearsT"></span><span class="q" id="pl-pace"></span></h3>
+        <div class="py" id="pl-years" role="radiogroup" aria-labelledby="pl-years-t"><button type="button" role="radio" data-ply="1"></button><button type="button" role="radio" data-ply="2"></button><button type="button" role="radio" data-ply="3"></button><button type="button" role="radio" data-ply="5"></button></div>
+        <h3 class="pl-sub" data-t="plPricesT"></h3>
+        <div class="pr-tiles" id="pl-tiles"></div>
+        <p class="o-note" id="pl-banks-for" hidden></p>
+      </section>
+      <section class="o-read">
+        <p class="o-for" data-t="plTagBack"></p>
+        <p class="o-say" id="pl-be-say"></p>
+        <p class="o-more" id="pl-be-why"></p>
+      </section>
+      <section class="o-read" id="pl-odds-box">
+        <p class="o-for" id="pl-odds-tag"></p>
+        <div class="o-odds" id="pl-odds"></div>
+        <p class="o-note" data-t="plOddsNote"></p>
+      </section>
+      <section class="o-read" id="pl-bar-box">
+        <p class="o-for" data-t="plTagBar"></p>
+        <p class="o-say" id="pl-bar-say"></p>
+        <p class="o-more" data-t="plBarWhy"></p>
+      </section>
+    </div>
   </dialog>
 </div>
 </body>

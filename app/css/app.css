@@ -519,6 +519,94 @@
 .src-list .src-main .num { font-weight: 600; font-size: 20px; }
 .src-list a { display: inline-flex; align-items: center; min-height: 48px; color: var(--car-d); }
 
+/* ---------- Profit calculator ---------- */
+/* Its own screen (owner, 2026-12-04): what is bought today, one answer card, and a ruler for the price of a gram on
+   the day of the sale. Opened from the Outlook and from the price check; always in rials. */
+.sheet.tall { inset: 0; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; padding-bottom: calc(var(--safe-bottom) + 30px); }
+.sheet.tall .sheet-head { padding-top: calc(var(--safe-top) + 14px); }
+.sheet.tall .sheet-head .sec-title:focus { outline: none; }
+/* the way in: a row with the calculator's name */
+.pl-open { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 10px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--hair); font-size: 16px; font-weight: 700; color: var(--car-d); text-align: start; }
+.pl-open:active { background: var(--car-soft); }
+.pl-open svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pl-open span { flex: 1; min-width: 0; }
+.pl-open .go { width: 16px; height: 16px; stroke: var(--field); stroke-width: 2.2; }
+[dir='rtl'] .pl-open .go { transform: scaleX(-1); }
+#pc-plan { margin-top: 14px; }
+/* what is bought: the fields in one quiet box */
+.pl-buy { margin-top: 14px; padding: 16px 16px 14px; border-radius: 16px; background: var(--surface); }
+.pl-row, .pr-own { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pl-f { min-width: 0; }
+.pl-f label { display: block; font-size: 15px; line-height: 1.4; color: var(--muted); margin-bottom: 6px; }
+/* figures read left to right in both languages, so a minus sign stays in front of its number */
+.pl-f .input { width: 100%; min-height: 50px; font-size: 22px; background: var(--bg); direction: ltr; }
+[dir='rtl'] .pl-f .input { text-align: right; }
+.pl-buy .err { margin-top: 8px; }
+.pl-ks { margin-top: 12px; }
+.pl-kind { display: flex; gap: 8px; margin-top: 12px; }
+.pl-kind button { flex: 1; min-height: 46px; border-radius: 999px; font-size: 15px; color: var(--ink); background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--hair); }
+.pl-kind button[aria-checked='true'] { background: var(--deep); color: var(--on-deep); font-weight: 700; box-shadow: none; }
+.pl-hint { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+/* the answer */
+.pl-card { margin-top: 16px; }
+.pl-if { font-size: 15px; line-height: 1.5; color: var(--gold); }
+.pl-if b { font-family: var(--serif); font-variant-numeric: lining-nums; font-weight: 600; font-size: 17px; color: var(--on-deep); direction: ltr; unicode-bidi: isolate; }
+.pl-card h3 { margin-top: 6px; font-family: var(--display-ar); font-weight: 700; font-size: 28px; line-height: 1.45; text-wrap: balance; }
+:lang(en) .pl-card h3 { font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.22; }
+.pl-card.win h3 { color: var(--gold); }
+.pl-share { margin-top: 4px; font-size: 15px; line-height: 1.5; opacity: 0.88; text-wrap: balance; }
+.pl-why { margin-top: 8px; font-size: 15px; line-height: 1.55; opacity: 0.92; text-wrap: pretty; }
+.pl-card .o-s { text-wrap: balance; }
+/* the ruler: the price of a gram on the day of the sale. Under the mark that covers the price paid it is a loss,
+   past it a profit */
+.pr-box { margin-top: 20px; }
+.pr-cap { display: flex; align-items: baseline; gap: 12px; font-size: 15px; color: var(--muted); }
+.pr-cap > span:last-child { white-space: nowrap; }
+.pr-cap b { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-size: 22px; font-weight: 600; color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+.pr-cap .chg { font-size: 15px; font-weight: 700; color: var(--car-d); direction: ltr; unicode-bidi: isolate; }
+.pr { position: relative; margin: 40px 14px 0; height: 68px; }
+.pr-track { position: absolute; inset-inline: -14px; top: 9px; height: 16px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--hair); overflow: hidden; }
+.pr-win { position: absolute; inset-block: 0; inset-inline-end: 0; background: var(--gold); box-shadow: inset 0 0 0 1.5px oklch(0.62 0.11 80); }
+.pr-zone { position: absolute; top: 10px; font-size: 12.5px; font-weight: 700; line-height: 14px; pointer-events: none; }
+.pr-zone.l { inset-inline-start: -3px; color: var(--muted); }
+.pr-zone.w { inset-inline-end: -3px; color: oklch(0.36 0.07 70); }
+.pr-flag { position: absolute; font-size: 14px; line-height: 1.3; white-space: nowrap; color: var(--muted); pointer-events: none; }
+.pr-flag b { font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 15px; color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+.pr-flag.be { top: -33px; }
+.pr-flag.now { top: 42px; }
+.pr-tick { position: absolute; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--ink); pointer-events: none; }
+.pr-tick.be { top: -11px; height: 15px; }
+.pr-tick.now { top: 27px; height: 13px; background: var(--field); }
+.pr-thumb { position: absolute; top: 3px; width: 28px; height: 28px; margin-inline-start: -14px; border-radius: 50%; background: var(--deep); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--gold), 0 3px 8px oklch(0.2 0.02 30 / 0.3); pointer-events: none; }
+.pr input[type='range'] { position: absolute; inset-inline: -14px; top: -8px; width: calc(100% + 28px); height: 50px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.pr:has(input:focus-visible) .pr-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--car); }
+.pr-own { margin-top: 4px; }
+.pr-box .err { margin-top: 8px; }
+/* the years: with a rise a year, each says what the sale would bring by then */
+.pl-sub { margin-top: 22px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.pl-sub .q { font-weight: 400; color: var(--muted); }
+.py { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.py button { min-width: 0; min-height: 48px; padding: 10px 2px 9px; border-radius: 12px; background: var(--surface); text-align: center; transition: background-color 0.3s; }
+.py .y { display: block; font-size: 14.5px; line-height: 1.5; color: var(--ink); white-space: nowrap; }
+.py .v { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 700; line-height: 1.35; color: var(--car-d); }
+.py .v.neg { font-weight: 400; color: var(--muted); }
+.py .v b { display: block; font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-size: 18px; font-weight: 600; color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+.py button[aria-checked='true'] { background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 60%, var(--deep-lo)); }
+.py button[aria-checked='true'] .y, .py button[aria-checked='true'] .v { color: var(--gold); }
+.py button[aria-checked='true'] .v b { color: var(--on-deep); }
+/* prices to try, each with what it would bring: a tap moves the ruler there */
+.pr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.pr-tiles button { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; padding: 11px 12px 10px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px transparent; text-align: start; transition: background-color 0.3s, box-shadow 0.3s; }
+.pr-tiles button[aria-pressed='true'] { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--car); }
+.pt-l { display: block; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+.pt-r { display: flex; align-items: baseline; gap: 7px; margin-top: 3px; }
+.pt-p { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: 21px; direction: ltr; unicode-bidi: isolate; }
+.pt-c { font-size: 14px; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+.pt-g { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--car-d); white-space: nowrap; }
+.pt-g.neg { font-weight: 400; color: var(--muted); }
+.o-odd .big small.in { font-size: 16px; }
+.o-odd .w { text-wrap: balance; } /* no word alone on a second line */
+
 /* ---------- install tip ---------- */
 .install {
   position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px); z-index: 30;

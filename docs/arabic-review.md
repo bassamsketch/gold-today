@@ -173,6 +173,64 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | worstLead | أسوأ 10 سنوات: | The worst 10 years: |
 | worst10 | من اشترى الذهب في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات. | gold bought in July 1980 was 44% lower 10 years later. |
 | pastMethod | بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم. | Month-end prices in US dollars since 1971, before inflation. |
+| plTitle | حاسبة الربح | Profit calculator |
+| plLead | حساب لذهب يُشترى اليوم ويُباع لاحقاً بسعر يُختار هنا، وليس توقعاً. | Sums for gold bought today and sold later, at a price chosen here. Not a forecast. |
+| plOpenFrom | حاسبة الربح: عند البيع لاحقاً | Profit calculator: if sold later |
+| plPaid | السعر المدفوع بالريال | Price paid, in rials |
+| plHint | السعر المعتاد في المحلات اليوم: 965 إلى 1,091 ريالاً. يمكن كتابة السعر الذي طلبه المحل. | A normal shop price today is 965 to 1,091 rials. Type the price the shop asks to use that instead. |
+| plErr | الوزن بالجرام: يُرجى كتابة وزن بين 0.1 و5,000 جرام. | Weight in grams: please enter a weight between 0.1 and 5,000 grams. |
+| plBadPaid | يُرجى كتابة السعر بالأرقام، من 1 إلى 1,000,000 ريال، مثل 950. | Please enter the price in numbers, from 1 to 1,000,000 rials, for example 950. |
+| plIf | إذا صار سعر الجرام 54.9 ريال بعد 3 سنوات | If a gram is 54.9 rials in 3 years |
+| plWin | ربح قدره نحو 26 ريالاً | A profit of about 26 rials |
+| plLoss | خسارة قدرها نحو 236 ريالاً | A loss of about 236 rials |
+| plEven | لا ربح ولا خسارة | No profit and no loss |
+| plShare | 23.0% من السعر المدفوع | 23.0% of the price paid |
+| plShareRate | 2.5% من السعر المدفوع، أي نحو 0.8% في السنة على هذا المبلغ | 2.5% of the price paid, or about 0.8% a year on that money |
+| plLossWhy | لم يرتفع الذهب بما يكفي لتغطية أجرة المصنعية والضريبة وخصم المحل. | Gold has not risen enough to cover the making charge, the VAT and the shop's cut. |
+| plOwnName | سعر الجرام | The price of a gram |
+| plRateName | الارتفاع في السنة | A rise a year |
+| plPaidFig | السعر المدفوع | Price paid |
+| plPays | ما يدفعه المحل وقتها | A shop would pay |
+| plPayRange | 1,032 إلى 1,076 حسب المحل | 1,032 to 1,076, by shop |
+| plCap | سعر الجرام وقتها | Price of a gram then |
+| plLossZ | خسارة | Loss |
+| plWinZ | ربح | Profit |
+| plBe | يُسترد المبلغ عند | Covers the price paid |
+| plRangeAria | 54.9 ريال للجرام، أعلى من اليوم بـ 33%. ربح قدره نحو 26 ريالاً | 54.9 rials a gram, 33% above today. A profit of about 26 rials |
+| plOwn | أو كتابة السعر | Or type the price |
+| plOwnRate | أو الارتفاع في السنة (%) | Or a rise a year (%) |
+| plBadPrice | يُرجى كتابة سعر للجرام بين 1 و1,000 ريال، مثل 55. | Please enter a price for a gram between 1 and 1,000 rials, for example 55. |
+| plBadRate | يُرجى كتابة نسبة حتى 100، مثل 8. | Please enter a percentage up to 100, for example 8. |
+| plGramNote | سعر الجرام هنا هو سعر الذهب نفسه كما في صفحة اليوم. المحلات تعلن سعراً أعلى قليلاً. | A gram's price here is the gold's own price, as on the Today tab. Shops post a little more. |
+| plYearsT | البيع بعد | Sold after |
+| plPace | ، مع ارتفاع الذهب 10% في السنة | , with gold rising 10% a year |
+| plAtPrice | ، بالسعر المختار | , at the price chosen |
+| plYear | 3 سنوات | 3 years |
+| plPricesT | أسعار للتجربة | Gram prices to try |
+| plToday | سعر اليوم | Today's price |
+| plLo | أدنى توقع للبنوك | Lowest forecast |
+| plHi | أعلى توقع للبنوك | Highest forecast |
+| plOnly | توقع البنك | Bank forecast |
+| plRec | أعلى سعر للذهب | Highest ever |
+| plTWin | ربح 114 | profit 114 |
+| plTLoss | خسارة 236 | loss 236 |
+| plTEven | لا خسارة | no loss |
+| plBanksFor | توقعات البنوك تخص نهاية 2027 فقط. | The banks' forecasts are for the end of 2027 only. |
+| plTagBack | متى يُسترد المبلغ المدفوع | Covering the price paid |
+| plBeSay | حتى يُباع بما دُفع فيه، يلزم أن يرتفع الذهب 30%. | Gold must rise 30% before this sells for what it cost. |
+| plBePast | السعر المدفوع أقل مما يدفعه المحل اليوم، فلا خسارة لو بيع الآن. | The price paid is under what a shop pays today, so selling now would lose nothing. |
+| plBeWhy | أي 53.5 ريال للجرام. أجرة المصنعية والضريبة وخصم المحل عند البيع لا تُسترد. | That is 53.5 rials a gram. The making charge, the VAT and the shop's cut do not come back. |
+| plBeWhyBar | أي 48.0 ريال للجرام. الزيادة في سعر السبيكة وخصم المحل عند البيع لا يُستردان. | That is 48.0 rials a gram. The bar's extra cost and the shop's cut do not come back. |
+| plTagOdds | كم مرة ارتفع الذهب بهذا القدر منذ 1971 | How often gold rose that far since 1971 |
+| plInTen | من 10 | in 10 |
+| plOddsRise | ارتفاع بـ 33% أو أكثر بعد 3 سنوات | A rise of 33% or more after 3 years |
+| plOddsFall | انخفاض بـ 20% أو أكثر بعد 3 سنوات | A fall of 20% or more after 3 years |
+| plOddsSame | السعر نفسه أو أعلى بعد 3 سنوات | The same price or higher after 3 years |
+| plOddsBe | ارتفاع بـ 30% يكفي لاسترداد المبلغ المدفوع بعد 3 سنوات | A 30% rise, enough to cover the price paid, after 3 years |
+| plOddsNote | الأرقام محسوبة من كل شهر، بالدولار قبل احتساب التضخم. ما حدث سابقاً ليس وعداً. | Counted from every month, in dollars before inflation. What happened before is not a promise. |
+| plTagBar | للمقارنة: المبلغ نفسه في سبيكة عيار 24 | Compared with a 24 karat bar |
+| plBarSay | 1,028 ريالاً تشتري سبيكة وزنها نحو 21.9 جرام. لو بيعت في اليوم نفسه، يدفع المحل نحو 1,283 ريالاً، أي ربح قدره 255 ريالاً. | 1,028 rials buy a bar of about 21.9 grams. Sold on the same day, a shop would pay about 1,283 rials: a profit of 255 rials. |
+| plBarWhy | السبيكة بلا أجرة مصنعية وبلا ضريبة، وخصم المحل عند بيعها أقل منه في المشغولات. وهي ذهب للادخار لا للّبس. | A bar carries no making charge and no VAT, and a shop takes a smaller cut than on jewellery. It is gold to keep, not to wear. |
 | ago5 | قبل 5 سنوات | 5 years ago |
 | today | اليوم | Today |
 | sources | المصادر | Sources |

@@ -562,3 +562,106 @@ test('the old Outlook questions and lines are gone', () => {
     assert.equal(STRINGS.en[gone], undefined, gone);
   }
 });
+
+// ---- the profit calculator (owner, 2026-12-04) ----
+test('the calculator says its answer as an estimate, in rials that agree with their number', () => {
+  // what a shop pays is the middle of a range, so the answer is "about" (review, 2026-12-04)
+  assert.equal(t('en', 'plWin', 41), 'A profit of about 41 rials');
+  assert.equal(t('en', 'plLoss', 221), 'A loss of about 221 rials');
+  assert.equal(t('en', 'plWin', 19.4, 1), 'A profit of about 19.4 rials');
+  assert.equal(t('ar', 'plWin', 41), 'ربح قدره نحو 41 ريالاً');
+  assert.equal(t('ar', 'plLoss', 221), 'خسارة قدرها نحو 221 ريالاً');
+  assert.equal(t('ar', 'plLoss', 5), 'خسارة قدرها نحو 5 ريالات');
+  assert.equal(t('ar', 'plWin', 19.4, 1), 'ربح قدره نحو 19.4 ريال');
+  assert.equal(t('en', 'plIf', '54.9', 3), 'If a gram is 54.9 rials in 3 years');
+  assert.equal(t('en', 'plIf', '54.9', 1), 'If a gram is 54.9 rials in 1 year');
+  assert.equal(t('ar', 'plIf', '54.9', 3), 'إذا صار سعر الجرام 54.9 ريال بعد 3 سنوات');
+  assert.equal(t('ar', 'plIf', '54.9', 2), 'إذا صار سعر الجرام 54.9 ريال بعد سنتين');
+  assert.equal(t('ar', 'plIf', '54.9', 1), 'إذا صار سعر الجرام 54.9 ريال بعد سنة');
+  // a price that has not moved is "still" that price: "becomes" read as a forecast
+  assert.equal(t('en', 'plIf', '41.2', 3, true), 'If a gram is still 41.2 rials in 3 years');
+  assert.equal(t('ar', 'plIf', '41.2', 3, true), 'إذا بقي سعر الجرام 41.2 ريال بعد 3 سنوات');
+  assert.equal(t('en', 'plHint', 950, 1076), 'A normal shop price today is 950 to 1,076 rials. Type the price the shop asks to use that instead.');
+  assert.equal(bare(t('ar', 'plHint', 950, 1076)), 'السعر المعتاد في المحلات اليوم: 950 إلى 1,076 ريالاً. يمكن كتابة السعر الذي طلبه المحل.');
+  assert.ok(t('ar', 'plHint', 950, 1076).includes(`1,076${NB}ريالاً`), 'the unit stays on the line of its figure');
+  assert.equal(t('en', 'plPayRange', 1032, 1076), '1,032 to 1,076, by shop');
+  assert.equal(t('ar', 'plPayRange', 1032, 1076), '1,032 إلى 1,076 حسب المحل');
+  // the rate a year is of the money paid, not of gold
+  assert.equal(t('en', 'plShareRate', '4.0', '1.3'), '4.0% of the price paid, or about 1.3% a year on that money');
+  assert.equal(bare(t('ar', 'plShareRate', '4.0', '1.3')), '4.0% من السعر المدفوع، أي نحو 1.3% في السنة على هذا المبلغ');
+  // a loss at a price that did not fall says why at once
+  assert.equal(t('en', 'plLossWhy', false), "Gold has not risen enough to cover the making charge, the VAT and the shop's cut.");
+  assert.equal(t('en', 'plLossWhy', true), "Gold has not risen enough to cover the bar's extra cost and the shop's cut.");
+  assert.equal(t('ar', 'plLossWhy', false), 'لم يرتفع الذهب بما يكفي لتغطية أجرة المصنعية والضريبة وخصم المحل.');
+  // a fall is called a fall, with the costs on top of it (final review, 2026-12-04)
+  assert.equal(t('en', 'plLossWhy', false, 20), "Gold is 20% under today's price, on top of the making charge, the VAT and the shop's cut.");
+  assert.equal(t('en', 'plLossWhy', true, 20), "Gold is 20% under today's price, on top of the bar's extra cost and the shop's cut.");
+  assert.equal(bare(t('ar', 'plLossWhy', false, 20)), 'الذهب أقل من سعر اليوم بـ 20%، فوق أجرة المصنعية والضريبة وخصم المحل.');
+  assert.equal(t('en', 'plPays'), 'A shop would pay'); // one line beside the price paid on a narrow phone
+  // the two typed boxes have short names for their messages
+  assert.equal(t('en', 'plErr', t('en', 'plRateName'), t('en', 'plBadRate')), 'A rise a year: please enter a percentage up to 100, for example 8.');
+  assert.equal(t('ar', 'plErr', t('ar', 'plRateName'), t('ar', 'plBadRate')), 'الارتفاع في السنة: يُرجى كتابة نسبة حتى 100، مثل 8.');
+  assert.equal(t('en', 'plOwnName'), 'The price of a gram');
+  // the price in the card is named for what it is: typed, or a normal price standing in
+  assert.equal(t('en', 'plPaidFig', true), 'Price paid');
+  assert.equal(t('en', 'plPaidFig', false), 'A normal price');
+  assert.equal(t('ar', 'plPaidFig', false), 'سعر معتاد');
+});
+
+test('the calculator names the pace, the years and the prices to try', () => {
+  assert.equal(t('en', 'plPace', 10), ', with gold rising 10% a year');
+  assert.equal(t('en', 'plPace', -5), ', with gold falling 5% a year');
+  assert.equal(bare(t('ar', 'plPace', 10)), '، مع ارتفاع الذهب 10% في السنة');
+  assert.equal(t('en', 'plAtPrice'), ', at the price chosen');
+  assert.equal(t('en', 'plYear', 1), '1 year');
+  assert.equal(t('en', 'plYear', 5), '5 years');
+  assert.equal(t('ar', 'plYear', 1), 'سنة');
+  assert.equal(t('ar', 'plYear', 2), 'سنتين');
+  assert.equal(t('ar', 'plYear', 5), '5 سنوات');
+  assert.equal(t('en', 'plTWin', 129), 'profit 129');
+  assert.equal(t('ar', 'plTLoss', 221), 'خسارة 221');
+  assert.equal(t('en', 'plBanksFor', '2027-12'), "The banks' forecasts are for the end of 2027 only.");
+  assert.equal(t('ar', 'plBanksFor', '2027-12'), 'توقعات البنوك تخص نهاية 2027 فقط.');
+  assert.equal(t('en', 'plRangeAria', '54.9', 33, 'A profit of about 26 rials'), '54.9 rials a gram, 33% above today. A profit of about 26 rials');
+  assert.equal(t('en', 'plRangeAria', '41.2', 0, 'A loss of about 236 rials'), "41.2 rials a gram, today's price. A loss of about 236 rials");
+  assert.equal(t('en', 'plRangeAria', '33.0', -20, 'x'), '33.0 rials a gram, 20% below today. x');
+  // an error names its field, so two messages under two boxes are told apart
+  assert.equal(t('en', 'plErr', 'Weight in grams', 'Please enter a weight.'), 'Weight in grams: please enter a weight.');
+  assert.equal(t('ar', 'plErr', 'الوزن بالجرام', 'يُرجى كتابة وزن.'), 'الوزن بالجرام: يُرجى كتابة وزن.');
+  assert.ok(!t('en', 'plBadPaid').includes('950.500') && !t('ar', 'plBadPaid').includes('950.500'), 'an example that cannot be read as 950,500');
+  // which price a gram's price is: the gold's own, not the higher rate a shop posts
+  assert.ok(t('en', 'plGramNote').includes("gold's own price"));
+});
+
+test('the calculator says how far gold must rise, how often it did, and the same money in a bar', () => {
+  assert.equal(t('en', 'plBeSay', 28), 'Gold must rise 28% before this sells for what it cost.');
+  assert.equal(bare(t('ar', 'plBeSay', 28)), 'حتى يُباع بما دُفع فيه، يلزم أن يرتفع الذهب 28%.');
+  assert.ok(t('en', 'plBeWhy', '52.8').startsWith('That is 52.8 rials a gram.'));
+  assert.ok(t('en', 'plBeWhyBar', '48.0').includes("bar's extra cost"));
+  assert.equal(t('en', 'plBePast'), 'The price paid is under what a shop pays today, so selling now would lose nothing.');
+  assert.equal(t('en', 'plTagOdds', 'rise'), 'How often gold rose that far since 1971');
+  assert.equal(t('en', 'plTagOdds', 'fall'), 'How often gold fell that far since 1971');
+  assert.equal(t('en', 'plTagOdds', 'hold'), 'How often gold held its price since 1971');
+  // counted at the end of the period, so "after", never "within" (review, 2026-12-04)
+  assert.equal(t('en', 'plOddsRise', 33, 3), 'A rise of 33% or more after 3 years');
+  assert.equal(t('en', 'plOddsFall', 20, 1), 'A fall of 20% or more after 1 year');
+  assert.equal(t('en', 'plOddsSame', 3), 'The same price or higher after 3 years');
+  assert.equal(t('en', 'plOddsBe', 28, 3), 'A 28% rise, enough to cover the price paid, after 3 years');
+  assert.equal(bare(t('ar', 'plOddsRise', 33, 3)), 'ارتفاع بـ 33% أو أكثر بعد 3 سنوات');
+  assert.equal(bare(t('ar', 'plOddsFall', 20, 2)), 'انخفاض بـ 20% أو أكثر بعد سنتين');
+  assert.equal(bare(t('ar', 'plOddsBe', 30, 3)), 'ارتفاع بـ 30% يكفي لاسترداد المبلغ المدفوع بعد 3 سنوات');
+  for (const lang of ['en', 'ar']) for (const key of ['plOddsRise', 'plOddsFall', 'plOddsBe']) assert.ok(!/within|خلال/.test(t(lang, key, 20, 3)), `${lang}.${key}`);
+  assert.ok(t('en', 'plOddsNote').endsWith('What happened before is not a promise.'));
+  // the bar is a comparison on the same day, with its unit, never a nudge
+  assert.equal(t('en', 'plTagBar'), 'Compared with a 24 karat bar'); // short enough for one line in its tag
+  assert.ok(t('ar', 'plTagBar').startsWith('للمقارنة'));
+  assert.equal(t('en', 'plBarSay', 1013, '21.5', 1264, 251), '1,013 rials buy a bar of about 21.5 grams. Sold on the same day, a shop would pay about 1,264 rials: a profit of 251 rials.');
+  assert.equal(t('en', 'plBarSay', 1013, '21.5', 950, -63), '1,013 rials buy a bar of about 21.5 grams. Sold on the same day, a shop would pay about 950 rials: a loss of 63 rials.');
+  assert.equal(bare(t('ar', 'plBarSay', 1013, '21.5', 1264, 251)), '1,013 ريالاً تشتري سبيكة وزنها نحو 21.5 جرام. لو بيعت في اليوم نفسه، يدفع المحل نحو 1,264 ريالاً، أي ربح قدره 251 ريالاً.');
+  assert.ok(t('en', 'plBarWhy').includes('a shop takes a smaller cut than on jewellery'));
+  assert.ok(t('en', 'plBarWhy').endsWith('It is gold to keep, not to wear.'));
+  // the screen says at its top that it is a sum and not a forecast
+  assert.ok(t('en', 'plLead').endsWith('Not a forecast.'));
+  assert.ok(t('ar', 'plLead').endsWith('وليس توقعاً.'));
+  assert.equal(STRINGS.en.plNote, undefined);
+});
