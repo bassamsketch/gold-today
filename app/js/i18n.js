@@ -41,10 +41,7 @@ const moneyEn = (n, code = 'OMR') => {
   const text = fmt(n, code, 'total');
   return `${text} ${code === 'OMR' && Math.round(n) === 1 ? 'rial' : CUR_EN[code] || CUR_EN.OMR}`;
 };
-const MARRA = ['مرة واحدة', 'مرتان', 'مرتين', 'مرات', 'مرة', 'مرة'];
-const CASE = ['حالة واحدة', 'حالتان', 'حالتين', 'حالات', 'حالة', 'حالة'];
 const up = (p) => Math.round(Math.abs(p));
-const listEn = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] || '');
 
 /** "6 أشهر" / "4 years": months under two years, whole years from there (design 7.3). */
 export function durationText(lang, months) {
@@ -56,10 +53,13 @@ export function durationText(lang, months) {
   if (lang !== 'ar') return `${y} ${y === 1 ? 'year' : 'years'}`;
   return y === 2 ? 'سنتين' : `${y} ${nounAr(y, 'سنوات', 'سنة', 'سنة')}`;
 }
-const sortedDurations = (lang, months) => [...months].sort((a, b) => a - b).map((m) => durationText(lang, m));
 // the horizon of bank targets: "بنهاية 2027" / "by the end of 2027"
 const byAr = (ym) => (ym.endsWith('-12') ? `بنهاية ${ym.slice(0, 4)}` : `بحلول ${monthYear('ar', ym)}`);
 const byEn = (ym) => (ym.endsWith('-12') ? `by the end of ${ym.slice(0, 4)}` : `by ${monthYear('en', ym)}`);
+// a range of two shown figures after "بـ" / in a sentence; when the lower one shows as zero it reads "up to" (review, 2026-12-04)
+const isZero = (text) => Number(String(text).replace(/,/g, '')) === 0;
+const spanAr = (a, b) => (a === b ? `بـ${NB}${a}` : isZero(a) ? `بما يصل إلى ${b}` : `بـ${NB}${a} إلى ${b}`);
+const spanEn = (a, b) => (a === b ? a : isZero(a) ? `up to ${b}` : `${a} to ${b}`);
 
 // the first page's story (owner, 2026-12-04)
 const ORD_AR = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
@@ -133,11 +133,11 @@ const ar = {
   goldAbout: (v, code = 'OMR') => `نحو ${moneyAr(v, code)} لو بيع اليوم`,
   goldMove: (v, dir, day, code = 'OMR') => `${dir > 0 ? 'أكثر' : 'أقل'} من ${day} بـ${NB}${nb(moneyAr(v, code))}`,
   whySource: 'المصدر',
-  mood0: 'الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً',
-  mood1: 'الذهب اليوم أرخص من معظم أيام آخر 12 شهراً',
-  mood2: 'سعر الذهب اليوم قريب من متوسط آخر 12 شهراً',
-  mood3: 'الذهب اليوم أغلى من معظم أيام آخر 12 شهراً',
-  mood4: 'الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً',
+  mood0: 'الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً.',
+  mood1: 'الذهب اليوم أرخص من معظم أيام آخر 12 شهراً.',
+  mood2: 'سعر الذهب اليوم قريب من متوسط آخر 12 شهراً.',
+  mood3: 'الذهب اليوم أغلى من معظم أيام آخر 12 شهراً.',
+  mood4: 'الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً.',
   boardTitle: 'لوحة الأسعار',
   boardUnit: 'بالريال العماني',
   col1g: '1 جرام',
@@ -195,7 +195,79 @@ const ar = {
   listPaid: (v, when) => `سعر الشراء ${Number.isInteger(v) ? rialsAr(v) : `${formatNum(v, 3)} ريال`}${when ? ` (${when})` : ''}`,
 
   outlook: 'توقعات سعر الذهب',
-  todayRow: 'اليوم',
+  // the Outlook's three screens, and what each says to a buyer, a seller and a keeper (owner, 2026-12-04)
+  segLabel: 'أقسام التوقعات',
+  segNow: 'السعر الآن',
+  segBanks: 'التوقعات',
+  segPast: 'ما حدث سابقاً',
+  whenBuying: 'عند الشراء',
+  whenSelling: 'عند البيع',
+  whenKeeping: 'عند البيع أو الاحتفاظ',
+  oChartAria: 'رسم السعر خلال آخر 5 سنوات',
+  yrLow: (v, date, d, code = 'OMR') => `أدنى سعر في آخر 12 شهراً: ${v} ${curWordAr(code, toNum(v), String(v))} للجرام في ${date}، أقل من سعر اليوم بـ${NB}${d}${NB}${curWordAr(code, toNum(d), String(d))}.`,
+  yrLowToday: 'سعر اليوم عند أدنى سعر في آخر 12 شهراً.',
+  sellGap: (d, date, day, code = 'OMR') => `سعر الجرام اليوم أقل بـ${NB}${d}${NB}${curWordAr(code, toNum(d), String(d))} من أعلى سعر له، في ${date}.`,
+  sellTop: 'لم يكن الذهب أغلى من اليوم في أي وقت مضى.',
+  // a per-gram difference on 10 grams, the size of a piece; a lowest figure of zero reads "up to"
+  on10: (lo, hi, code = 'OMR') => `أي ${lo === hi ? moneyAr(hi, code) : lo === 0 ? `حتى ${moneyAr(hi, code)}` : `${fmt(lo, code, 'total')} إلى ${moneyAr(hi, code)}`} لكل 10 جرامات.`,
+  boughtT: 'لمن اشترى الذهب من قبل',
+  priceThen: 'السعر وقتها',
+  agoYears: (n) => (n === 1 ? 'قبل سنة' : `قبل ${n} ${nounAr(n, 'سنوات', 'سنة', 'سنة')}`),
+  thenNow: (d, dir, code = 'OMR') => (dir === 0 ? 'السعر نفسه اليوم' : `اليوم ${dir > 0 ? 'أعلى' : 'أقل'} بـ${NB}${d}${NB}${curWordAr(code, toNum(d), String(d))}`),
+  banksHead: (n, side, ym) => `${n === 1 ? 'يتوقع بنك واحد' : n === 2 ? 'يتوقع بنكان' : `تتوقع ${countAr(n, BANK, true)}`} ${({ up: 'سعراً أعلى', down: 'سعراً أقل', same: 'سعراً قريباً من سعر اليوم', both: 'أسعاراً أعلى وأقل من سعر اليوم' })[side]} ${byAr(ym)}`,
+  fcLabel: (single) => (single ? 'توقع البنك' : 'توقعات البنوك'),
+  toWord: 'إلى',
+  fcBuy: (side, a, b, ym, n, code = 'OMR') => {
+    const cur = (v) => curWordAr(code, toNum(v), String(v));
+    const lead = n === 1 ? 'إن صحّ التوقع' : 'إن صحّت التوقعات';
+    if (side === 'same') return `${lead}، يبقى سعر الجرام قريباً من سعر اليوم ${byAr(ym)}.`;
+    if (side === 'both') return `${lead}، يكون سعر الجرام ${byAr(ym)} بين ${a}${NB}${cur(a)} أقل من سعر اليوم و${b}${NB}${cur(b)} أعلى منه.`;
+    return `${lead}، ${side === 'up' ? 'يزيد' : 'يقل'} سعر الجرام عن سعر اليوم ${spanAr(a, b)}${NB}${cur(b)} ${byAr(ym)}.`;
+  },
+  fcSell: (kind, a, b, rec, n, code = 'OMR') => {
+    const cur = (v) => curWordAr(code, toNum(v), String(v));
+    const right = n === 1 ? 'صحّ التوقع' : 'صحّت التوقعات';
+    if (kind === 'at') return `إن ${right}، يعود سعر الجرام إلى أعلى سعر له، وهو ${rec}.`;
+    if (kind === 'both') return `إن ${right}، يكون سعر الجرام بين ${a}${NB}${cur(a)} أقل من أعلى سعر له، وهو ${rec}، و${b}${NB}${cur(b)} أعلى منه.`;
+    return kind === 'below' ? `حتى إن ${right}، يبقى سعر الجرام أقل من أعلى سعر له، وهو ${rec}، ${spanAr(a, b)}${NB}${cur(b)}.`
+      : `إن ${right}، يتجاوز سعر الجرام أعلى سعر له، وهو ${rec}، ${spanAr(a, b)}${NB}${cur(b)}.`;
+  },
+  missT: 'توقعات سابقة وما حدث فعلاً',
+  missBest: (p, low) => (p === 0 ? 'أقرب توقع طابق السعر الفعلي' : `أقرب توقع كان ${low ? 'أقل' : 'أعلى'} من السعر الفعلي بـ${NB}${p}%`),
+  missAvg: (p, high, partial) => (p === 0 ? (partial ? 'متوسط التوقعات يطابق السعر الفعلي حتى الآن' : 'متوسط التوقعات طابق السعر الفعلي')
+    : partial ? `متوسط التوقعات ${high ? 'أعلى' : 'أقل'} من السعر الفعلي حتى الآن بـ${NB}${p}%` : `متوسط التوقعات كان ${high ? 'أعلى' : 'أقل'} من السعر الفعلي بـ${NB}${p}%`),
+  missVerdict: (v) => ({ both: 'أخطأت التوقعات بالزيادة وبالنقص.', low: 'جاءت التوقعات أقل من السعر الفعلي في كل مرة.', high: 'جاءت التوقعات أعلى من السعر الفعلي في كل مرة.' })[v],
+  missSrc: 'المصدر: الاستطلاع السنوي لرابطة سوق لندن للسبائك عن متوسط سعر السنة.',
+  notPromise: 'التوقعات ليست وعداً.',
+  noForecasts: 'تعذّر تحميل توقعات البنوك الآن. تظهر هنا عند الاتصال بالإنترنت.',
+  banksT: (ym) => `توقع كل بنك (${ym.endsWith('-12') ? `نهاية ${ym.slice(0, 4)}` : `بحلول ${monthYear('ar', ym)}`})`,
+  banksSub: (unit) => `${unit}، كما نقلتها وسائل الإعلام`,
+  pastHead: (n, under) => {
+    const each = n === 1 ? '' : n === 2 ? ' في المرتين' : ' في كل مرة';
+    const falls = (one, two, few, many) => (n === 1 ? one : n === 2 ? two : `${n} ${n <= 10 ? few : many}`);
+    return under ? `بعد ${falls('الانخفاض السابق', 'انخفاضين سابقين', 'انخفاضات سابقة', 'انخفاضاً سابقاً')}، عاد الذهب إلى أعلى سعره${each}`
+      : `بعد ${falls('انخفاضه الكبير الوحيد', 'انخفاضين كبيرين', 'انخفاضات كبيرة', 'انخفاضاً كبيراً')} منذ 1971، عاد الذهب إلى أعلى سعره${each}`;
+  },
+  pastNote: 'ما حدث سابقاً ليس وعداً.',
+  waitShort: 'أسرع عودة',
+  waitLong: 'أبطأ عودة',
+  waitOne: 'مدة العودة',
+  fallsT: 'الانخفاضات التي بلغت 20% أو أكثر منذ 1971',
+  fallsS: 'المدة التي احتاجها الذهب ليعود إلى أعلى سعره',
+  fallFrom: (year) => `من ${year}`,
+  fellBy: (p) => `انخفض ${p}%`,
+  thisFall: 'الانخفاض الحالي',
+  belowToday: (p) => `${p}% اليوم`,
+  soFar: (text) => `${text} حتى الآن`,
+  pastBuy: (lo, hi, today) => `${lo === hi ? `في الانخفاض السابق انخفض السعر ${lo}%` : `في الانخفاضات السابقة انخفض السعر بين ${lo}% و${hi}%`} عن أعلى سعر.${today ? ` الذهب اليوم أقل منه بـ${NB}${today}%.` : ''}`,
+  keptHead: 'كلما طالت مدة الاحتفاظ بالذهب، زاد عدد المرات التي ارتفع فيها سعره.',
+  keptT: 'الاحتفاظ بالذهب لسنوات',
+  keptCap: 'عدد المرات من كل 10 التي كان فيها السعر أعلى من سعر الشراء',
+  keptAfter: (n) => (n === 1 ? 'بعد سنة' : `بعد ${n} ${nounAr(n, 'سنوات', 'سنة', 'سنة')}`),
+  tensOf: (k) => `${k} من 10 مرات`,
+  worstLead: 'أسوأ 10 سنوات:',
+  worst10: (when, p) => `من اشترى الذهب في ${when} وجد السعر أقل بـ${NB}${p}% بعد 10 سنوات.`,
+  pastMethod: 'بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم.',
   ago5: 'قبل 5 سنوات',
   today: 'اليوم',
   sources: 'المصادر',
@@ -225,42 +297,15 @@ const ar = {
   pcConverted: (text) => `السعر المطلوب بالعملة المختارة: نحو ${text}`,
 
   // Outlook (design 7)
-  pricesPerGram: (k) => `الأسعار لجرام عيار ${k}`,
-  q1: 'هل السعر اليوم مرتفع أم منخفض؟',
   belowRecord: (p) => `أقل بـ ${up(p)}% من أعلى سعر وصل إليه`,
   atRecord: 'عند أعلى سعر وصل إليه',
   nearRecord: 'قريب جداً من أعلى سعر وصل إليه',
   noHistory: 'تعذّر تحميل أسعار السنوات الماضية الآن. تظهر هنا عند الاتصال بالإنترنت.',
-  weekLabel: 'آخر أسبوع',
-  monthLabel: 'آخر شهر',
-  moveBy: (p) => (up(p) === 0 ? 'دون تغيير' : `${p < 0 ? 'أقل' : 'أعلى'} بـ ${up(p)}%`),
   chartRecord: 'أعلى سعر',
   recordRow: 'أعلى سعر',
-  fallsLine: (months, current, longestYear) => `${current ? 'قبل الهبوط الحالي، ' : ''}هبط الذهب منذ 1971 بـ 20% أو أكثر ${countAr(months.length, MARRA)}، وعاد إلى أعلى سعره بعد ${sortedDurations('ar', months).join(' و')}.${longestYear ? ` أطول انتظار جاء بعد أعمق هبوط، في ${longestYear}.` : ''}`,
-  fallsCap: 'كل هبوط بـ 20% أو أكثر منذ 1971:',
-  fallDepth: (p) => `هبط ${up(p)}%`,
-  fallBack: (months) => `عاد بعد ${durationText('ar', months)}`,
   showDetails: 'عرض التفاصيل',
   hideDetails: 'إخفاء التفاصيل',
-  q2: 'هل سيرتفع السعر؟',
-  noOneKnows: 'لا أحد يعرف.',
-  q2Sub: 'هذا ما حدث من قبل، وما تتوقعه البنوك:',
-  afterYears: (n) => (n === 1 ? 'بعد سنة' : `بعد ${n} ${nounAr(n, 'سنوات', 'سنة', 'سنة')}`),
-  higherCases: (k) => `ارتفع في ${countAr(k, CASE)} من كل 10`,
-  oddsSince: 'منذ 1971، بدءاً من كل شهر، بأسعار الدولار دون احتساب التضخم. هذا ليس توقعاً.',
-  worstLead: 'أسوأ 10 سنوات منذ 1971:',
-  worstText: (when, p) => `من اشترى في ${when} وجد السعر أقل بـ ${up(p)}% بعد 10 سنوات.`,
-  banksShort: (n, lo, hi, ym, today, code = 'OMR') => `${n === 1 ? 'يتوقع بنك واحد' : n === 2 ? 'يتوقع بنكان' : `تتوقع ${countAr(n, BANK, true)}`} أن يبلغ الجرام ${lo === hi ? `نحو ${lo}` : `بين ${lo} و${hi}`} ${curWordAr(code, toNum(hi), String(hi))} ${byAr(ym)} (اليوم ${today}). التوقعات ليست وعداً، وتخطئ في الاتجاهين.`,
-  winnerMiss: (year, p, low) => `أفضل توقع لعام ${year} كان ${low ? 'أقل' : 'أعلى'} من الواقع بـ ${up(p)}%.`,
-  surveyMiss: (year, p, high) => `وتوقعات ${year} ${high ? 'أعلى' : 'أقل'} مما حدث حتى الآن بـ ${up(p)}%.`,
   periodsCap: 'كل المدد منذ 1971:',
-  periodLabel: (n) => (n === 1 ? 'سنة' : `${n} ${nounAr(n, 'سنوات', 'سنة', 'سنة')}`),
-  outOf10: (k) => `${k} من 10`,
-  periodRow: (typical, worst) => `في نصف المرات انتهى ${typical >= 0 ? 'أعلى' : 'أقل'} بـ ${up(typical)}% أو أكثر، وأسوأ نتيجة كانت ${worst < 0 ? 'أقل' : 'أعلى'} بـ ${up(worst)}%`,
-  overlapNote: 'الفترات متداخلة، وتبدأ البيانات في 1971 حين صار سعر الذهب حراً بعد أن كان ثابتاً.',
-  banksCap: 'البنوك، كما نقلتها وسائل الإعلام:',
-  banksCapOf: (horizon, unit) => `توقعات البنوك (${horizon})، ${unit}، كما نقلتها وسائل الإعلام:`,
-  missCap: 'وفي استطلاع رابطة سوق لندن للسبائك السنوي:',
 
   // My gold before (design 8)
   beforeTitle: 'قيمة ذهبي من قبل',
@@ -532,7 +577,74 @@ const en = {
   listPaid: (v, when) => `paid ${Number.isInteger(v) ? rialsEn(v) : `${formatNum(v, 3)} rials`}${when ? ` in ${when}` : ''}`,
 
   outlook: 'Gold price outlook',
-  todayRow: 'Today',
+  // the Outlook's three screens, and what each says to a buyer, a seller and a keeper (owner, 2026-12-04)
+  segLabel: 'Outlook sections',
+  segNow: 'Price now',
+  segBanks: 'Forecasts',
+  segPast: 'History',
+  whenBuying: 'When buying',
+  whenSelling: 'When selling',
+  whenKeeping: 'When selling or keeping',
+  oChartAria: 'Chart of the price over the past 5 years',
+  yrLow: (v, date, d, code = 'OMR') => `Lowest in 12 months: ${v} ${CUR_EN[code]} a gram on ${date}, ${d} ${CUR_EN[code]} below today's price.`,
+  yrLowToday: "Today's price is at the lowest of the past 12 months.",
+  sellGap: (d, date, day, code = 'OMR') => `A gram is worth ${d} ${CUR_EN[code]} less than at its highest, ${day ? 'on' : 'in'} ${date}.`,
+  sellTop: 'Gold has never been worth more than today.',
+  // a per-gram difference on 10 grams, the size of a piece; a lowest figure of zero reads "up to"
+  on10: (lo, hi, code = 'OMR') => `On 10 grams, that is ${lo === hi ? moneyEn(hi, code) : lo === 0 ? `up to ${moneyEn(hi, code)}` : `${fmt(lo, code, 'total')} to ${moneyEn(hi, code)}`}.`,
+  boughtT: 'Gold bought earlier',
+  priceThen: 'Price then',
+  agoYears: (n) => (n === 1 ? 'A year ago' : `${n} years ago`),
+  thenNow: (d, dir, code = 'OMR') => (dir === 0 ? 'The same price today' : `${d} ${CUR_EN[code]} ${dir > 0 ? 'more' : 'less'} today`),
+  banksHead: (n, side, ym) => `${n === 1 ? '1 bank expects' : `${n} banks expect`} ${({ up: 'a higher price', down: 'a lower price', same: "about today's price", both: "prices above and below today's" })[side]} ${byEn(ym)}`,
+  fcLabel: (single) => (single ? "Bank's forecast" : "Banks' forecasts"),
+  toWord: 'to',
+  fcBuy: (side, a, b, ym, n, code = 'OMR') => {
+    const cur = CUR_EN[code], lead = n === 1 ? 'If the forecast is right' : 'If the forecasts are right';
+    if (side === 'same') return `${lead}, a gram would be worth about the same as today ${byEn(ym)}.`;
+    if (side === 'both') return `${lead}, a gram would be worth between ${a} ${cur} less and ${b} ${cur} more than today ${byEn(ym)}.`;
+    return `${lead}, a gram would be worth ${spanEn(a, b)} ${cur} ${side === 'up' ? 'more' : 'less'} than today ${byEn(ym)}.`;
+  },
+  fcSell: (kind, a, b, rec, n, code = 'OMR') => {
+    const cur = CUR_EN[code], right = n === 1 ? 'it is right' : 'they are right';
+    if (kind === 'at') return `If ${right}, a gram returns to its highest price, ${rec}.`;
+    if (kind === 'both') return `If ${right}, a gram ends between ${a} ${cur} below its highest price, ${rec}, and ${b} ${cur} above it.`;
+    return kind === 'below' ? `Even if ${right}, a gram stays ${spanEn(a, b)} ${cur} below its highest price, ${rec}.`
+      : `If ${right}, a gram passes its highest price, ${rec}, by ${spanEn(a, b)} ${cur}.`;
+  },
+  missT: 'Earlier forecasts and what happened',
+  missBest: (p, low) => (p === 0 ? 'The closest forecast was right' : `The closest forecast was ${p}% too ${low ? 'low' : 'high'}`),
+  missAvg: (p, high, partial) => (p === 0 ? (partial ? 'The average forecast matches the year so far' : 'The average forecast was right')
+    : partial ? `The average forecast is ${p}% ${high ? 'above' : 'below'} the year so far` : `The average forecast was ${p}% too ${high ? 'high' : 'low'}`),
+  missVerdict: (v) => ({ both: 'Forecasts have been too low and too high.', low: 'Forecasts were too low each time.', high: 'Forecasts were too high each time.' })[v],
+  missSrc: "Source: the London Bullion Market Association's yearly survey of analysts, on each year's average price.",
+  notPromise: 'Forecasts are not a promise.',
+  noForecasts: 'Bank forecasts could not be loaded just now. They show here once the app is online.',
+  banksT: (ym) => `Each bank's forecast (${ym.endsWith('-12') ? `end of ${ym.slice(0, 4)}` : `by ${monthYear('en', ym)}`})`,
+  banksSub: (unit) => `In ${unit}, as reported in the media`,
+  pastHead: (n, under) => (under
+    ? (n === 1 ? 'After its one earlier fall, gold returned to its highest' : `After ${n} earlier falls, gold returned to its highest each time`)
+    : (n === 1 ? 'After its one big fall since 1971, gold returned to its highest' : `After ${n} big falls since 1971, gold returned to its highest each time`)),
+  pastNote: 'What happened before is not a promise.',
+  waitShort: 'Fastest return',
+  waitLong: 'Slowest return',
+  waitOne: 'Time to return',
+  fallsT: 'Falls of 20% or more since 1971',
+  fallsS: 'Time gold took to return to its highest price',
+  fallFrom: (year) => `From ${year}`,
+  fellBy: (p) => `fell ${p}%`,
+  thisFall: 'This fall',
+  belowToday: (p) => `${p}% today`,
+  soFar: (text) => `${text} so far`,
+  pastBuy: (lo, hi, today) => `${lo === hi ? `The earlier fall reached ${lo}%` : `Earlier falls reached ${lo}% to ${hi}%`} below the highest price.${today ? ` Today gold is ${today}% below.` : ''}`,
+  keptHead: 'The longer gold was kept, the more often it was worth more.',
+  keptT: 'Gold kept for years',
+  keptCap: 'How many times in 10 the price was higher than when it was bought',
+  keptAfter: (n) => (n === 1 ? 'After a year' : `After ${n} years`),
+  tensOf: (k) => `${k} times in 10`,
+  worstLead: 'The worst 10 years:',
+  worst10: (when, p) => `gold bought in ${when} was ${p}% lower 10 years later.`,
+  pastMethod: 'Month-end prices in US dollars since 1971, before inflation.',
   ago5: '5 years ago',
   today: 'Today',
   sources: 'Sources',
@@ -562,42 +674,15 @@ const en = {
   pcConverted: (text) => `The asked price in the chosen currency: about ${text}`,
 
   // Outlook (design 7)
-  pricesPerGram: (k) => `Prices per gram of ${k} karat`,
-  q1: 'Is the price high or low today?',
   belowRecord: (p) => `${up(p)}% below its highest ever`,
   atRecord: 'At its highest ever',
   nearRecord: 'Very close to its highest ever',
   noHistory: 'Past prices could not be loaded just now. They show here once the app is online.',
-  weekLabel: 'Past week',
-  monthLabel: 'Past month',
-  moveBy: (p) => (up(p) === 0 ? 'no change' : `${p < 0 ? 'down' : 'up'} ${up(p)}%`),
   chartRecord: 'Highest',
   recordRow: 'Highest ever',
-  fallsLine: (months, current, longestYear) => `${current ? 'Before this fall, gold had' : 'Gold has'} fallen 20% or more ${months.length === 1 ? 'once' : `${months.length} times`} since 1971. It got back to its highest after ${listEn(sortedDurations('en', months))}.${longestYear ? ` The longest wait followed the deepest fall, in ${longestYear}.` : ''}`,
-  fallsCap: 'Every fall of 20% or more since 1971:',
-  fallDepth: (p) => `down ${up(p)}%`,
-  fallBack: (months) => `back after ${durationText('en', months)}`,
   showDetails: 'Show details',
   hideDetails: 'Hide details',
-  q2: 'Will it go up?',
-  noOneKnows: 'No one knows.',
-  q2Sub: 'Here is what happened before, and what banks expect:',
-  afterYears: (n) => `After ${n} ${n === 1 ? 'year' : 'years'}`,
-  higherCases: (k) => `higher in ${k} ${k === 1 ? 'case' : 'cases'} out of 10`,
-  oddsSince: 'Since 1971, starting from every month, in dollar prices before inflation. Not a forecast.',
-  worstLead: 'The worst 10 years since 1971:',
-  worstText: (when, p) => `buying in ${when} meant a price ${up(p)}% lower 10 years later.`,
-  banksShort: (n, lo, hi, ym, today, code = 'OMR') => `${n === 1 ? '1 bank expects' : `${n} banks expect`} ${lo === hi ? `about ${lo}` : `${lo} to ${hi}`} ${CUR_EN[code]} a gram ${byEn(ym)} (today ${today}). Forecasts are not a promise, and they miss both ways.`,
-  winnerMiss: (year, p, low) => `The best forecast for ${year} was ${up(p)}% too ${low ? 'low' : 'high'}.`,
-  surveyMiss: (year, p, high) => `The forecast for ${year} is ${up(p)}% ${high ? 'above' : 'below'} the year so far.`,
   periodsCap: 'Every period since 1971:',
-  periodLabel: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
-  outOf10: (k) => `${k} in 10`,
-  periodRow: (typical, worst) => `Half the time it ended ${up(typical)}% ${typical >= 0 ? 'higher' : 'lower'} or more. At worst ${up(worst)}% ${worst < 0 ? 'lower' : 'higher'}.`,
-  overlapNote: "The periods overlap, and the data starts in 1971, when gold's price stopped being fixed.",
-  banksCap: 'The banks, as reported in the media:',
-  banksCapOf: (horizon, unit) => `Bank forecasts (${horizon}), in ${unit}, as reported in the media:`,
-  missCap: "In the London Bullion Market Association's yearly survey:",
 
   // My gold before (design 8)
   beforeTitle: 'What my gold was worth before',

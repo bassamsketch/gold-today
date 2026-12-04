@@ -1,4 +1,6 @@
-const W = 340, H = 214, TOP = 30, BOT = 30, X0 = 8, XT = 326;
+// the highest value is drawn 42 down, so a label of two lines fits above a price at its highest (review, 2026-12-04)
+const W = 340, H = 226, TOP = 42, BOT = 30, X0 = 8, XT = 326, BASE = H - BOT + 6;
+export const CHART = { W, H, TOP };
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t) => 1 - Math.pow(1 - t, 4);
 const f1 = (n) => n.toFixed(1);
@@ -19,7 +21,7 @@ const LABEL_W = 76; // the widest "Today" label with its value, and the gap to t
  */
 export function labelAbove(lineYs, ty, fromBelow) {
   if (ty + 42 > H - 4) return true;
-  if (ty <= 46) return false;
+  if (ty < 40) return false;
   const crossing = (lo, hi) => lineYs.filter((y) => y >= lo && y <= hi).length;
   const above = crossing(ty - 46, ty - 2), below = crossing(ty + 2, ty + 46);
   return above === below ? fromBelow : above < below;
@@ -40,7 +42,12 @@ export function drawHistory(svg, { past, today, record, words, values }, animate
   const Y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (H - TOP - BOT);
   const q = (sel) => svg.querySelector(sel);
 
-  q('.f-past').setAttribute('d', smooth(series.map((v, i) => [X0 + i * step, Y(v)])));
+  const line = smooth(series.map((v, i) => [X0 + i * step, Y(v)]));
+  q('.f-past').setAttribute('d', line);
+  // a soft tint under the line down to a floor, so the rise and the fall read as a shape
+  q('.f-area')?.setAttribute('d', `${line} L${f1(X0 + (series.length - 1) * step)},${BASE} L${X0},${BASE} Z`);
+  const base = q('.f-base');
+  if (base) put(base, { x1: 0, x2: W, y1: BASE, y2: BASE });
 
   const rec = [q('.f-rec'), q('.f-rec-w'), q('.f-rec-v')];
   rec.forEach((n) => { n.style.display = record ? '' : 'none'; });
