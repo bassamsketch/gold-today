@@ -520,8 +520,9 @@
 .src-list a { display: inline-flex; align-items: center; min-height: 48px; color: var(--car-d); }
 
 /* ---------- Profit calculator ---------- */
-/* Its own screen, step by step (owner, 2026-12-04): three short screens, one question each, one big button.
-   Opened from the Outlook and from the price check; always in rials. */
+/* Its own screen (owner, 2026-12-04): a plain calculator. Four entries, one result card that
+   follows them, and the working folded under a quiet link. Opened from the Outlook and from the price check;
+   always in rials. */
 .sheet.tall { inset: 0; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; padding-bottom: calc(var(--safe-bottom) + 30px); }
 .sheet.tall .sheet-head { padding-top: calc(var(--safe-top) + 14px); }
 .sheet.tall .sheet-head .sec-title:focus { outline: none; }
@@ -533,73 +534,58 @@
 .pl-open .go { width: 16px; height: 16px; stroke: var(--field); stroke-width: 2.2; }
 [dir='rtl'] .pl-open .go { transform: scaleX(-1); }
 #pc-plan { margin-top: 14px; }
-/* where the reader is: three dashes and "Step 2 of 3", then the screen's one question */
-.pq-dots { display: flex; gap: 6px; margin-top: 6px; }
-.pq-dots i { width: 26px; height: 4px; border-radius: 2px; background: var(--hair); transition: background-color 0.3s; }
-.pq-dots i.on { background: var(--car); }
-.pq-n { margin-top: 8px; font-size: 15px; color: var(--muted); word-spacing: 0.16em; } /* the face's 1 sits close to the next word: "Step 1 of 3" keeps its spaces */
-.pq-h { margin-top: 4px; font-family: var(--display-ar); font-weight: 700; font-size: 29px; line-height: 1.4; text-wrap: balance; }
-:lang(en) .pq-h { font-family: var(--serif); font-weight: 600; font-size: 28px; line-height: 1.25; }
-.pq-h:focus { outline: none; }
-.pq-f { margin-top: 20px; }
-.pq-f > label, .pq-f > .lab { display: block; font-size: 16px; color: var(--muted); margin-bottom: 8px; }
+/* an entry: its name, then its field or its choices */
+.pq-f { margin-top: 12px; }
+.pq-f > label, .pq-f > .lab { display: block; font-size: 15.5px; line-height: 1.35; color: var(--muted); margin-bottom: 6px; }
 /* figures read left to right in both languages */
-.pq-f .input { width: 100%; min-height: 58px; font-size: 26px; direction: ltr; }
+.pq-f .input { width: 100%; min-height: 50px; font-size: 23px; direction: ltr; }
 [dir='rtl'] .pq-f .input { text-align: right; }
 .pq-f .input::placeholder { color: var(--muted); opacity: 1; }
 .pq-f .input:placeholder-shown { font-family: var(--text); font-size: 17px; } /* the hint sits level with the unit beside it */
-.pq-f .err, #pl-guess .err { word-spacing: 0.1em; text-wrap: pretty; }
-.pq-f .err { margin-top: 8px; }
-/* a price is asked the same way each time: today's price, or another price */
+.pq-f .err { margin-top: 8px; word-spacing: 0.1em; text-wrap: pretty; }
+/* a price is asked the same way each time: today's price, or another price. The one in use is tinted and ringed,
+   here and for the karat */
 .pq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pq-two button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 68px; padding: 8px 4px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--hair); font-size: min(16px, 4.1vw); line-height: 1.4; color: var(--ink); text-align: center; text-wrap: balance; transition: background-color 0.3s, color 0.3s; }
+.pq-two button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 58px; padding: 6px 4px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--hair); font-size: min(16px, 4.1vw); line-height: 1.4; color: var(--ink); text-align: center; text-wrap: balance; transition: background-color 0.3s, color 0.3s; }
 .pq-two button b { font-size: 15.5px; font-weight: 400; color: var(--muted); }
 .pq-two button b:empty { display: none; }
-/* a choice in use is tinted and ringed, here and for the karat: the one dark block on a screen is its big button */
 .pq-two button[aria-checked='true'], #plan-sheet .karats.opills button.on { background: var(--car-soft); color: var(--car-d); font-weight: 700; box-shadow: inset 0 0 0 2px var(--car); }
 .pq-two button[aria-checked='true'] b { color: var(--ink); }
-/* another price for the piece: one field, with its unit kept beside the figure */
-.pq-in { position: relative; margin-top: 10px; }
+.pq-kind button { min-height: 46px; }
+/* another price: one field, with its unit kept beside the figure */
+.pq-in { position: relative; margin-top: 8px; }
 .pq-in .input { padding-right: 72px; }
+.pq-in.wide-u .input { padding-right: 128px; }
 [dir='rtl'] .pq-in .input { padding-right: 16px; padding-left: 64px; }
+[dir='rtl'] .pq-in.wide-u .input { padding-left: 110px; }
 .pq-in-u { position: absolute; inset-inline-end: 18px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--muted); pointer-events: none; }
-.pq-kind { margin-top: 10px; }
-.pq-kind button { min-height: 50px; }
-/* another price for a gram: one rial up or down with two big buttons, or typed */
-.pq-stp { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; direction: ltr; }
-.pq-stp button { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--field); color: var(--car-d); }
-.pq-stp button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.pq-stp button:active { background: var(--car-soft); }
-.pq-stp input { width: min(172px, 46vw); height: 66px; border: 0; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--field); text-align: center; font-family: var(--serif); font-variant-numeric: lining-nums; font-weight: 600; font-size: min(40px, 10.5vw); color: var(--ink); }
-.pq-stp input::placeholder { color: var(--muted); opacity: 1; }
-.pq-stp input:placeholder-shown { font-family: var(--text); font-size: 19px; font-weight: 400; }
-.pq-stp input:focus { outline: none; box-shadow: 0 0 0 3px var(--car-soft), inset 0 0 0 1.5px var(--car); }
-.pq-stp input[aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px var(--car); }
-.pq-u { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); text-align: center; }
-#pl-guess .err { margin-top: 10px; }
-/* one big button moves on; a quiet one goes back */
-.pq-go { display: block; width: 100%; min-height: 58px; margin-top: 28px; border-radius: 14px; background: var(--deep); color: var(--on-deep); font-size: 18px; font-weight: 700; }
-.pq-go:active { background: var(--deep-lo); }
-.pq-go:disabled { opacity: 0.45; }
-#plan-sheet .btn-quiet.wide { margin-top: 12px; border-radius: 14px; } /* the way back: outlined, so it reads as a button and not as the main one */
-/* the answer: one calm card for a profit and for a loss (a profit's line is gold), then the price that gets the money back */
-.pq-ans { margin-top: 22px; padding: 20px 20px 18px; border-radius: 18px; color: var(--on-deep); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); }
-[dir='rtl'] .pq-ans { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
-.pq-ans-h { font-family: var(--display-ar); font-weight: 700; font-size: 27px; line-height: 1.45; text-wrap: balance; }
-:lang(en) .pq-ans-h { font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.22; }
-.pq-ans.win .pq-ans-h { color: var(--gold); }
-/* the two figures the answer is made of: what is paid, and what a shop pays back. A small line under each says
-   what it holds: the making charge and VAT, and the gold less the shop's cut */
-.pq-rows { margin: 14px 0 0; padding: 0; border-top: 1px solid var(--gold-line); }
-.pq-rows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 14px; padding-top: 12px; }
+.pq-move { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+/* the result: its name, the amount, then the amounts it comes from. One calm card for a profit and for a loss,
+   and a profit's amount is gold */
+.pq-res { margin-top: 12px; padding: 15px 20px 14px; border-radius: 18px; color: var(--on-deep); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); }
+[dir='rtl'] .pq-res { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
+.pq-res-l { font-size: 15.5px; line-height: 1.4; color: var(--gold); }
+.pq-res-v { margin-top: 1px; font-family: var(--display-ar); font-weight: 700; font-size: 33px; line-height: 1.4; }
+:lang(en) .pq-res-v { font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 1.2; font-variant-numeric: lining-nums; }
+.pq-res.win .pq-res-v { color: var(--gold); }
+.pq-res-v:empty { display: none; }
+.pq-res.even .pq-res-l { font-family: var(--display-ar); font-weight: 700; font-size: 26px; color: var(--on-deep); }
+:lang(en) .pq-res.even .pq-res-l { font-family: var(--serif); font-weight: 600; }
+.pq-rows { margin: 10px 0 0; padding: 0; border-top: 1px solid var(--gold-line); }
+.pq-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-top: 8px; }
 .pq-rows dt { min-width: 0; font-size: 16px; line-height: 1.45; }
-.pq-rows dd { flex: none; margin: 0; white-space: nowrap; font-family: var(--display-ar); font-weight: 700; font-size: 20px; line-height: 1.3; text-align: end; }
+.pq-rows dd { flex: none; margin: 0; white-space: nowrap; font-family: var(--display-ar); font-weight: 700; font-size: 19px; line-height: 1.3; text-align: end; }
 :lang(en) .pq-rows dd { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; }
-.pq-rows dd.pq-sub { flex: 0 0 100%; margin-top: 1px; white-space: normal; font-family: var(--text); font-weight: 400; font-size: 15px; line-height: 1.5; text-align: start; opacity: 0.95; text-wrap: pretty; }
-.pq-rows dd.pq-sub:empty { display: none; }
-.pq-note { margin-top: 14px; padding: 14px 16px 15px; border-radius: 14px; background: var(--surface); font-size: 16.5px; line-height: 1.6; }
-.pq-note p { text-wrap: pretty; }
-.pq-note p + p { margin-top: 6px; }
+/* the working, folded under a quiet link as the price check's details are */
+.pq-how { margin-top: 6px; }
+.pq-hrows { margin: 2px 0 0; padding: 12px 16px 10px; border-radius: 14px 14px 0 0; background: var(--surface); }
+.pq-hrows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.pq-hrows > div + div { margin-top: 7px; }
+.pq-hrows > div.sum { padding-top: 8px; border-top: 1px solid var(--hair); font-weight: 700; }
+.pq-hrows dt { min-width: 0; font-size: 15.5px; line-height: 1.45; }
+.pq-hrows dd { flex: none; margin: 0; white-space: nowrap; font-size: 15.5px; }
+.pq-hnote { padding: 2px 16px 13px; border-radius: 0 0 14px 14px; background: var(--surface); font-size: 15px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+.pq-hnote:empty { padding-top: 0; padding-bottom: 4px; }
 
 /* ---------- install tip ---------- */
 .install {
