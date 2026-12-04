@@ -22,12 +22,6 @@ test('short durations use the Arabic dual and singular forms', () => {
   assert.equal(durationText('en', 26), '2 years');
 });
 
-test('the worst 10 years name the month they began', () => {
-  const iso = (s) => `${String.fromCharCode(0x2066)}${s}${String.fromCharCode(0x2069)}`; // see the percentages test
-  assert.equal(t('ar', 'worstText', 'يوليو 1980', -0.44 * 100), `من اشترى في يوليو 1980 وجد السعر أقل بـ ${iso('44%')} بعد 10 سنوات.`);
-  assert.equal(t('en', 'worstText', 'July 1980', -44), 'buying in July 1980 meant a price 44% lower 10 years later.');
-});
-
 test('the Android steps fit the renamed Chrome menu and a bar at the top or the bottom', () => {
   for (const lang of ['ar', 'en']) assert.ok(t(lang, 'installAndroid').includes('⋮'));
   assert.ok(t('ar', 'installAndroid').includes('«تثبيت»'));
@@ -48,32 +42,9 @@ test('the install button says what it does, and the next line names the second t
   assert.ok(t('en', 'installedText').includes('ذهب اليوم'));
 });
 
-test('"not a forecast" sits with the history, not with the banks', () => {
-  assert.ok(t('ar', 'oddsSince').includes('ليس توقعاً'));
-  assert.ok(t('en', 'oddsSince').includes('Not a forecast'));
-});
-
-test('the outlook reads "in 6 cases out of 10", never "6 times higher"', () => {
-  assert.ok(t('ar', 'higherCases', 6).includes('6 حالات من كل 10'));
-  assert.ok(t('ar', 'higherCases', 8).includes('8 حالات من كل 10'));
-  assert.ok(!t('ar', 'higherCases', 6).includes('مرات'));
-  assert.equal(t('en', 'higherCases', 6), 'higher in 6 cases out of 10');
-});
-
 test('the Future tab is now called Outlook', () => {
   assert.equal(t('ar', 'tabFuture'), 'التوقعات');
   assert.equal(t('en', 'tabFuture'), 'Outlook');
-});
-
-test('the falls line lists every recovery and says when a fall is under way', () => {
-  const ar = t('ar', 'fallsLine', [6, 43, 316, 18, 106], true, 1980);
-  assert.ok(ar.startsWith('قبل الهبوط الحالي'), ar);
-  assert.ok(ar.includes('5 مرات'), ar);
-  assert.ok(ar.includes('6 أشهر و18 شهراً و4 سنوات و9 سنوات و26 سنة'), ar);
-  assert.ok(ar.includes('1980'), ar);
-  const en = t('en', 'fallsLine', [6, 43, 316, 18, 106], false, null);
-  assert.ok(en.startsWith('Gold has fallen 20% or more 5 times since 1971.'), en); // (OL13)
-  assert.ok(en.includes('6 months, 18 months, 4 years, 9 years and 26 years'), en);
 });
 
 test('price check amounts agree with their numbers in Arabic', () => {
@@ -134,15 +105,6 @@ test('lastPriceText names the Muscat day and time of an old price', () => {
 
 test('the delayed message no longer says "slightly"', () => {
   assert.ok(!t('ar', 'delayed').includes('قليلاً'));
-});
-
-test('bank counts agree in Arabic', () => {
-  const banks = (n) => t('ar', 'banksShort', n, '52.7', '59.5', '2027-12', '40.5');
-  assert.ok(banks(1).startsWith('يتوقع بنك واحد'), banks(1));
-  assert.ok(banks(2).startsWith('يتوقع بنكان'), banks(2));
-  assert.ok(banks(4).startsWith('تتوقع 4 بنوك'), banks(4));
-  assert.ok(banks(11).startsWith('تتوقع 11 بنكاً'), banks(11));
-  assert.ok(banks(4).includes('بنهاية 2027'), banks(4));
 });
 
 test('year wording says the past 12 months, not this year', () => {
@@ -297,15 +259,6 @@ test('each currency has its name, short label, per-gram unit and board caption',
   assert.equal(t('ar', 'curUnit', 'AED'), 'درهم');
 });
 
-test('whole dirham figures agree with their unit on the Outlook', () => {
-  assert.ok(t('ar', 'banksShort', 4, '503', '568', '2027-12', '387', 'AED').includes('بين 503 و568 درهماً'), t('ar', 'banksShort', 4, '503', '568', '2027-12', '387', 'AED'));
-  assert.equal(t('ar', 'curPerGram', 'AED', 387), 'درهماً للجرام');
-  assert.equal(t('ar', 'curPerGram', 'USD', 105.4), 'دولار للجرام');
-  assert.ok(t('ar', 'srcGram', 22, 'AED', '503').startsWith('دراهم لجرام'), t('ar', 'srcGram', 22, 'AED', '503'));
-  // rials keep their plain per-gram unit after one decimal
-  assert.equal(t('ar', 'curPerGram', 'OMR', 40.5), 'ريال للجرام');
-});
-
 test('the currency button names its visible code, and shared pound prices say Lebanese', () => {
   assert.ok(t('en', 'curAria', 'Omani rial', 'OMR').includes('OMR'));
   assert.equal(t('ar', 'curPerGramFull', 'LBP'), 'مليون ليرة لبنانية للجرام');
@@ -317,7 +270,8 @@ test('the currency button names its visible code, and shared pound prices say Le
 test('Arabic percentages keep the sign to the right of the number, everywhere', () => {
   const LRI = String.fromCharCode(0x2066), PDI = String.fromCharCode(0x2069); // left-to-right isolate
   assert.ok(t('ar', 'belowRecord', 34).includes(`${LRI}34%${PDI}`), JSON.stringify(t('ar', 'belowRecord', 34)));
-  assert.ok(t('ar', 'moveBy', -12).includes(`${LRI}12%${PDI}`));
+  assert.ok(t('ar', 'missBest', 12, true).includes(`${LRI}12%${PDI}`));
+  assert.ok(t('ar', 'fallsT').includes(`${LRI}20%${PDI}`));
   assert.ok(t('ar', 'boardNote').includes(`${LRI}5%${PDI}`));
   assert.ok(t('ar', 'pcWhy', 17).includes(`${LRI}17%${PDI}`));
   assert.ok(t('ar', 'g22').includes(`${LRI}91.6%${PDI}`));
@@ -350,12 +304,6 @@ test('the news line shows only when the file holds text, so a bad file cannot st
   assert.equal(newsText({ ar: 'ارتفع 1.2%', en: 'Up 1.2%' }, 'ar'), `ارتفع ${LRI}1.2%${PDI}`);
 });
 
-test('period rows describe what happened, not a rule (OL8)', () => {
-  assert.equal(t('en', 'periodRow', 6, -36), 'Half the time it ended 6% higher or more. At worst 36% lower.');
-  assert.equal(t('en', 'periodRow', -3, -40), 'Half the time it ended 3% lower or more. At worst 40% lower.');
-  assert.ok(t('ar', 'periodRow', 6, -36).startsWith('في نصف المرات انتهى أعلى بـ'));
-});
-
 test('each check names its moment in the title, and the offer result is said in rials (U2, U3, U4)', () => {
   assert.equal(t('ar', 'pcTitle'), 'قبل الشراء: هل السعر معتاد؟');
   assert.equal(t('ar', 'offerTitle'), 'قبل البيع: هل العرض معتاد؟');
@@ -370,16 +318,6 @@ test('each check names its moment in the title, and the offer result is said in 
     assert.equal(STRINGS.ar[gone], undefined, gone);
     assert.equal(STRINGS.en[gone], undefined, gone);
   }
-});
-
-test('the outlook moves sit in their own box as label and value, and saving reads in rials (owner, 2026-11-26)', () => {
-  const iso = new RegExp(`[${String.fromCharCode(0x2066, 0x2069)}]`, 'g'), plain = (s) => s.replace(iso, '');
-  assert.equal(t('ar', 'weekLabel'), 'آخر أسبوع');
-  assert.equal(t('ar', 'monthLabel'), 'آخر شهر');
-  assert.equal(plain(t('ar', 'moveBy', -4.2)), 'أقل بـ 4%');
-  assert.equal(plain(t('ar', 'moveBy', 0.3)), 'دون تغيير');
-  assert.equal(t('en', 'moveBy', 11.4), 'up 11%');
-  for (const gone of ['pastWeek', 'pastMonth', 'jbBar', 'jbPiece', 'jbTo']) assert.equal(STRINGS.ar[gone], undefined, gone);
 });
 
 test('the price check has one way to give the price: the rate-and-making route is gone (owner, 2026-11-26)', () => {
@@ -476,7 +414,6 @@ test('no key is written twice in a language table', () => {
   assert.deepEqual(twice, []);
   assert.equal(t('en', 'monthPick'), 'Month');
   assert.equal(t('ar', 'monthPick'), 'الشهر');
-  assert.equal(t('en', 'monthLabel'), 'Past month');
 });
 
 test('wording corrections after the independent review (2026-11-29)', () => {
@@ -489,10 +426,6 @@ test('wording corrections after the independent review (2026-11-29)', () => {
   assert.equal(plain(t('en', 'totalDown', 120, 4)), 'Down about 120 rials (4%) since bought');
   assert.ok(plain(t('ar', 'gainUp', 3200, 'مارس 2019', 1190, 37)).includes('الربح حتى الآن نحو 1,190 ريالاً (37%)'));
   assert.ok(plain(t('ar', 'totalUp', 1190, 37)).startsWith('الربح منذ الشراء نحو 1,190 ريالاً'));
-  // rounding is the same up and down
-  assert.equal(t('en', 'moveBy', 2.5), 'up 3%');
-  assert.equal(t('en', 'moveBy', -2.5), 'down 3%'); // read "down 2%"
-  assert.equal(t('en', 'moveBy', -0.4), 'no change');
   // the home screen does not protect the pieces from deleting the app
   assert.ok(!t('en', 'storageNote').includes('keeps them safe'));
   assert.ok(t('en', 'storageNote').includes('Deleting the app deletes them'));
@@ -504,4 +437,128 @@ test('wording corrections after the independent review (2026-11-29)', () => {
   assert.equal(t('en', 'pcPer100', 64), 'That is about 64 rials back for every 100 rials paid.');
   assert.equal(t('ar', 'pcPer100', 64), 'أي يعود نحو 64 ريالاً من كل 100 ريال دُفعت.');
   for (const key of ['pcTipFar', 'pcTipFarBar', 'badComma', 'saveFailed']) assert.ok(STRINGS.ar[key] && STRINGS.en[key], key);
+});
+
+// ---- the Outlook's three screens (owner, 2026-12-04) ----
+const ISO = new RegExp(`[${String.fromCharCode(0x2066, 0x2069)}]`, 'g');
+const bare = (s) => s.replace(ISO, '').split(NB).join(' '); // without the marks that keep a percentage and "بـ" in place
+
+test('the forecasts headline counts the banks and says which way, in both languages', () => {
+  const ar = (n, side = 'up') => t('ar', 'banksHead', n, side, '2027-12');
+  assert.equal(ar(1), 'يتوقع بنك واحد سعراً أعلى بنهاية 2027');
+  assert.equal(ar(2), 'يتوقع بنكان سعراً أعلى بنهاية 2027');
+  assert.equal(ar(4), 'تتوقع 4 بنوك سعراً أعلى بنهاية 2027');
+  assert.equal(ar(11), 'تتوقع 11 بنكاً سعراً أعلى بنهاية 2027');
+  assert.equal(ar(4, 'down'), 'تتوقع 4 بنوك سعراً أقل بنهاية 2027');
+  assert.ok(ar(4, 'both').includes('أعلى وأقل من سعر اليوم'), ar(4, 'both'));
+  assert.equal(t('en', 'banksHead', 4, 'up', '2027-12'), '4 banks expect a higher price by the end of 2027');
+  assert.equal(t('en', 'banksHead', 1, 'down', '2027-06'), '1 bank expects a lower price by June 2027');
+  assert.equal(t('en', 'banksHead', 3, 'both', '2027-12'), "3 banks expect prices above and below today's by the end of 2027");
+  assert.equal(t('en', 'banksHead', 2, 'same', '2027-12'), "2 banks expect about today's price by the end of 2027");
+  assert.equal(t('en', 'fcLabel', false), "Banks' forecasts");
+  assert.equal(t('en', 'fcLabel', true), "Bank's forecast");
+});
+
+test('for a buyer the forecasts are said in money a gram against today, as a condition and never a promise', () => {
+  assert.equal(t('en', 'fcBuy', 'up', '11.2', '18.6', '2027-12', 4), 'If the forecasts are right, a gram would be worth 11.2 to 18.6 rials more than today by the end of 2027.');
+  assert.equal(t('en', 'fcBuy', 'up', '11.2', '11.2', '2027-12', 1), 'If the forecast is right, a gram would be worth 11.2 rials more than today by the end of 2027.');
+  assert.equal(t('en', 'fcBuy', 'down', '2.0', '6.1', '2027-12', 4), 'If the forecasts are right, a gram would be worth 2.0 to 6.1 rials less than today by the end of 2027.');
+  assert.equal(t('en', 'fcBuy', 'both', '2.0', '6.1', '2027-12', 4), 'If the forecasts are right, a gram would be worth between 2.0 rials less and 6.1 rials more than today by the end of 2027.');
+  assert.equal(t('en', 'fcBuy', 'same', '0.0', '0.0', '2027-12', 4), 'If the forecasts are right, a gram would be worth about the same as today by the end of 2027.');
+  // a lowest forecast that shows as today's price: "up to", never "0.0 to" (review, 2026-12-04)
+  assert.equal(t('en', 'fcBuy', 'up', '0.0', '5.2', '2027-12', 4), 'If the forecasts are right, a gram would be worth up to 5.2 rials more than today by the end of 2027.');
+  assert.equal(t('en', 'fcBuy', 'down', '0', '52', '2027-12', 4, 'AED'), 'If the forecasts are right, a gram would be worth up to 52 dirhams less than today by the end of 2027.');
+  assert.equal(bare(t('ar', 'fcBuy', 'up', '11.2', '18.6', '2027-12', 4)), 'إن صحّت التوقعات، يزيد سعر الجرام عن سعر اليوم بـ 11.2 إلى 18.6 ريال بنهاية 2027.');
+  assert.equal(bare(t('ar', 'fcBuy', 'down', '110', '186', '2027-12', 1, 'AED')), 'إن صحّ التوقع، يقل سعر الجرام عن سعر اليوم بـ 110 إلى 186 درهماً بنهاية 2027.');
+  assert.equal(bare(t('ar', 'fcBuy', 'up', '0.0', '5.2', '2027-12', 4)), 'إن صحّت التوقعات، يزيد سعر الجرام عن سعر اليوم بما يصل إلى 5.2 ريال بنهاية 2027.');
+  assert.equal(bare(t('ar', 'fcBuy', 'both', '4.0', '2.8', '2027-12', 4)), 'إن صحّت التوقعات، يكون سعر الجرام بنهاية 2027 بين 4.0 ريال أقل من سعر اليوم و2.8 ريال أعلى منه.');
+});
+
+test('for a seller the forecasts are set against the highest price', () => {
+  assert.equal(t('en', 'fcSell', 'below', '1.9', '8.7', '61.4', 4), 'Even if they are right, a gram stays 1.9 to 8.7 rials below its highest price, 61.4.');
+  assert.equal(t('en', 'fcSell', 'below', '8.7', '8.7', '61.4', 1), 'Even if it is right, a gram stays 8.7 rials below its highest price, 61.4.');
+  assert.equal(t('en', 'fcSell', 'below', '0.0', '8.7', '61.4', 4), 'Even if they are right, a gram stays up to 8.7 rials below its highest price, 61.4.');
+  assert.equal(t('en', 'fcSell', 'above', '1.0', '5.0', '61.4', 4), 'If they are right, a gram passes its highest price, 61.4, by 1.0 to 5.0 rials.');
+  assert.equal(t('en', 'fcSell', 'both', '3.0', '2.0', '61.4', 4), 'If they are right, a gram ends between 3.0 rials below its highest price, 61.4, and 2.0 rials above it.');
+  assert.equal(t('en', 'fcSell', 'at', '0.0', '0.0', '61.4', 1), 'If it is right, a gram returns to its highest price, 61.4.');
+  assert.equal(bare(t('ar', 'fcSell', 'below', '1.9', '8.7', '61.4', 4)), 'حتى إن صحّت التوقعات، يبقى سعر الجرام أقل من أعلى سعر له، وهو 61.4، بـ 1.9 إلى 8.7 ريال.');
+  assert.equal(bare(t('ar', 'fcSell', 'above', '10', '50', '586', 1, 'AED')), 'إن صحّ التوقع، يتجاوز سعر الجرام أعلى سعر له، وهو 586، بـ 10 إلى 50 درهماً.');
+  assert.equal(bare(t('ar', 'fcSell', 'at', '0.0', '0.0', '61.4', 4)), 'إن صحّت التوقعات، يعود سعر الجرام إلى أعلى سعر له، وهو 61.4.');
+});
+
+test('earlier forecasts say how far off they were and which way', () => {
+  assert.equal(t('en', 'missBest', 9, true), 'The closest forecast was 9% too low');
+  assert.equal(t('en', 'missBest', 0, true), 'The closest forecast was right');
+  assert.equal(t('en', 'missAvg', 7, true, true), 'The average forecast is 7% above the year so far');
+  assert.equal(t('en', 'missAvg', 7, false, false), 'The average forecast was 7% too low');
+  assert.equal(bare(t('ar', 'missBest', 15, true)), 'أقرب توقع كان أقل من السعر الفعلي بـ 15%');
+  assert.equal(bare(t('ar', 'missAvg', 7, true, true)), 'متوسط التوقعات أعلى من السعر الفعلي حتى الآن بـ 7%');
+  assert.equal(t('en', 'missVerdict', 'both'), 'Forecasts have been too low and too high.');
+  assert.equal(t('en', 'missVerdict', 'low'), 'Forecasts were too low each time.');
+  assert.equal(t('ar', 'missVerdict', 'both'), 'أخطأت التوقعات بالزيادة وبالنقص.');
+});
+
+test('the price now is read for a buyer against the year, and for a seller against the highest and earlier prices', () => {
+  assert.equal(t('en', 'yrLow', '43.7', '20 November', '2.6'), "Lowest in 12 months: 43.7 rials a gram on 20 November, 2.6 rials below today's price.");
+  assert.equal(bare(t('ar', 'yrLow', '43.7', '20 نوفمبر', '2.6')), 'أدنى سعر في آخر 12 شهراً: 43.7 ريال للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 2.6 ريال.');
+  assert.equal(bare(t('ar', 'yrLow', '428', '20 نوفمبر', '25', 'AED')), 'أدنى سعر في آخر 12 شهراً: 428 درهماً للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 25 درهماً.');
+  assert.equal(t('en', 'yrLowToday'), "Today's price is at the lowest of the past 12 months.");
+  assert.equal(t('en', 'sellGap', '20.7', '28 January 2026', true), 'A gram is worth 20.7 rials less than at its highest, on 28 January 2026.');
+  assert.equal(t('en', 'sellGap', '20.7', 'January 1980', false), 'A gram is worth 20.7 rials less than at its highest, in January 1980.');
+  assert.equal(bare(t('ar', 'sellGap', '20.7', '28 يناير 2026', true)), 'سعر الجرام اليوم أقل بـ 20.7 ريال من أعلى سعر له، في 28 يناير 2026.');
+  // the same on 10 grams, so a per-gram figure has the size of a piece
+  assert.equal(t('en', 'on10', 207, 207), 'On 10 grams, that is 207 rials.');
+  assert.equal(t('en', 'on10', 112, 186), 'On 10 grams, that is 112 to 186 rials.');
+  assert.equal(t('en', 'on10', 0, 52), 'On 10 grams, that is up to 52 rials.');
+  assert.equal(t('en', 'on10', 1920, 1920, 'AED'), 'On 10 grams, that is 1,920 dirhams.');
+  assert.equal(t('ar', 'on10', 202, 202), 'أي 202 ريال لكل 10 جرامات.');
+  assert.equal(t('ar', 'on10', 115, 183), 'أي 115 إلى 183 ريالاً لكل 10 جرامات.');
+  assert.equal(t('ar', 'on10', 0, 52), 'أي حتى 52 ريالاً لكل 10 جرامات.');
+  assert.equal(t('en', 'thenNow', '5.7', -1), '5.7 rials less today');
+  assert.equal(t('en', 'thenNow', '23.7', 1), '23.7 rials more today');
+  assert.equal(t('en', 'thenNow', '0.0', 0), 'The same price today');
+  assert.equal(bare(t('ar', 'thenNow', '5.7', -1)), 'اليوم أقل بـ 5.7 ريال');
+  assert.equal(bare(t('ar', 'thenNow', '65', 1, 'AED')), 'اليوم أعلى بـ 65 درهماً');
+  assert.equal(t('en', 'agoYears', 1), 'A year ago');
+  assert.equal(t('en', 'agoYears', 5), '5 years ago');
+  assert.equal(t('ar', 'agoYears', 1), 'قبل سنة');
+  assert.equal(t('ar', 'agoYears', 10), 'قبل 10 سنوات');
+  assert.equal(t('en', 'priceThen'), 'Price then');
+});
+
+test('the history says what happened after earlier falls without promising it again', () => {
+  assert.equal(t('en', 'pastHead', 5, true), 'After 5 earlier falls, gold returned to its highest each time');
+  assert.equal(t('en', 'pastHead', 1, true), 'After its one earlier fall, gold returned to its highest');
+  assert.equal(t('en', 'pastHead', 5, false), 'After 5 big falls since 1971, gold returned to its highest each time');
+  assert.equal(t('ar', 'pastHead', 5, true), 'بعد 5 انخفاضات سابقة، عاد الذهب إلى أعلى سعره في كل مرة');
+  assert.equal(t('ar', 'pastHead', 2, true), 'بعد انخفاضين سابقين، عاد الذهب إلى أعلى سعره في المرتين');
+  assert.equal(t('ar', 'pastHead', 1, true), 'بعد الانخفاض السابق، عاد الذهب إلى أعلى سعره');
+  assert.equal(t('ar', 'pastHead', 12, true), 'بعد 12 انخفاضاً سابقاً، عاد الذهب إلى أعلى سعره في كل مرة');
+  assert.equal(t('ar', 'pastHead', 5, false), 'بعد 5 انخفاضات كبيرة منذ 1971، عاد الذهب إلى أعلى سعره في كل مرة');
+  assert.equal(t('en', 'pastNote'), 'What happened before is not a promise.');
+  assert.equal(t('ar', 'pastNote'), 'ما حدث سابقاً ليس وعداً.');
+  // this fall is said with today's gap, the figure the Price now screen shows (two figures for one fall read as a fault)
+  assert.equal(t('en', 'pastBuy', 21, 62, 33), 'Earlier falls reached 21% to 62% below the highest price. Today gold is 33% below.');
+  assert.equal(t('en', 'pastBuy', 21, 62, 0), 'Earlier falls reached 21% to 62% below the highest price.');
+  assert.equal(t('en', 'pastBuy', 40, 40, 0), 'The earlier fall reached 40% below the highest price.');
+  assert.equal(bare(t('ar', 'pastBuy', 21, 62, 33)), 'في الانخفاضات السابقة انخفض السعر بين 21% و62% عن أعلى سعر. الذهب اليوم أقل منه بـ 33%.');
+  assert.equal(t('en', 'fellBy', 62), 'fell 62%');
+  assert.equal(t('en', 'belowToday', 33), '33% today'); // under 'fell 39%' in a narrow column
+  assert.equal(bare(t('ar', 'belowToday', 33)), '33% اليوم');
+  assert.equal(t('en', 'soFar', '10 months'), '10 months so far');
+  assert.equal(t('ar', 'soFar', '10 أشهر'), '10 أشهر حتى الآن');
+  assert.equal(t('en', 'keptAfter', 1), 'After a year');
+  assert.equal(t('en', 'keptAfter', 10), 'After 10 years');
+  assert.equal(t('ar', 'keptAfter', 5), 'بعد 5 سنوات');
+  assert.equal(t('en', 'tensOf', 6), '6 times in 10');
+  assert.equal(t('en', 'worst10', 'July 1980', 44), 'gold bought in July 1980 was 44% lower 10 years later.');
+  assert.equal(bare(t('ar', 'worst10', 'يوليو 1980', 44)), 'من اشترى الذهب في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات.');
+  assert.ok(t('en', 'pastMethod').includes('before inflation'));
+});
+
+test('the old Outlook questions and lines are gone', () => {
+  for (const gone of ['q1', 'q2', 'noOneKnows', 'q2Sub', 'weekLabel', 'monthLabel', 'moveBy', 'fallsLine', 'banksShort', 'periodRow', 'higherCases', 'worstText', 'oddsSince', 'oLead', 'pastWeek', 'pastMonth', 'jbBar', 'jbPiece', 'jbTo']) {
+    assert.equal(STRINGS.ar[gone], undefined, gone);
+    assert.equal(STRINGS.en[gone], undefined, gone);
+  }
 });

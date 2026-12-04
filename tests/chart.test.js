@@ -1,7 +1,7 @@
 // Where today's label sits on the Outlook's drawing (owner's screenshot, 2026-12-04: "Today 45.1" lay on the line).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { labelAbove } from '../app/js/ui/chart.js';
+import { labelAbove, CHART } from '../app/js/ui/chart.js';
 
 test('today\'s label goes where the line under it leaves room', () => {
   // the owner's case: the line comes down from the record on the left, then ticks up a little into today's dot.
@@ -19,4 +19,12 @@ test('today\'s label goes where the line under it leaves room', () => {
 test('today\'s label never leaves the drawing', () => {
   assert.equal(labelAbove([190, 195, 199], 200, false), true, 'no room under a dot at the bottom edge');
   assert.equal(labelAbove([50, 60, 70], 30, true), false, 'no room above a dot at the top edge');
+});
+
+test('a price at its highest has room for its label above the dot (review, 2026-12-04)', () => {
+  // at the record the line climbs into today's dot from below: under the dot the label lay on the line
+  const climb = [70, 95, 110, 100, 85, 70, 60];
+  assert.equal(labelAbove(climb, 51, true), true);
+  assert.equal(labelAbove(climb, 41, true), true, 'a dot 41 down still has room for two lines of label above it');
+  assert.ok(CHART.TOP >= 40, 'the highest value is drawn at least 40 down, so the label above it stays inside');
 });

@@ -155,61 +155,121 @@
     <section class="view" data-view="future">
       <div class="pad future-head">
         <h1 class="h" data-t="outlook"></h1>
-        <p class="cap" id="outlook-sub"></p>
-        <div class="karats small future-karats" id="future-karats" role="radiogroup" data-aria="karat"><i class="kline"></i><button type="button" role="radio" data-fk="24">24</button><button type="button" role="radio" data-fk="22">22</button><button type="button" role="radio" data-fk="21">21</button><button type="button" role="radio" data-fk="18">18</button></div>
         <p class="notice" id="f-nodata" data-t="noHistory" hidden></p>
 
-        <section class="q" aria-labelledby="q1-title">
-          <h2 class="sec-title" id="q1-title" data-t="q1"></h2>
-          <!-- the answer and the week and month moves in one box, where the eye lands first (owner, 2026-11-26) -->
-          <div class="answer-box">
-            <p class="answer" id="q1-answer"></p>
-            <div class="moves" id="moves">
-              <p id="move-week"><span data-t="weekLabel"></span><b id="move-week-v"></b></p>
-              <p id="move-month"><span data-t="monthLabel"></span><b id="move-month-v"></b></p>
+        <div id="o-body">
+          <div class="o-ks"><span id="o-k-label" data-t="karat"></span><div class="karats opills" id="future-karats" role="radiogroup" aria-labelledby="o-k-label"><button type="button" role="radio" data-fk="24">24</button><button type="button" role="radio" data-fk="22">22</button><button type="button" role="radio" data-fk="21">21</button><button type="button" role="radio" data-fk="18">18</button></div></div>
+          <!-- one question at a time (owner, 2026-12-04): the price now, the forecasts, what happened before -->
+          <div class="o-seg" id="o-seg" role="tablist" data-aria="segLabel">
+            <button type="button" role="tab" id="o-tab-now" data-seg="now" aria-controls="o-now" data-t="segNow"></button>
+            <button type="button" role="tab" id="o-tab-banks" data-seg="banks" aria-controls="o-banks" data-t="segBanks"></button>
+            <button type="button" role="tab" id="o-tab-past" data-seg="past" aria-controls="o-past" data-t="segPast"></button>
+          </div>
+
+          <!-- the price now: the verdict, five years in one drawing, then what it says to a buyer and to a seller -->
+          <div class="o-panel" id="o-now" role="tabpanel" aria-labelledby="o-tab-now" tabindex="-1">
+            <section class="o-verdict">
+              <h2 id="o-now-head"></h2>
+              <div class="o-figs">
+                <div><span class="o-l" data-t="today"></span><span class="o-v" id="o-today"></span><span class="o-s" id="o-today-u"></span></div>
+                <div id="o-rec"><span class="o-l" data-t="recordRow"></span><span class="o-v" id="o-rec-v"></span><span class="o-s" id="o-rec-d"></span></div>
+              </div>
+              <p class="o-stale" id="o-stale" hidden></p>
+            </section>
+            <div class="chart-wrap" dir="ltr">
+              <svg class="fchart" id="fchart" viewBox="0 0 340 226" role="img">
+                <defs><clipPath id="fchart-clip"><rect class="f-clip" x="0" y="0" width="340" height="226"/></clipPath></defs>
+                <line class="f-base"/>
+                <g clip-path="url(#fchart-clip)"><path class="f-area"/><path class="f-past"/><circle class="f-rec" r="4.6"/><text class="f-tag f-rec-w" text-anchor="end"></text><text class="f-val f-rec-v" text-anchor="end"></text></g>
+                <circle class="f-now" r="5.5"/>
+                <text class="f-tag f-now-w" text-anchor="end"></text><text class="f-val f-now-v" text-anchor="end"></text>
+                <text class="f-axis f-l0"></text>
+              </svg>
+            </div>
+            <section class="o-read" id="o-buy-now">
+              <p class="o-for" data-t="whenBuying"></p>
+              <p class="o-say" id="o-mood"></p>
+              <p class="o-more" id="o-yrlow"></p>
+            </section>
+            <section class="o-read" id="o-sell-now">
+              <p class="o-for" data-t="whenSelling"></p>
+              <p class="o-say" id="o-sell-gap"></p>
+              <p class="o-more" id="o-sell-10"></p>
+              <div id="o-bought">
+                <h3 class="o-sub"><span data-t="boughtT"></span><span data-t="priceThen"></span></h3>
+                <div class="o-then" id="o-then"></div>
+                <p class="o-note" id="o-fx" data-t="pastRate" hidden></p>
+              </div>
+            </section>
+          </div>
+
+          <!-- the forecasts: the banks' range beside today's price, what it says, and how earlier forecasts did -->
+          <div class="o-panel" id="o-banks" role="tabpanel" aria-labelledby="o-tab-banks" tabindex="-1" hidden>
+            <p class="notice" id="o-nobanks" data-t="noForecasts" hidden></p>
+            <div id="o-banks-body">
+              <section class="o-verdict">
+                <h2 id="o-banks-head"></h2>
+                <div class="o-figs" id="o-scale-figs">
+                  <div id="o-fig-today"><span class="o-l"><i class="o-key t"></i><span data-t="today"></span></span><span class="o-v" id="o-b-today"></span><span class="o-s" id="o-b-today-u"></span></div>
+                  <div id="o-fig-banks"><span class="o-l"><i class="o-key b"></i><span id="o-b-label"></span></span><span class="o-v" id="o-b-range"></span><span class="o-s" id="o-b-by"></span></div>
+                </div>
+                <div class="o-track" id="o-track" aria-hidden="true"></div>
+              </section>
+              <section class="o-read" id="o-buy-banks">
+                <p class="o-for" data-t="whenBuying"></p>
+                <p class="o-say" id="o-fc-buy"></p>
+                <p class="o-more" id="o-fc-10"></p>
+              </section>
+              <section class="o-read" id="o-sell-banks">
+                <p class="o-for" data-t="whenSelling"></p>
+                <p class="o-say" id="o-fc-sell"></p>
+              </section>
+              <section class="o-card" id="o-miss">
+                <h3 class="o-title" data-t="missT"></h3>
+                <div class="o-miss" id="o-miss-rows"></div>
+                <p class="o-say" id="o-miss-verdict"></p>
+                <p class="o-note" data-t="missSrc"></p>
+              </section>
+              <p class="o-note o-alone" id="o-not-promise" data-t="notPromise" hidden></p>
+              <section class="o-card">
+                <h3 class="o-title" id="o-banks-t"></h3>
+                <p class="o-capt" id="o-banks-s"></p>
+                <ul class="o-blist" id="bank-list"></ul>
+                <p><button class="link-btn" type="button" id="open-sources" data-t="sources"></button></p>
+                <p class="o-note" id="f-updated"></p>
+              </section>
             </div>
           </div>
-          <p class="sub" id="q1-stale" hidden></p>
-          <p class="sub" id="q1-mood"></p>
-          <div class="chart-wrap" dir="ltr">
-            <svg class="fchart" id="fchart" viewBox="0 0 340 214" aria-hidden="true">
-              <defs><clipPath id="fchart-clip"><rect class="f-clip" x="0" y="0" width="340" height="214"/></clipPath></defs>
-              <g clip-path="url(#fchart-clip)"><path class="f-past"/><circle class="f-rec" r="4.6"/><text class="f-tag f-rec-w" text-anchor="end"></text><text class="f-val f-rec-v" text-anchor="end"></text></g>
-              <circle class="f-now" r="5"/>
-              <text class="f-tag f-now-w" text-anchor="end"></text><text class="f-val f-now-v" text-anchor="end"></text>
-              <text class="f-axis f-l0"></text>
-            </svg>
-          </div>
-          <div class="srow"><span data-t="todayRow"></span><b><span class="num" id="f-today"></span> <small class="per-gram"></small></b></div>
-          <div class="srow rec" id="rec-row"><span><span data-t="recordRow"></span><small id="rec-date"></small></span><b><span class="num" id="f-record"></span> <small class="per-gram"></small></b></div>
-          <p class="caution" id="falls-line"></p>
-          <details class="more-info">
-            <summary data-t="showDetails"></summary>
-            <p class="fold-cap" data-t="fallsCap"></p>
-            <table class="falls"><tbody id="falls-rows"></tbody></table>
-          </details>
-        </section>
 
-        <section class="q" aria-labelledby="q2-title">
-          <h2 class="sec-title" id="q2-title" data-t="q2"></h2>
-          <p class="answer" data-t="noOneKnows"></p>
-          <p class="sub" data-t="q2Sub"></p>
-          <div class="odds2" id="odds2"></div>
-          <p class="sub" data-t="oddsSince"></p>
-          <p class="caution" id="worst-line"><b data-t="worstLead"></b> <span id="worst-text"></span></p>
-          <p class="plain-line" id="banks-line"></p>
-          <details class="more-info">
-            <summary data-t="showDetails"></summary>
-            <p class="fold-cap" data-t="periodsCap"></p>
-            <div class="odds" id="odds-all"></div>
-            <p class="note" data-t="overlapNote"></p>
-            <p class="fold-cap" id="banks-cap" data-t="banksCap"></p>
-            <ul class="banks" id="bank-list"></ul>
-            <p class="note" id="miss-line"></p>
-            <p><button class="link-btn" type="button" id="open-sources" data-t="sources"></button></p>
-          </details>
-        </section>
-        <p class="fine" id="f-updated"></p>
+          <!-- what happened before: every earlier fall and its wait, then gold kept for years -->
+          <div class="o-panel" id="o-past" role="tabpanel" aria-labelledby="o-tab-past" tabindex="-1" hidden>
+            <section class="o-verdict" id="o-past-verdict">
+              <h2 id="o-past-head"></h2>
+              <div class="o-figs">
+                <div><span class="o-l" id="o-wait-a-l"></span><span class="o-v w" id="o-wait-a"></span></div>
+                <div id="o-wait-b-box"><span class="o-l" data-t="waitLong"></span><span class="o-v w" id="o-wait-b"></span></div>
+              </div>
+              <p class="o-stale" data-t="pastNote"></p>
+            </section>
+            <section class="o-card plain" id="o-falls">
+              <h3 class="o-title" data-t="fallsT"></h3>
+              <p class="o-capt" data-t="fallsS"></p>
+              <div class="o-bars" id="o-bars"></div>
+            </section>
+            <section class="o-read" id="o-buy-past">
+              <p class="o-for" data-t="whenBuying"></p>
+              <p class="o-say" id="o-past-buy"></p>
+            </section>
+            <section class="o-read" id="o-keep">
+              <p class="o-for" data-t="whenKeeping"></p>
+              <p class="o-say" id="o-kept-head"></p>
+              <p class="o-capt" data-t="keptCap"></p>
+              <div class="o-odds" id="o-odds"></div>
+              <p class="o-more" id="o-worst"><b data-t="worstLead"></b> <span id="o-worst-t"></span></p>
+            </section>
+            <p class="o-note o-alone" data-t="pastMethod"></p>
+          </div>
+        </div>
         <p class="fine credit" id="f-data"></p>
       </div>
     </section>

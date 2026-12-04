@@ -264,71 +264,122 @@
 .then .hrow > span small { display: block; font-size: 15px; color: var(--muted); }
 .then .note { margin-top: 10px; }
 
-/* ---------- Future ---------- */
+/* ---------- Outlook ---------- */
+/* One question at a time (owner, 2026-12-04): three buttons choose the price now, the forecasts or what happened
+   before. Each screen opens with its verdict in the oxblood card, then says what that means when buying, selling
+   or keeping, each reading under its own tag. */
 .future-head { padding-top: 10px; }
-.future-head .cap { margin-top: 4px; }
-.future-karats { margin-top: 10px; }
-.chart-wrap { margin-top: 12px; }
+.o-ks { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.o-ks > span { font-size: 15px; color: var(--muted); margin-inline-end: 2px; }
+.karats.opills { display: flex; gap: 8px; max-width: none; margin: 0; }
+.karats.opills button { min-width: 50px; min-height: 46px; padding: 0 6px; border-radius: 999px; font-size: 19px; font-weight: 500; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--hair); transition: background-color 0.3s, color 0.3s; }
+.karats.opills button.on { background: var(--deep); color: var(--gold); font-weight: 600; box-shadow: none; }
+.o-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; padding: 5px; border-radius: 14px; background: var(--surface); }
+.o-seg button { min-height: 46px; padding: 0 4px; border-radius: 10px; font-size: 16px; line-height: 1.3; color: var(--muted); transition: background-color 0.3s, color 0.3s; }
+.o-seg button[aria-selected='true'] { background: var(--deep); color: var(--on-deep); font-weight: 700; }
+.o-panel:focus { outline: none; }
+.o-panel.in { animation: view-in 0.4s var(--ease-out); }
+/* the verdict: one sentence, and its two figures under a gold line */
+.o-verdict { margin-top: 18px; padding: 20px 20px 18px; border-radius: 16px; color: var(--on-deep); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); }
+[dir='rtl'] .o-verdict { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
+.o-verdict h2 { font-family: var(--display-ar); font-weight: 700; font-size: 28px; line-height: 1.45; text-wrap: balance; }
+:lang(en) .o-verdict h2 { font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.22; }
+.o-figs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--gold-line); }
+.o-figs > div { min-width: 0; }
+.o-figs.stack { grid-template-columns: 1fr; }
+.o-l { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.4; color: var(--gold); }
+.o-v { display: block; margin-top: 4px; font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: 25px; line-height: 1.2; direction: ltr; unicode-bidi: isolate; text-align: left; white-space: nowrap; }
+[dir='rtl'] .o-v { text-align: right; }
+.o-v small { font-family: var(--text); font-size: 16px; font-weight: 500; }
+.o-v.rng small { padding-inline: 3px; }
+/* a range reads in the page's own direction: "57.5 to 64.9", "57.5 إلى 64.9" */
+[dir='rtl'] .o-v.rng { direction: rtl; }
+/* a length of time is words, not a figure */
+.o-v.w { direction: inherit; unicode-bidi: normal; text-align: start; }
+:lang(ar) .o-v.w { font-family: var(--text); font-weight: 700; font-size: 21px; line-height: 1.45; }
+.o-s { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; opacity: 0.88; }
+.o-stale { margin-top: 14px; font-size: 15px; line-height: 1.5; opacity: 0.88; }
+/* today's price and the banks' range on one track; the mark beside each label is its mark on the track */
+.o-key { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.o-key.t { background: var(--on-deep); }
+.o-key.b { width: 18px; border-radius: 5px; background: var(--gold-line); box-shadow: inset 0 0 0 1.2px var(--gold); }
+.o-track { position: relative; height: 24px; margin-top: 14px; }
+.o-track::before { content: ''; position: absolute; inset-inline: 0; top: 11px; height: 2px; border-radius: 2px; background: var(--gold-line); }
+.o-band { position: absolute; top: 2px; height: 20px; min-width: 20px; border-radius: 10px; background: var(--gold-line); box-shadow: inset 0 0 0 1.2px var(--gold); }
+.o-mk { position: absolute; border-radius: 50%; }
+.o-mk.t { top: 4px; width: 16px; height: 16px; margin-inline-start: -8px; background: var(--on-deep); box-shadow: 0 0 0 3px var(--deep); }
+/* the 5 years of the price */
+.chart-wrap { margin-top: 20px; }
 .fchart { width: 100%; height: auto; display: block; overflow: visible; }
-.fchart .f-past { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
-.fchart .f-now { fill: var(--car); }
-.fchart .f-rec { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8; }
+.fchart .f-past { fill: none; stroke: var(--car); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fchart .f-area { fill: var(--car-soft); opacity: 0.5; }
+.fchart .f-base { stroke: var(--hair); stroke-width: 1; }
+.fchart .f-now { fill: var(--car); stroke: var(--bg); stroke-width: 2.5; }
+.fchart .f-rec { fill: var(--bg); stroke: var(--car); stroke-width: 2; }
 .fchart text { font-family: var(--text); }
-/* in viewBox units: the 340-unit chart draws a little smaller than its width on a 360 px phone (OL9) */
 .fchart .f-axis, .fchart .f-tag { font-size: 15px; fill: var(--muted); }
 .fchart .f-val { font-size: 16px; font-weight: 600; fill: var(--ink); font-family: var(--serif); }
-/* a question as the heading, then one large answer in ink (design 7) */
-.q { margin-top: 26px; }
-.q + .q { padding-top: 24px; border-top: 1px solid var(--hair); }
-.answer { font-family: var(--display-ar); font-weight: 700; font-size: 27px; line-height: 1.45; margin-top: 6px; text-wrap: balance; }
-/* the answer and its week and month moves in one oxblood box, like the news card on Today (owner, 2026-11-26) */
-.answer-box, .verdict-box { margin-top: 10px; padding: 16px 18px; border-radius: var(--radius); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); color: var(--on-deep); }
-[dir='rtl'] .answer-box, [dir='rtl'] .verdict-box { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
-.answer-box .answer { margin-top: 0; }
-.moves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
-.moves p { display: flex; flex-direction: column; gap: 2px; }
-.moves span { font-size: 15px; color: var(--gold); }
-.moves b { font-size: 18px; font-weight: 700; white-space: nowrap; }
-:lang(en) .answer { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.3; }
-.q .sub { margin-top: 6px; }
-.srow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
-.srow > span { font-size: 17px; }
-.srow > span small { display: block; font-size: 15px; color: var(--muted); }
-.srow b { font-family: var(--serif); white-space: nowrap; font-weight: 600; font-size: 26px; }
-.srow b small { font-family: var(--text); font-weight: 400; font-size: 15px; color: var(--muted); }
-.srow.rec b { font-weight: 500; font-size: 21px; }
-.caution { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); font-size: 16px; line-height: 1.65; }
-.caution b { font-weight: 700; }
-.plain-line { font-size: 17px; line-height: 1.65; margin-top: 14px; }
+/* a reading: who it is for, what the figures say to them, and the figures */
+.o-read, .o-card { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--hair); }
+.o-for { display: inline-block; padding: 3px 13px 4px; border-radius: 999px; background: var(--car-soft); color: var(--car-d); font-size: 15px; font-weight: 700; line-height: 1.55; }
+.o-say { margin-top: 10px; font-family: var(--display-ar); font-weight: 700; font-size: 21px; line-height: 1.6; text-wrap: pretty; }
+:lang(en) .o-say { font-family: var(--serif); font-weight: 600; font-size: 20px; line-height: 1.38; }
+.o-more { margin-top: 8px; font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+.o-more b { font-weight: 700; }
+.o-note { margin-top: 12px; font-size: 15px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.o-note.o-alone { margin-top: 20px; }
+.o-title { font-family: var(--display-ar); font-weight: 700; font-size: 22px; line-height: 1.45; text-wrap: balance; }
+:lang(en) .o-title { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.3; }
+.o-capt { margin-top: 3px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.o-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.o-sub span + span { font-weight: 400; color: var(--muted); white-space: nowrap; }
+/* gold bought earlier: when, the price then, and what a gram is worth against it today */
+.o-r { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1px 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+.o-r:last-child { border-bottom: 0; padding-bottom: 2px; }
+.o-r .a { font-size: 16px; }
+.o-r .p { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-weight: 500; font-size: 18px; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+.o-r .d { grid-column: 1 / -1; font-size: 17px; font-weight: 700; line-height: 1.5; }
+/* earlier forecasts, a year a row */
+.o-miss { margin-top: 8px; }
+.o-m { display: grid; grid-template-columns: 54px 1fr; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 16px; line-height: 1.5; }
+.o-m span { text-wrap: balance; } /* no figure alone on a second line */
+.o-m b { font-family: var(--serif); font-weight: 600; font-size: 18px; font-variant-numeric: lining-nums; }
+.o-miss + .o-say { margin-top: 14px; }
+.o-blist { list-style: none; margin-top: 8px; }
+.o-blist li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 16px; }
+.o-card .link-btn { margin-inline-start: -4px; }
+.o-blist b { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: 18px; direction: ltr; unicode-bidi: isolate; }
+/* every earlier fall as a bar of its true length beside the others: 26 years is 52 times six months */
+.o-bars { margin-top: 16px; display: grid; gap: 12px; }
+.o-bar { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; }
+:lang(ar) .o-bar { grid-template-columns: 104px 1fr; }
+.o-bar .y { font-size: 15px; line-height: 1.4; white-space: nowrap; }
+.o-bar .y small { display: block; font-size: 15px; color: var(--muted); }
+/* the words always sit after the bar, and the longest bar leaves them room */
+.o-bar .t { display: flex; align-items: center; min-width: 0; }
+.o-bar .t i { flex: none; width: calc((100% - 96px) * var(--s, 1)); min-width: 10px; height: 34px; border-radius: 8px; background: var(--car-soft); box-shadow: inset 0 0 0 1.5px var(--car); }
+.o-bar .t b { padding-inline-start: 10px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* the fall under way is not over: an open outline */
+.o-bar.now .t i { background: none; box-shadow: none; border: 1.5px dashed var(--car); }
+/* gold kept for years: how many times in 10 it was worth more */
+.o-odds { margin-top: 16px; display: grid; gap: 16px; }
+.o-odd { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 14px; }
+.o-odd .big { grid-row: span 2; font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1; font-variant-numeric: lining-nums; color: var(--car-d); direction: ltr; unicode-bidi: isolate; }
+.o-odd .big small { font-size: 17px; font-weight: 500; color: var(--muted); }
+.o-odd .w { font-size: 17px; line-height: 1.4; }
+.o-dots { display: flex; gap: 5px; }
+.o-dots i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--field); }
+.o-dots i.on { background: var(--car); box-shadow: none; }
+.o-odds + .o-more { margin-top: 16px; }
+/* the oxblood box of the price check and the offer check */
+.verdict-box { margin-top: 10px; padding: 16px 18px; border-radius: var(--radius); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); color: var(--on-deep); }
+[dir='rtl'] .verdict-box { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
 /* details folded under a quiet link */
 .more-info { margin-top: 8px; }
 .more-info > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; list-style: none; cursor: pointer; font-size: 16px; font-weight: 700; color: var(--car-d); border-radius: 8px; }
 .more-info > summary::-webkit-details-marker { display: none; }
 .more-info > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.25s var(--ease-out); }
 .more-info[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
-.fold-cap { font-size: 16px; font-weight: 700; margin-top: 12px; }
-.falls { width: 100%; border-collapse: collapse; margin-top: 8px; }
-.falls td { padding: 9px 0; border-top: 1px solid var(--hair); font-size: 16px; line-height: 1.5; }
-.falls td:first-child { width: 64px; font-family: var(--serif); font-weight: 600; font-size: 17px; font-variant-numeric: lining-nums; }
-.falls td:last-child { text-align: end; color: var(--muted); }
-/* history in dots: filled for each time in 10 that gold was higher */
-.dots { display: flex; gap: 6px; }
-.dots i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--field); }
-.dots i.on { background: var(--car); box-shadow: none; }
-.odds2 { margin-top: 12px; }
-.o2 { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
-.o2 > span { font-size: 17px; }
-.o2 b { font-size: 17px; white-space: nowrap; }
-.o2 .dots { grid-column: 1 / -1; }
-.o2 .dots i { width: 15px; height: 15px; }
-.odds { margin-top: 8px; }
-.orow { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--hair); font-size: 16px; }
-.orow b { font-weight: 700; white-space: nowrap; }
-.orow small { grid-column: 1 / -1; font-size: 16px; color: var(--muted); line-height: 1.5; }
-.banks { list-style: none; margin-top: 8px; }
-.banks li { display: grid; grid-template-columns: 1fr auto 52px; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hair); font-size: 16px; }
-.banks .bv { font-weight: 600; font-size: 19px; }
-.banks .bp { font-size: 15px; color: var(--muted); text-align: end; direction: ltr; unicode-bidi: isolate; }
 .hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 10px; font-size: 17px; }
 .hrow b { font-weight: 400; }
 
@@ -496,7 +547,11 @@
   :root { --gutter: 18px; }
   .price .odo { font-size: 54px; }
   .price.long .odo { font-size: 42px; }
-  .karats.pills button { min-width: 46px; }
+  .karats.pills button, .karats.opills button { min-width: 46px; }
+  .o-seg button { font-size: 15px; }
+  :lang(ar) .o-seg button { font-size: 14.5px; }
+  .o-verdict { padding-inline: 17px; }
+  .o-v { font-size: 23px; }
   .cmp { gap: 7px; }
   .cmp button { padding-inline: 6px; }
   .cmp-w { font-size: 13.5px; }

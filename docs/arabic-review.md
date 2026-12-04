@@ -61,11 +61,11 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | goldAbout | نحو 1,961 ريالاً لو بيع اليوم | About 1,961 rials if sold today |
 | goldMove | أقل من أمس بـ 53 ريالاً | 53 rials less than yesterday |
 | whySource | المصدر | Source |
-| mood0 | الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً | Gold is cheaper today than on almost every day in the past 12 months. |
-| mood1 | الذهب اليوم أرخص من معظم أيام آخر 12 شهراً | Gold is cheaper today than on most days in the past 12 months. |
-| mood2 | سعر الذهب اليوم قريب من متوسط آخر 12 شهراً | Gold is close to its average for the past 12 months. |
-| mood3 | الذهب اليوم أغلى من معظم أيام آخر 12 شهراً | Gold costs more today than on most days in the past 12 months. |
-| mood4 | الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً | Gold costs more today than on almost every day in the past 12 months. |
+| mood0 | الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً. | Gold is cheaper today than on almost every day in the past 12 months. |
+| mood1 | الذهب اليوم أرخص من معظم أيام آخر 12 شهراً. | Gold is cheaper today than on most days in the past 12 months. |
+| mood2 | سعر الذهب اليوم قريب من متوسط آخر 12 شهراً. | Gold is close to its average for the past 12 months. |
+| mood3 | الذهب اليوم أغلى من معظم أيام آخر 12 شهراً. | Gold costs more today than on most days in the past 12 months. |
+| mood4 | الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً. | Gold costs more today than on almost every day in the past 12 months. |
 | boardTitle | لوحة الأسعار | Price board |
 | boardUnit | بالريال العماني | In Omani rials |
 | col1g | 1 جرام | 1 gram |
@@ -121,7 +121,58 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | listTitle | قائمة ذهبي | My gold list |
 | listPaid | سعر الشراء 300 ريال (مارس 2019) | paid 300 rials in March 2019 |
 | outlook | توقعات سعر الذهب | Gold price outlook |
-| todayRow | اليوم | Today |
+| segLabel | أقسام التوقعات | Outlook sections |
+| segNow | السعر الآن | Price now |
+| segBanks | التوقعات | Forecasts |
+| segPast | ما حدث سابقاً | History |
+| whenBuying | عند الشراء | When buying |
+| whenSelling | عند البيع | When selling |
+| whenKeeping | عند البيع أو الاحتفاظ | When selling or keeping |
+| oChartAria | رسم السعر خلال آخر 5 سنوات | Chart of the price over the past 5 years |
+| yrLow | أدنى سعر في آخر 12 شهراً: 40.1 ريال للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 1.1 ريال. | Lowest in 12 months: 40.1 rials a gram on 20 November, 1.1 rials below today's price. |
+| yrLowToday | سعر اليوم عند أدنى سعر في آخر 12 شهراً. | Today's price is at the lowest of the past 12 months. |
+| sellGap | سعر الجرام اليوم أقل بـ 20.2 ريال من أعلى سعر له، في 28 يناير 2026. | A gram is worth 20.2 rials less than at its highest, on 28 January 2026. |
+| sellTop | لم يكن الذهب أغلى من اليوم في أي وقت مضى. | Gold has never been worth more than today. |
+| on10 | أي 115 إلى 183 ريالاً لكل 10 جرامات. | On 10 grams, that is 115 to 183 rials. |
+| boughtT | لمن اشترى الذهب من قبل | Gold bought earlier |
+| priceThen | السعر وقتها | Price then |
+| agoYears | قبل 5 سنوات | 5 years ago |
+| thenNow | اليوم أقل بـ 6.5 ريال | 6.5 rials less today |
+| banksHead | تتوقع 4 بنوك سعراً أعلى بنهاية 2027 | 4 banks expect a higher price by the end of 2027 |
+| fcLabel | توقعات البنوك | Banks' forecasts |
+| toWord | إلى | to |
+| fcBuy | إن صحّت التوقعات، يزيد سعر الجرام عن سعر اليوم بـ 11.5 إلى 18.3 ريال بنهاية 2027. | If the forecasts are right, a gram would be worth 11.5 to 18.3 rials more than today by the end of 2027. |
+| fcSell | حتى إن صحّت التوقعات، يبقى سعر الجرام أقل من أعلى سعر له، وهو 61.4، بـ 1.9 إلى 8.7 ريال. | Even if they are right, a gram stays 1.9 to 8.7 rials below its highest price, 61.4. |
+| missT | توقعات سابقة وما حدث فعلاً | Earlier forecasts and what happened |
+| missBest | أقرب توقع كان أقل من السعر الفعلي بـ 15% | The closest forecast was 15% too low |
+| missAvg | متوسط التوقعات أعلى من السعر الفعلي حتى الآن بـ 7% | The average forecast is 7% above the year so far |
+| missVerdict | أخطأت التوقعات بالزيادة وبالنقص. | Forecasts have been too low and too high. |
+| missSrc | المصدر: الاستطلاع السنوي لرابطة سوق لندن للسبائك عن متوسط سعر السنة. | Source: the London Bullion Market Association's yearly survey of analysts, on each year's average price. |
+| notPromise | التوقعات ليست وعداً. | Forecasts are not a promise. |
+| noForecasts | تعذّر تحميل توقعات البنوك الآن. تظهر هنا عند الاتصال بالإنترنت. | Bank forecasts could not be loaded just now. They show here once the app is online. |
+| banksT | توقع كل بنك (نهاية 2027) | Each bank's forecast (end of 2027) |
+| banksSub | ريال للجرام، كما نقلتها وسائل الإعلام | In rials per gram, as reported in the media |
+| pastHead | بعد 5 انخفاضات سابقة، عاد الذهب إلى أعلى سعره في كل مرة | After 5 earlier falls, gold returned to its highest each time |
+| pastNote | ما حدث سابقاً ليس وعداً. | What happened before is not a promise. |
+| waitShort | أسرع عودة | Fastest return |
+| waitLong | أبطأ عودة | Slowest return |
+| waitOne | مدة العودة | Time to return |
+| fallsT | الانخفاضات التي بلغت 20% أو أكثر منذ 1971 | Falls of 20% or more since 1971 |
+| fallsS | المدة التي احتاجها الذهب ليعود إلى أعلى سعره | Time gold took to return to its highest price |
+| fallFrom | من 1980 | From 1980 |
+| fellBy | انخفض 62% | fell 62% |
+| thisFall | الانخفاض الحالي | This fall |
+| belowToday | 33% اليوم | 33% today |
+| soFar | 10 أشهر حتى الآن | 10 months so far |
+| pastBuy | في الانخفاضات السابقة انخفض السعر بين 21% و62% عن أعلى سعر. الذهب اليوم أقل منه بـ 33%. | Earlier falls reached 21% to 62% below the highest price. Today gold is 33% below. |
+| keptHead | كلما طالت مدة الاحتفاظ بالذهب، زاد عدد المرات التي ارتفع فيها سعره. | The longer gold was kept, the more often it was worth more. |
+| keptT | الاحتفاظ بالذهب لسنوات | Gold kept for years |
+| keptCap | عدد المرات من كل 10 التي كان فيها السعر أعلى من سعر الشراء | How many times in 10 the price was higher than when it was bought |
+| keptAfter | بعد 5 سنوات | After 5 years |
+| tensOf | 6 من 10 مرات | 6 times in 10 |
+| worstLead | أسوأ 10 سنوات: | The worst 10 years: |
+| worst10 | من اشترى الذهب في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات. | gold bought in July 1980 was 44% lower 10 years later. |
+| pastMethod | بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم. | Month-end prices in US dollars since 1971, before inflation. |
 | ago5 | قبل 5 سنوات | 5 years ago |
 | today | اليوم | Today |
 | sources | المصادر | Sources |
@@ -148,42 +199,15 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | pricesIn | الأسعار بالدرهم الإماراتي. | Prices in UAE dirhams. |
 | backToRials | العودة إلى الريال | Back to rials |
 | pcConverted | السعر المطلوب بالعملة المختارة: نحو 9,074 درهماً | The asked price in the chosen currency: about 9,074 dirhams |
-| pricesPerGram | الأسعار لجرام عيار 22 | Prices per gram of 22 karat |
-| q1 | هل السعر اليوم مرتفع أم منخفض؟ | Is the price high or low today? |
 | belowRecord | أقل بـ 34% من أعلى سعر وصل إليه | 34% below its highest ever |
 | atRecord | عند أعلى سعر وصل إليه | At its highest ever |
 | nearRecord | قريب جداً من أعلى سعر وصل إليه | Very close to its highest ever |
 | noHistory | تعذّر تحميل أسعار السنوات الماضية الآن. تظهر هنا عند الاتصال بالإنترنت. | Past prices could not be loaded just now. They show here once the app is online. |
-| weekLabel | آخر أسبوع | Past week |
-| monthLabel | آخر شهر | Past month |
-| moveBy | أقل بـ 4% | down 4% |
 | chartRecord | أعلى سعر | Highest |
 | recordRow | أعلى سعر | Highest ever |
-| fallsLine | قبل الهبوط الحالي، هبط الذهب منذ 1971 بـ 20% أو أكثر 5 مرات، وعاد إلى أعلى سعره بعد 6 أشهر و18 شهراً و4 سنوات و9 سنوات و26 سنة. أطول انتظار جاء بعد أعمق هبوط، في 1980. | Before this fall, gold had fallen 20% or more 5 times since 1971. It got back to its highest after 6 months, 18 months, 4 years, 9 years and 26 years. The longest wait followed the deepest fall, in 1980. |
-| fallsCap | كل هبوط بـ 20% أو أكثر منذ 1971: | Every fall of 20% or more since 1971: |
-| fallDepth | هبط 21% | down 21% |
-| fallBack | عاد بعد 6 أشهر | back after 6 months |
 | showDetails | عرض التفاصيل | Show details |
 | hideDetails | إخفاء التفاصيل | Hide details |
-| q2 | هل سيرتفع السعر؟ | Will it go up? |
-| noOneKnows | لا أحد يعرف. | No one knows. |
-| q2Sub | هذا ما حدث من قبل، وما تتوقعه البنوك: | Here is what happened before, and what banks expect: |
-| afterYears | بعد 10 سنوات | After 10 years |
-| higherCases | ارتفع في 6 حالات من كل 10 | higher in 6 cases out of 10 |
-| oddsSince | منذ 1971، بدءاً من كل شهر، بأسعار الدولار دون احتساب التضخم. هذا ليس توقعاً. | Since 1971, starting from every month, in dollar prices before inflation. Not a forecast. |
-| worstLead | أسوأ 10 سنوات منذ 1971: | The worst 10 years since 1971: |
-| worstText | من اشترى في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات. | buying in July 1980 meant a price 44% lower 10 years later. |
-| banksShort | تتوقع 4 بنوك أن يبلغ الجرام بين 52.7 و59.5 ريال بنهاية 2027 (اليوم 40.5). التوقعات ليست وعداً، وتخطئ في الاتجاهين. | 4 banks expect 52.7 to 59.5 rials a gram by the end of 2027 (today 40.5). Forecasts are not a promise, and they miss both ways. |
-| winnerMiss | أفضل توقع لعام 2025 كان أقل من الواقع بـ 15%. | The best forecast for 2025 was 15% too low. |
-| surveyMiss | وتوقعات 2026 أعلى مما حدث حتى الآن بـ 7%. | The forecast for 2026 is 7% above the year so far. |
 | periodsCap | كل المدد منذ 1971: | Every period since 1971: |
-| periodLabel | 5 سنوات | 5 years |
-| outOf10 | 7 من 10 | 7 in 10 |
-| periodRow | في نصف المرات انتهى أعلى بـ 35% أو أكثر، وأسوأ نتيجة كانت أقل بـ 55% | Half the time it ended 35% higher or more. At worst 55% lower. |
-| overlapNote | الفترات متداخلة، وتبدأ البيانات في 1971 حين صار سعر الذهب حراً بعد أن كان ثابتاً. | The periods overlap, and the data starts in 1971, when gold's price stopped being fixed. |
-| banksCap | البنوك، كما نقلتها وسائل الإعلام: | The banks, as reported in the media: |
-| banksCapOf | توقعات البنوك (نهاية 2027)، ريال للجرام، كما نقلتها وسائل الإعلام: | Bank forecasts (end of 2027), in rials per gram, as reported in the media: |
-| missCap | وفي استطلاع رابطة سوق لندن للسبائك السنوي: | In the London Bullion Market Association's yearly survey: |
 | beforeTitle | قيمة ذهبي من قبل | What my gold was worth before |
 | yearHigh | الأعلى في آخر 12 شهراً | Highest in the last 12 months |
 | yearLow | الأدنى في آخر 12 شهراً | Lowest in the last 12 months |
