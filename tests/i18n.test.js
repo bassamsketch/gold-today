@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STRINGS, t, agoText, monthYear, lastPriceText, durationText, isolatePct, newsText, closeDay } from '../app/js/i18n.js';
+import { STRINGS, t, agoText, monthYear, lastPriceText, durationText, isolatePct, newsText, closeDay, longDay, sinceDay, visitDay, weekdayName } from '../app/js/i18n.js';
+
+const NB = String.fromCharCode(0xa0); // a space that does not break: "بـ" stays on the line of its number
 
 test('durations use months under two years and agree in Arabic', () => {
   assert.equal(durationText('ar', 6), '6 أشهر');
@@ -144,7 +146,11 @@ test('bank counts agree in Arabic', () => {
 });
 
 test('year wording says the past 12 months, not this year', () => {
-  for (const k of ['mood0', 'mood1', 'mood2', 'mood3', 'mood4', 'cheapest', 'dearest']) assert.ok(t('ar', k).includes('12 شهراً'), k);
+  for (const k of ['mood0', 'mood1', 'mood2', 'mood3', 'mood4']) assert.ok(t('ar', k).includes('12 شهراً'), k);
+  for (const [key, args] of [['stLevel', [true, null]], ['stLevel', [false, null]], ['stBig', [true, null]], ['stBig', [false, null]]]) {
+    assert.ok(t('ar', key, ...args).includes('في 12 شهراً'), key);
+    assert.ok(t('en', key, ...args).includes('in 12 months'), key);
+  }
 });
 
 test('targets due in December read as the end of the year', () => {
@@ -153,11 +159,102 @@ test('targets due in December read as the end of the year', () => {
   assert.equal(t('ar', 'targetBy', '2027-06'), 'بحلول يونيو 2027');
 });
 
-test('the year hints state facts, not advice', () => {
-  for (const k of ['hint0', 'hint1', 'hint2']) {
-    assert.ok(!t('ar', k).includes('مناسب'), k);
-    assert.ok(!/good moment/i.test(t('en', k)), k);
-  }
+test('the first page says the day in a headline, a figure and one line that stands out (owner, 2026-12-04)', () => {
+  // the headline: today, or the day of the price when that is not today
+  assert.equal(t('en', 'storyHead', 'drop'), 'Gold dropped today');
+  assert.equal(t('en', 'storyHead', 'fall'), 'Gold fell today');
+  assert.equal(t('en', 'storyHead', 'flat'), 'Gold is steady today');
+  assert.equal(t('en', 'storyHead', 'rise'), 'Gold rose today');
+  assert.equal(t('en', 'storyHead', 'jump'), 'Gold jumped today');
+  assert.equal(t('en', 'storyHead', 'drop', 'on Friday'), 'Gold dropped on Friday');
+  assert.equal(t('en', 'storyHead', 'flat', 'yesterday'), 'Gold was steady yesterday');
+  assert.equal(t('ar', 'storyHead', 'drop'), 'هبط الذهب اليوم');
+  assert.equal(t('ar', 'storyHead', 'fall'), 'انخفض الذهب اليوم');
+  assert.equal(t('ar', 'storyHead', 'flat'), 'الذهب مستقر اليوم');
+  assert.equal(t('ar', 'storyHead', 'rise'), 'ارتفع الذهب اليوم');
+  assert.equal(t('ar', 'storyHead', 'jump'), 'قفز الذهب اليوم');
+  assert.equal(t('ar', 'storyHead', 'rise', 'يوم الجمعة'), 'ارتفع الذهب يوم الجمعة');
+  assert.equal(t('ar', 'storyHead', 'flat', 'أمس'), 'استقر الذهب أمس');
+  // the figure says cheaper or more, never an arrow alone
+  assert.equal(t('en', 'less', '1.112', 'yesterday'), '1.112 rials cheaper than yesterday');
+  assert.equal(t('en', 'more', '0.919', 'on Friday'), '0.919 rials more than on Friday');
+  assert.equal(t('en', 'less', '10.65', 'yesterday', 'AED'), '10.65 dirhams cheaper than yesterday');
+  assert.equal(t('ar', 'less', '1.112', 'أمس'), `أرخص من أمس بـ${NB}1.112${NB}ريال`);
+  assert.equal(t('ar', 'more', '0.919', 'يوم الجمعة'), `أغلى من يوم الجمعة بـ${NB}0.919${NB}ريال`);
+  // without a close to compare with, the headline is plain and short enough for one line
+  assert.equal(t('en', 'storyPlain'), 'Gold price today');
+  assert.equal(t('ar', 'storyPlain'), 'سعر الذهب اليوم');
+  // the line that stands out
+  assert.equal(t('en', 'stBig', false, '19 November'), 'The biggest one-day fall since 19 November');
+  assert.equal(t('en', 'stBig', true, null), 'The biggest one-day rise in 12 months');
+  assert.equal(t('en', 'stLevel', true, '9 November'), 'The highest price since 9 November');
+  assert.equal(t('en', 'stLevel', false, null), 'The lowest price in 12 months');
+  assert.equal(t('en', 'stRun', false, 3), 'Down for the third day in a row');
+  assert.equal(t('en', 'stRun', true, 10), 'Up for the tenth day in a row');
+  assert.equal(t('en', 'stRun', true, 12), 'Up 12 days in a row');
+  assert.equal(t('ar', 'stBig', false, '19 نوفمبر'), 'أكبر انخفاض في يوم واحد منذ 19 نوفمبر');
+  assert.equal(t('ar', 'stLevel', true, '9 نوفمبر'), 'أعلى سعر منذ 9 نوفمبر');
+  assert.equal(t('ar', 'stLevel', false, null), 'أدنى سعر في 12 شهراً');
+  assert.equal(t('ar', 'stRun', false, 3), 'انخفاض لليوم الثالث على التوالي');
+  assert.equal(t('ar', 'stRun', true, 12), 'ارتفاع 12 يوماً على التوالي');
+});
+
+test('the days, the comparisons and the two personal lines say which way in words (owner, 2026-12-04)', () => {
+  assert.equal(t('en', 'cmpWord', 'week', 1), 'more than a week ago');
+  assert.equal(t('en', 'cmpWord', 'month', -1), 'cheaper than a month ago');
+  assert.equal(t('en', 'cmpWord', 'year', 0), 'the same as a year ago');
+  // "أغلى من قبل أسبوع" can be read as "dearer than before": the Arabic names last week (review, 2026-12-04)
+  assert.equal(t('ar', 'cmpWord', 'week', 1), 'أغلى من الأسبوع الماضي');
+  assert.equal(t('ar', 'cmpWord', 'month', -1), 'أرخص من الشهر الماضي');
+  assert.equal(t('ar', 'cmpWord', 'year', 0), 'نفس سعر العام الماضي');
+  assert.equal(t('en', 'cmpAgo', 'month'), 'A month ago');
+  assert.equal(t('ar', 'cmpAgo', 'year'), 'قبل سنة');
+  // a past day's price is named as its closing price, so it is not read as today's; today's own says "so far"
+  assert.equal(t('en', 'dayPrice', '42.415'), 'Closing price 42.415 rials per gram');
+  assert.equal(t('ar', 'dayPrice', '42.415'), 'سعر الإغلاق 42.415 ريال للجرام');
+  assert.equal(t('en', 'dayNow', '41.303'), '41.303 rials per gram so far');
+  assert.equal(t('ar', 'dayNow', '41.303'), '41.303 ريال للجرام حتى الآن');
+  assert.equal(t('en', 'dayYesterday', 'Thursday 3 December'), 'Yesterday, Thursday 3 December');
+  assert.equal(t('ar', 'dayYesterday', 'الخميس 3 ديسمبر'), 'أمس، الخميس 3 ديسمبر');
+  // a close shown because the live price cannot be read names its day
+  assert.equal(t('en', 'closeOfDay', 'Thursday'), "Thursday's closing price");
+  assert.equal(t('ar', 'closeOfDay', 'الخميس'), 'سعر إغلاق يوم الخميس');
+  assert.equal(t('en', 'dayAria', 'Thursday', '0.919', 1), 'Thursday: up 0.919 rials');
+  assert.equal(t('en', 'dayAria', 'Today', '1.112', -1), 'Today: down 1.112 rials');
+  assert.equal(t('en', 'dayAria', 'Monday', '0.000', 0), 'Monday: no change');
+  assert.equal(t('ar', 'dayAria', 'الخميس', '0.919', 1), 'الخميس: ارتفاع 0.919 ريال');
+  assert.equal(t('ar', 'dayAria', 'الاثنين', '0.000', 0), 'الاثنين: دون تغيير');
+  assert.equal(t('en', 'visitLabel', 'Tuesday'), 'Your last visit: Tuesday');
+  assert.equal(t('en', 'visitMove', '0.397', 1), '0.397 rials per gram more since then');
+  assert.equal(t('en', 'visitMove', '0.397', -1), '0.397 rials per gram cheaper since then');
+  assert.equal(t('en', 'visitMove', '0.000', 0), 'The same price as then');
+  assert.equal(t('ar', 'visitLabel', 'الثلاثاء'), 'آخر زيارة: الثلاثاء');
+  assert.equal(t('ar', 'visitMove', '0.397', 1), `أغلى بـ${NB}0.397${NB}ريال للجرام منذ ذلك الحين`);
+  assert.equal(t('ar', 'visitMove', '0.000', 0), 'السعر نفسه منذ ذلك الحين');
+  // the My gold line uses the tab's own words: an estimate ("about"), and amounts that agree in Arabic
+  assert.equal(t('en', 'goldAbout', 1961.4), 'About 1,961 rials if sold today');
+  assert.equal(t('en', 'goldMove', 53, -1, 'yesterday'), '53 rials less than yesterday');
+  assert.equal(t('en', 'goldMove', 1, 1, 'on Friday'), '1 rial more than on Friday');
+  assert.equal(t('ar', 'goldAbout', 1961.4), 'نحو 1,961 ريالاً لو بيع اليوم');
+  assert.equal(t('ar', 'goldMove', 53, -1, 'أمس'), `أقل من أمس بـ${NB}53${NB}ريالاً`);
+  assert.equal(t('ar', 'goldMove', 5, 1, 'يوم الجمعة'), `أكثر من يوم الجمعة بـ${NB}5${NB}ريالات`);
+});
+
+test('days are named in full, a date takes its year only when it is not this year', () => {
+  assert.equal(longDay('en', '2026-12-04'), 'Friday 4 December');
+  assert.equal(longDay('ar', '2026-12-04'), 'الجمعة 4 ديسمبر');
+  assert.equal(weekdayName('en', '2026-12-03', true), 'Thu');
+  assert.equal(weekdayName('en', '2026-12-03'), 'Thursday');
+  assert.equal(weekdayName('ar', '2026-12-03', true), 'الخميس');
+  const now = Date.parse('2026-12-04T06:35:00Z');
+  assert.equal(sinceDay('en', '2026-11-19', now), '19 November');
+  assert.equal(sinceDay('en', '2025-12-09', now), '9 December 2025');
+  assert.equal(sinceDay('ar', '2025-12-09', now), '9 ديسمبر 2025');
+  // a visit is named by its weekday within the week, else by its date
+  assert.equal(visitDay('en', '2026-12-01', now), 'Tuesday');
+  assert.equal(visitDay('ar', '2026-12-01', now), 'الثلاثاء');
+  assert.equal(visitDay('en', '2026-11-20', now), '20 November');
+  assert.equal(visitDay('en', '2025-12-20', now), '20 December 2025');
 });
 
 test('the weekend status does not call the souq closed', () => {

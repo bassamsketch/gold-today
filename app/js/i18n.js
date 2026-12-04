@@ -61,6 +61,16 @@ const sortedDurations = (lang, months) => [...months].sort((a, b) => a - b).map(
 const byAr = (ym) => (ym.endsWith('-12') ? `بنهاية ${ym.slice(0, 4)}` : `بحلول ${monthYear('ar', ym)}`);
 const byEn = (ym) => (ym.endsWith('-12') ? `by the end of ${ym.slice(0, 4)}` : `by ${monthYear('en', ym)}`);
 
+// the first page's story (owner, 2026-12-04)
+const ORD_AR = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+const ORD_EN = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const AGO_AR = { week: 'قبل أسبوع', month: 'قبل شهر', year: 'قبل سنة' };
+// in a sentence: "أغلى من قبل أسبوع" can be read as "dearer than before" (review, 2026-12-04)
+const LAST_AR = { week: 'الأسبوع الماضي', month: 'الشهر الماضي', year: 'العام الماضي' };
+const NB = String.fromCharCode(0xa0); // a space that does not break, so "بـ" never ends a line without its number
+const nb = (s) => s.split(' ').join(NB);
+const AGO_EN = { week: 'a week ago', month: 'a month ago', year: 'a year ago' };
+
 const ar = {
   appName: 'ذهب اليوم',
   otherLang: 'English',
@@ -83,9 +93,6 @@ const ar = {
   editNamed: (name) => `تعديل ${name}`,
 
   todayTitle: 'سعر الذهب اليوم في عُمان',
-  perGramNow: (k) => `سعر جرام الذهب عيار ${k} الآن`,
-  perGram: (k) => `سعر جرام الذهب عيار ${k}`,
-  lastGram: (k) => `آخر سعر لجرام الذهب عيار ${k}`,
   loading: 'جارٍ جلب السعر',
   live: 'مباشر',
   delayed: 'الأسعار متأخرة',
@@ -93,22 +100,44 @@ const ar = {
   none: 'السعر غير متاح الآن، نحاول مرة أخرى',
   yesterday: 'أمس',
   onDay: (day) => `يوم ${day}`,
-  less: (v, day, code = 'OMR') => `أقل من سعر ${day} بـ ${v} ${CUR_AR[code][2]}`,
-  more: (v, day, code = 'OMR') => `أعلى من سعر ${day} بـ ${v} ${CUR_AR[code][2]}`,
+  less: (v, day, code = 'OMR') => `أرخص من ${day} بـ${NB}${v}${NB}${CUR_AR[code][2]}`,
+  more: (v, day, code = 'OMR') => `أغلى من ${day} بـ${NB}${v}${NB}${CUR_AR[code][2]}`,
+  storyPlain: 'سعر الذهب اليوم',
   same: (day) => `نفس سعر ${day}`,
   priceAria: (v, k, code = 'OMR') => `${v} ${CUR_AR[code][2]} للجرام، عيار ${k}`,
-  whyTitle: (d) => `آخر أخبار الذهب (${d})`,
+  // the headline: what gold did on the day of the price ("اليوم", or that day when it is not today)
+  storyHead: (verdict, day) => (day
+    ? { drop: `هبط الذهب ${day}`, fall: `انخفض الذهب ${day}`, flat: `استقر الذهب ${day}`, rise: `ارتفع الذهب ${day}`, jump: `قفز الذهب ${day}` }
+    : { drop: 'هبط الذهب اليوم', fall: 'انخفض الذهب اليوم', flat: 'الذهب مستقر اليوم', rise: 'ارتفع الذهب اليوم', jump: 'قفز الذهب اليوم' })[verdict],
+  stLevel: (hi, since) => `${hi ? 'أعلى' : 'أدنى'} سعر ${since ? `منذ ${since}` : 'في 12 شهراً'}`,
+  stRun: (up, n) => `${up ? 'ارتفاع' : 'انخفاض'} ${n <= 10 ? `لليوم ${ORD_AR[n]} على التوالي` : `${n} يوماً على التوالي`}`,
+  stBig: (up, since) => `أكبر ${up ? 'ارتفاع' : 'انخفاض'} في يوم واحد ${since ? `منذ ${since}` : 'في 12 شهراً'}`,
+  daysTitle: 'يوماً بيوم',
+  daysCap: 'الفرق في سعر الجرام عن اليوم السابق',
+  dayToday: 'اليوم',
+  dayAria: (name, v, dir, code = 'OMR') => (dir === 0 ? `${name}: دون تغيير` : `${name}: ${dir > 0 ? 'ارتفاع' : 'انخفاض'} ${v} ${CUR_AR[code][2]}`),
+  dayPrice: (v, code = 'OMR') => `سعر الإغلاق ${v} ${CUR_AR[code][2]} للجرام`,
+  dayNow: (v, code = 'OMR') => `${v} ${CUR_AR[code][2]} للجرام حتى الآن`,
+  dayYesterday: (d) => `أمس، ${d}`,
+  closeOfDay: (day) => `سعر إغلاق يوم ${day}`,
+  cmpTitle: 'مقارنة السعر',
+  cmpCap: 'الفرق في سعر الجرام',
+  cmpAgo: (p) => AGO_AR[p],
+  cmpWord: (p, dir) => (dir === 0 ? `نفس سعر ${LAST_AR[p]}` : `${dir > 0 ? 'أغلى' : 'أرخص'} من ${LAST_AR[p]}`),
+  chartHi: 'الأعلى',
+  chartLo: 'الأدنى',
+  chartAria: (p) => `رسم السعر ${({ week: 'خلال آخر أسبوع', month: 'خلال آخر شهر', year: 'خلال آخر 12 شهراً' })[p]}`,
+  pastRate: 'الأسعار السابقة محسوبة بسعر صرف اليوم.',
+  visitLabel: (day) => `آخر زيارة: ${day}`,
+  visitMove: (v, dir, code = 'OMR') => (dir === 0 ? 'السعر نفسه منذ ذلك الحين' : `${dir > 0 ? 'أغلى' : 'أرخص'} بـ${NB}${v}${NB}${CUR_AR[code][2]} للجرام منذ ذلك الحين`),
+  goldAbout: (v, code = 'OMR') => `نحو ${moneyAr(v, code)} لو بيع اليوم`,
+  goldMove: (v, dir, day, code = 'OMR') => `${dir > 0 ? 'أكثر' : 'أقل'} من ${day} بـ${NB}${nb(moneyAr(v, code))}`,
   whySource: 'المصدر',
   mood0: 'الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً',
   mood1: 'الذهب اليوم أرخص من معظم أيام آخر 12 شهراً',
   mood2: 'سعر الذهب اليوم قريب من متوسط آخر 12 شهراً',
   mood3: 'الذهب اليوم أغلى من معظم أيام آخر 12 شهراً',
   mood4: 'الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً',
-  hint0: 'الشراء أرخص من المعتاد، والبيع يعطي مبلغاً أقل.',
-  hint1: 'الشراء والبيع قريبان من المعتاد.',
-  hint2: 'البيع يعطي مبلغاً أكبر من المعتاد، والشراء أغلى.',
-  cheapest: 'الأرخص في 12 شهراً',
-  dearest: 'الأغلى في 12 شهراً',
   boardTitle: 'لوحة الأسعار',
   boardUnit: 'بالريال العماني',
   col1g: '1 جرام',
@@ -401,9 +430,6 @@ const en = {
   editNamed: (name) => `Edit ${name}`,
 
   todayTitle: 'Gold price today in Oman',
-  perGramNow: (k) => `Price per gram of ${k} karat gold, now`,
-  perGram: (k) => `Price per gram of ${k} karat gold`,
-  lastGram: (k) => `Last price per gram of ${k} karat gold`,
   loading: 'Getting the price',
   live: 'Live',
   delayed: 'Prices are delayed',
@@ -411,22 +437,44 @@ const en = {
   none: 'Price not available right now, trying again',
   yesterday: 'yesterday',
   onDay: (day) => `on ${day}`,
-  less: (v, day, code = 'OMR') => `${v} ${CUR_EN[code]} less than ${day}`,
+  less: (v, day, code = 'OMR') => `${v} ${CUR_EN[code]} cheaper than ${day}`,
   more: (v, day, code = 'OMR') => `${v} ${CUR_EN[code]} more than ${day}`,
+  storyPlain: 'Gold price today',
   same: (day) => `Same as ${day}`,
   priceAria: (v, k, code = 'OMR') => `${v} ${CUR_EN[code]} per gram, ${k} karat`,
-  whyTitle: (d) => `Latest gold news (${d})`,
+  // the headline: what gold did on the day of the price ("today", or that day when it is not today)
+  storyHead: (verdict, day) => (day
+    ? { drop: `Gold dropped ${day}`, fall: `Gold fell ${day}`, flat: `Gold was steady ${day}`, rise: `Gold rose ${day}`, jump: `Gold jumped ${day}` }
+    : { drop: 'Gold dropped today', fall: 'Gold fell today', flat: 'Gold is steady today', rise: 'Gold rose today', jump: 'Gold jumped today' })[verdict],
+  stLevel: (hi, since) => `The ${hi ? 'highest' : 'lowest'} price ${since ? `since ${since}` : 'in 12 months'}`,
+  stRun: (up, n) => `${up ? 'Up' : 'Down'} ${n <= 10 ? `for the ${ORD_EN[n]} day in a row` : `${n} days in a row`}`,
+  stBig: (up, since) => `The biggest one-day ${up ? 'rise' : 'fall'} ${since ? `since ${since}` : 'in 12 months'}`,
+  daysTitle: 'Day by day',
+  daysCap: 'Change in the price of a gram from the day before',
+  dayToday: 'Today',
+  dayAria: (name, v, dir, code = 'OMR') => (dir === 0 ? `${name}: no change` : `${name}: ${dir > 0 ? 'up' : 'down'} ${v} ${CUR_EN[code]}`),
+  dayPrice: (v, code = 'OMR') => `Closing price ${v} ${CUR_EN[code]} per gram`,
+  dayNow: (v, code = 'OMR') => `${v} ${CUR_EN[code]} per gram so far`,
+  dayYesterday: (d) => `Yesterday, ${d}`,
+  closeOfDay: (day) => `${day}'s closing price`,
+  cmpTitle: 'Price comparison',
+  cmpCap: 'Difference in the price of a gram',
+  cmpAgo: (p) => `A${AGO_EN[p].slice(1)}`,
+  cmpWord: (p, dir) => (dir === 0 ? `the same as ${AGO_EN[p]}` : `${dir > 0 ? 'more' : 'cheaper'} than ${AGO_EN[p]}`),
+  chartHi: 'Highest',
+  chartLo: 'Lowest',
+  chartAria: (p) => `Chart of the price over the past ${({ week: 'week', month: 'month', year: '12 months' })[p]}`,
+  pastRate: "Earlier prices use today's exchange rate.",
+  visitLabel: (day) => `Your last visit: ${day}`,
+  visitMove: (v, dir, code = 'OMR') => (dir === 0 ? 'The same price as then' : `${v} ${CUR_EN[code]} per gram ${dir > 0 ? 'more' : 'cheaper'} since then`),
+  goldAbout: (v, code = 'OMR') => `About ${moneyEn(v, code)} if sold today`,
+  goldMove: (v, dir, day, code = 'OMR') => `${moneyEn(v, code)} ${dir > 0 ? 'more' : 'less'} than ${day}`,
   whySource: 'Source',
   mood0: 'Gold is cheaper today than on almost every day in the past 12 months.',
   mood1: 'Gold is cheaper today than on most days in the past 12 months.',
   mood2: 'Gold is close to its average for the past 12 months.',
   mood3: 'Gold costs more today than on most days in the past 12 months.',
   mood4: 'Gold costs more today than on almost every day in the past 12 months.',
-  hint0: 'Buying costs less than usual, and selling brings less.',
-  hint1: 'Buying and selling are both close to usual.',
-  hint2: 'Selling brings more than usual, and buying costs more.',
-  cheapest: 'Lowest in 12 months',
-  dearest: 'Highest in 12 months',
   boardTitle: 'Price board',
   boardUnit: 'In Omani rials',
   col1g: '1 gram',
@@ -783,6 +831,28 @@ export function dayMonth(lang, ymd) {
   if (!ymd) return '';
   const [, m, d] = ymd.split('-').map(Number);
   return `${d} ${monthNames(lang)[m - 1]}`;
+}
+
+const weekdayOf = (ymd) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
+
+/** The weekday of a day: "الخميس" / "Thursday", or "Thu" when `short` (Arabic names stay whole). */
+export function weekdayName(lang, ymd, short = false) {
+  const name = (WEEKDAYS[lang] || WEEKDAYS.en)[weekdayOf(ymd)];
+  return short && lang !== 'ar' ? name.slice(0, 3) : name;
+}
+
+/** 'YYYY-MM-DD' to "الجمعة 4 ديسمبر" / "Friday 4 December". */
+export const longDay = (lang, ymd) => `${weekdayName(lang, ymd)} ${dayMonth(lang, ymd)}`;
+
+/** A past day in a sentence: "19 November", with its year when that is not this year in Muscat. */
+export function sinceDay(lang, ymd, now = Date.now()) {
+  const year = new Date(now + 4 * 3600e3).getUTCFullYear();
+  return Number(ymd.slice(0, 4)) === year ? dayMonth(lang, ymd) : dayMonthYear(lang, ymd);
+}
+
+/** The day of an earlier visit: its weekday within the week, else its date. */
+export function visitDay(lang, ymd, now = Date.now()) {
+  return now - Date.parse(`${ymd}T12:00:00Z`) < 6 * 864e5 ? weekdayName(lang, ymd) : sinceDay(lang, ymd, now);
 }
 
 /** "أمس" / "yesterday", or the weekday of a close: "يوم الجمعة" / "on Friday". */

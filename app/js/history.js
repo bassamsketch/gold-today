@@ -38,31 +38,18 @@ export function tierOf(share) {
   return share < 0.1 ? 0 : share < 0.35 ? 1 : share < 0.65 ? 2 : share < 0.9 ? 3 : 4;
 }
 
-/** 0: buying favourable, 1: ordinary moment, 2: selling favourable. */
-export function hintOf(tier) {
-  return tier < 2 ? 0 : tier === 2 ? 1 : 2;
-}
-
 const HOUR = 3600e3;
-const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const ymdOf = (t) => new Date(t).toISOString().slice(0, 10);
 /** The calendar date in Muscat (UTC+4) at instant t. */
 export const muscatDate = (t) => ymdOf(+t + 4 * HOUR);
 
-function prevTradingDay(ymd) {
+/** The weekday before `ymd`: Friday for a Monday. */
+export function prevTradingDay(ymd) {
   let n = dayNum(ymd) - 1;
   while ([0, 6].includes(new Date(n * DAY).getUTCDay())) n--;
   return ymdOf(n * DAY);
 }
 
-/** A news line dated `ymd` stays up until the trading day after it has passed (QA22). */
-export function newsVisible(ymd, now) {
-  if (typeof ymd !== 'string' || !YMD.test(ymd)) return false;
-  const t = Date.parse(`${ymd}T00:00:00Z`);
-  if (!Number.isFinite(t) || ymdOf(t) !== ymd) return false; // 2026-13-45 or 31 November
-  const today = muscatDate(now);
-  return ymd >= prevTradingDay(today) && ymd <= today; // never a date that has not come
-}
 
 /**
  * A weekend time stands for Friday's last trading minute: the feed keeps moving its time on while the market is
@@ -74,6 +61,9 @@ function lastTradingMoment(t) {
   const fri = ymdOf(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 2) % 7)));
   return Date.parse(`${fri}T00:00:00Z`) + closeHourUtc(fri) * HOUR - 60e3;
 }
+
+/** The trading day a price dated `at` belongs to, as YYYY-MM-DD: a weekend price belongs to Friday. */
+export const priceSession = (at) => sessionDate(new Date(lastTradingMoment(at)));
 
 /**
  * The close a price is compared with: the last close before the price's own session, so the weekend

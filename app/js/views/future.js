@@ -1,5 +1,5 @@
 import { buildForecast, surveyComparison } from '../forecast.js';
-import { recordHigh, pastFalls, higherOdds, moveSince, bestPrice, historyWindow, recordX, fallUnderway } from '../insights.js';
+import { recordHigh, pastFalls, higherOdds, moveSince, priceDay, bestPrice, historyWindow, recordX, fallUnderway } from '../insights.js';
 import { yearShareBelow, tierOf } from '../history.js';
 import { dayMonthYear, monthYear, lastPriceText } from '../i18n.js';
 import { drawHistory } from '../ui/chart.js';
@@ -56,7 +56,7 @@ export function mount(app) {
   }));
 
   function renderHighLow(h, bp, g, animate, todayUnit, recordUnit) {
-    const lang = app.state.lang, live = bp.usd, at = new Date(bp.at);
+    const lang = app.state.lang, live = bp.usd;
     const rec = recordHigh(h, live);
     // "at its highest" only at or above the record; within 1% under it says "very close", beside the record row (OL4)
     const atTop = rec.live || live >= rec.usd;
@@ -65,7 +65,9 @@ export function mount(app) {
     // an old saved price says when it is from, and the moves count back from that time (design 6.1)
     el.stale.hidden = !bp.old;
     if (bp.old) el.stale.textContent = lastPriceText(lang, bp.at);
-    const wk = moveSince(h.daily, live, at, 7), mo = moveSince(h.daily, live, at, 30);
+    // against the closes of the same day a week and a month before, as the Today tab's comparisons (2026-12-04)
+    const day = priceDay(h.daily, bp);
+    const wk = moveSince(h.daily, live, day, 7), mo = moveSince(h.daily, live, day, 30);
     el.week.hidden = wk == null;
     el.month.hidden = mo == null;
     el.moves.hidden = wk == null && mo == null; // no empty strip at the foot of the answer box

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { recordHigh, pastFalls, higherOdds, moveSince, yearRange, closeYearsAgo, bestPrice, historyWindow, recordX, fallUnderway } from '../app/js/insights.js';
+import { recordHigh, pastFalls, higherOdds, moveSince, priceDay, yearRange, closeYearsAgo, bestPrice, historyWindow, recordX, fallUnderway } from '../app/js/insights.js';
 
 test('the worst 10 years name the month they started, not the peak', () => {
   assert.equal(higherOdds(history.monthly, 10).worstMonth, '1980-07');
@@ -83,14 +83,24 @@ test('higherOdds counts how often the price was higher, the usual and the worst 
   assert.equal(higherOdds(months('1971-01', [1, 2, 3]), 5), null);
 });
 
-test('moveSince compares with the last close made on or before that moment (OL1)', () => {
+test('moveSince compares with the close of the same day a week or a month before (review, 2026-12-04)', () => {
   const daily = [{ d: '2026-11-17', c: 3800 }, { d: '2026-11-18', c: 3725.18 }, { d: '2026-11-19', c: 3624.63 }, { d: '2026-11-25', c: 3574 }];
-  // 7 days before 26 Nov 16:00 UTC is 19 Nov 16:00 UTC, before that day's close (recorded at 21:00 UTC)
-  assert.ok(Math.abs(moveSince(daily, 3574, new Date('2026-11-26T16:00:00Z'), 7) - (3574 / 3725.18 - 1)) < 1e-12);
-  assert.ok(Math.abs(moveSince(daily, 3574, new Date('2026-11-26T21:30:00Z'), 7) - (3574 / 3624.63 - 1)) < 1e-12);
-  const now = new Date('2026-11-25T12:00:00Z');
-  assert.equal(moveSince(daily, 3574, now, 30), null);
-  assert.equal(moveSince(daily, null, now, 7), null);
+  // a price of Thursday 26 November is compared with the close of Thursday 19 November, at any hour of the day
+  assert.ok(Math.abs(moveSince(daily, 3574, '2026-11-26', 7) - (3574 / 3624.63 - 1)) < 1e-12);
+  // and a price of Wednesday 25 with the close of Wednesday 18
+  assert.ok(Math.abs(moveSince(daily, 3574, '2026-11-25', 7) - (3574 / 3725.18 - 1)) < 1e-12);
+  assert.equal(moveSince(daily, 3574, '2026-11-25', 30), null);
+  assert.equal(moveSince(daily, null, '2026-11-25', 7), null);
+});
+
+test('the day of the price shown is the last close\'s own day, or the trading day of a live price', () => {
+  const daily = [{ d: '2026-12-02', c: 3661.95 }, { d: '2026-12-03', c: 3743.03 }];
+  assert.equal(priceDay(daily, { usd: 3743.03, at: Date.parse('2026-12-03T21:00:00Z') }), '2026-12-03');
+  assert.equal(priceDay(daily, { usd: 3644.89, at: Date.parse('2026-12-04T06:35:00Z') }), '2026-12-04');
+  assert.equal(priceDay(daily, { usd: 3650, at: Date.parse('2026-12-05T10:00:00Z') }), '2026-12-04', 'a weekend time belongs to Friday');
+  // in summer 21:00 UTC is the New York close itself: the close still belongs to its own day
+  assert.equal(priceDay([{ d: '2026-07-08', c: 4000 }], { usd: 4000, at: Date.parse('2026-07-08T21:00:00Z') }), '2026-07-08');
+  assert.equal(priceDay(null, { usd: 4000, at: Date.parse('2026-07-08T12:00:00Z') }), '2026-07-08');
 });
 
 test('yearRange finds the lowest and highest close of the last 365 days', () => {
@@ -117,11 +127,11 @@ test('"5 years ago" needs monthly data that reaches this month or the last one (
 });
 
 test('a week or month move is not measured against a much older close (review, 2026-11-29)', () => {
-  const now = Date.parse('2026-11-29T12:00:00Z');
   // closes that stopped four weeks ago read "+21.7% in the past week"
-  assert.equal(moveSince([{ d: '2026-10-30', c: 3500 }, { d: '2026-10-31', c: 3000 }], 3650, now, 7), null);
-  // the close of Friday 20 Nov is two days before the cut: a weekend, or a holiday beside one, is fine
-  assert.ok(Math.abs(moveSince([{ d: '2026-11-20', c: 3500 }, { d: '2026-11-27', c: 3600 }], 3650, now, 7) - (3650 / 3500 - 1)) < 1e-12);
+  assert.equal(moveSince([{ d: '2026-10-30', c: 3500 }, { d: '2026-10-31', c: 3000 }], 3650, '2026-11-27', 7), null);
+  // Monday 23 Nov has no close here: the close of Friday 20 Nov, three days before it, stands in (a weekend, or
+  // a holiday beside one, is fine)
+  assert.ok(Math.abs(moveSince([{ d: '2026-11-20', c: 3500 }, { d: '2026-11-27', c: 3600 }], 3650, '2026-11-30', 7) - (3650 / 3500 - 1)) < 1e-12);
 });
 
 test('a 12-month high or low set by the price shown carries that price\'s own date (review, 2026-11-29)', () => {

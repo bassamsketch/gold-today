@@ -53,30 +53,51 @@
         <img src="img/hero-600.webp" srcset="img/hero-600.webp 600w, img/hero-1200.webp 1200w" sizes="(max-width: 440px) 100vw, 440px" width="600" height="450" alt="" fetchpriority="high">
         <i class="sheen" aria-hidden="true"></i>
       </figure>
-      <div class="price-block">
-        <p class="cap" id="price-cap"></p>
+      <!-- the day's story in one card: what gold did, the price, how far it is from the close before, and one line
+           that stands out when the closes show it (owner, 2026-12-04) -->
+      <section class="story" aria-labelledby="story-head">
+        <p class="story-date" id="story-date"></p>
+        <h2 class="story-head" id="story-head"></h2>
         <div class="price">
           <span class="odo" id="price" role="img"></span><span class="unit" id="price-unit"></span>
           <span class="price-skel" id="price-skel" aria-hidden="true" hidden></span>
           <span class="price-missing" id="price-missing" hidden></span>
         </div>
-        <p class="karat-label" id="karat-label" data-t="karat"></p>
-        <div class="karats" id="karats" role="radiogroup" aria-labelledby="karat-label"><i class="kline"></i><button type="button" role="radio" data-k="24">24</button><button type="button" role="radio" data-k="22">22</button><button type="button" role="radio" data-k="21">21</button><button type="button" role="radio" data-k="18">18</button></div>
-        <p class="status" id="status"><i class="live-dot" aria-hidden="true"></i><span id="status-text"></span><span class="sep" id="status-sep" aria-hidden="true">·</span><span class="vh" id="status-gap" data-t="listSep"></span><span id="status-ago"></span></p>
-        <p class="change" id="change" hidden></p>
-        <p class="cur-note" id="cur-note" hidden><span id="cur-note-text"></span> <button class="link-btn" type="button" id="cur-back" data-t="backToRials"></button></p>
+        <div class="story-karats">
+          <span class="karat-label" id="karat-label" data-t="karat"></span>
+          <div class="karats pills" id="karats" role="radiogroup" aria-labelledby="karat-label"><button type="button" role="radio" data-k="24">24</button><button type="button" role="radio" data-k="22">22</button><button type="button" role="radio" data-k="21">21</button><button type="button" role="radio" data-k="18">18</button></div>
+        </div>
+        <p class="story-move" id="change" hidden><span class="arrow" id="change-arrow" aria-hidden="true"></span><span id="change-text"></span></p>
+        <div class="story-foot" id="story-foot">
+          <p class="story-note" id="standout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 6.3 6.2 2.2-6.2 2.2L12 19.5l-2.3-6.3L3.5 11l6.2-2.2z"/></svg><span id="standout-text"></span></p>
+          <p class="status" id="status"><i class="live-dot" aria-hidden="true"></i><span class="status-tx"><span id="status-text"></span><span class="sep" id="status-sep" aria-hidden="true">·</span><span class="vh" id="status-gap" data-t="listSep"></span><span id="status-ago"></span></span></p>
+        </div>
+      </section>
+      <p class="cur-note" id="cur-note" hidden><span id="cur-note-text"></span> <button class="link-btn" type="button" id="cur-back" data-t="backToRials"></button></p>
+      <!-- the last five trading days, each with its change, and the reason for the day chosen -->
+      <section class="days-sec" id="days-sec" aria-labelledby="days-title" hidden>
+        <h2 class="sec-title" id="days-title" data-t="daysTitle"></h2>
+        <p class="cap" data-t="daysCap"></p>
+        <div class="days" id="days" role="group" aria-labelledby="days-title"></div>
+        <div class="day-story" id="day-story" hidden>
+          <p class="day-when"><span id="day-when"></span><span class="day-price" id="day-price"></span></p>
+          <p class="day-text" id="day-text"></p>
+          <a class="day-src" id="day-src" target="_blank" rel="noopener"><span data-t="whySource"></span>: <bdi lang="en" id="day-src-name"></bdi></a>
+        </div>
+      </section>
+      <!-- the price against a week, a month and a year ago, and one drawing of the period chosen -->
+      <section class="cmp-sec" id="cmp-sec" aria-labelledby="cmp-title" hidden>
+        <h2 class="sec-title" id="cmp-title" data-t="cmpTitle"></h2>
+        <p class="cap" data-t="cmpCap"></p>
+        <div class="cmp" id="cmp" role="group" aria-labelledby="cmp-title"></div>
+        <div class="chart" id="chart"></div>
+        <p class="note" id="cmp-fx" data-t="pastRate" hidden></p>
+      </section>
+      <!-- two lines of the reader's own: the price since their last visit, and what their saved gold would fetch -->
+      <div class="mine" id="mine" hidden>
+        <p class="mine-row" id="visit-row" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V8h3.5"/><path d="M12 8v4.2l2.8 1.6"/></svg><span class="mine-tx"><span class="mine-l" id="visit-label"></span><span class="mine-v" id="visit-move"></span></span></p>
+        <button class="mine-row" type="button" id="gold-row" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.2" rx="8.6" ry="5.6"/><ellipse cx="12" cy="12.2" rx="5.6" ry="2.9"/></svg><span class="mine-tx"><span class="mine-l" data-t="myGold"></span><span class="mine-v" id="gold-about"></span><span class="mine-s" id="gold-move" hidden></span></span><svg class="mine-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <section class="why" id="why" hidden>
-        <h2 class="why-title" id="why-title"></h2>
-        <p class="why-text" id="why-text"></p>
-        <a class="why-src" id="why-src" target="_blank" rel="noopener"><span data-t="whySource"></span>: <bdi lang="en" id="why-src-name"></bdi></a>
-      </section>
-      <section class="year" id="year" hidden>
-        <p class="year-sent" id="mood"></p>
-        <div class="track"><i class="dot" id="year-dot"></i></div>
-        <div class="ends"><span data-t="cheapest"></span><span data-t="dearest"></span></div>
-        <p class="hint" id="hint"></p>
-      </section>
       <section class="board">
         <div class="board-head"><h2 class="sec-title" data-t="boardTitle"></h2><p class="cap" id="board-unit"></p></div>
         <table class="board-table">

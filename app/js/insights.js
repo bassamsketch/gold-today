@@ -1,5 +1,5 @@
 // Facts from gold's own history for the Outlook and My gold tabs (design 7.3). Pure functions, USD per ounce.
-import { muscatDate } from './history.js';
+import { muscatDate, priceSession } from './history.js';
 import { isMarketClosed, closedFriday, closedSince, AHEAD } from './time.js';
 import { plausible } from './live.js';
 
@@ -112,18 +112,38 @@ export function recordX(firstYm, rec) {
 }
 
 /**
- * Change of `priceUsd` against the last close made on or before the moment `days` before `now` (spec 7.1).
- * Closes are recorded at 21:00 UTC on their date, so a close dated that day may come after the moment (OL1).
+ * The close of the day `days` before the trading day `day` ('YYYY-MM-DD'), as { d, c }: the price "a week ago" is
+ * the close of the same weekday last week. A day without a close (a weekend, a holiday) takes the last close
+ * before it. Null when no close is within five days of that day: closes that stopped weeks ago gave a "past week"
+ * of +21.7% (review, 2026-11-29).
+ * It used to be the last close before the same hour `days` earlier (OL1). On a Friday morning that was the
+ * Thursday before, and from the evening the Friday, so the same price read "more than a week ago" and then
+ * "cheaper than a week ago", and never matched the days of the first page's strip (review, 2026-12-04).
  */
-export function moveSince(daily, priceUsd, now, days) {
-  if (!Number.isFinite(priceUsd) || !daily?.length) return null;
-  const cut = +now - days * DAY;
+export function closeBefore(daily, day, days) {
+  if (!daily?.length || typeof day !== 'string') return null;
+  const target = Date.parse(`${day}T00:00:00Z`) - days * DAY;
+  const ymd = new Date(target).toISOString().slice(0, 10);
   for (let i = daily.length - 1; i >= 0; i--) {
-    const at = Date.parse(`${daily[i].d}T21:00:00Z`);
-    // that close must be near the moment: closes that stopped weeks ago gave a "past week" of +21.7% (review, 2026-11-29)
-    if (at <= cut) return cut - at <= GAP_DAYS * DAY ? priceUsd / daily[i].c - 1 : null;
+    if (daily[i].d <= ymd) return target - Date.parse(`${daily[i].d}T00:00:00Z`) <= GAP_DAYS * DAY ? { d: daily[i].d, c: daily[i].c } : null;
   }
   return null;
+}
+
+/** Change of `priceUsd`, a price of the trading day `day`, against that close. The Today tab shows the same closes. */
+export function moveSince(daily, priceUsd, day, days) {
+  if (!Number.isFinite(priceUsd)) return null;
+  const ref = closeBefore(daily, day, days);
+  return ref ? priceUsd / ref.c - 1 : null;
+}
+
+/**
+ * The trading day of the price shown (`bp`, from bestPrice): the day of the last close when that close is the
+ * price, else the day its own time belongs to (a weekend time belongs to Friday).
+ */
+export function priceDay(daily, bp) {
+  const last = daily?.at(-1);
+  return last && bp.usd === last.c && bp.at === Date.parse(`${last.d}T21:00:00Z`) ? last.d : priceSession(bp.at);
 }
 
 /**
