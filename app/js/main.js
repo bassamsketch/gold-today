@@ -156,7 +156,7 @@ document.addEventListener('visibilitychange', async () => {
   app.emit('data');
 });
 
-const VIEWS = ['./views/today.js', './views/mygold.js', './views/future.js', './views/buysell.js', './ui/share.js', './ui/currency.js', './install.js'];
+const VIEWS = ['./views/today.js', './views/mygold.js', './views/future.js', './views/buysell.js', './views/plan.js', './ui/share.js', './ui/currency.js', './install.js'];
 
 // The data and every module load at once (QA35); one broken tab must not stop the others.
 async function start() {
