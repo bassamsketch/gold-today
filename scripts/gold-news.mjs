@@ -194,7 +194,7 @@ function meta(html, name) {
 }
 
 /** An article's headline, publication time, summary and opening text, from its JSON-LD or its meta tags. */
-export function parseArticle(html, url, maxText = 2500) {
+export function parseArticle(html, url, maxText = 3000) {
   const ld = jsonLd(html).find((x) => /Article|NewsArticle|ReportageNewsArticle/.test([].concat(x['@type'] ?? []).join(' ')) && (x.headline || x.datePublished));
   const title = clean(ld?.headline || meta(html, 'og:title') || html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]);
   const published = ld?.datePublished || meta(html, 'article:published_time') || meta(html, 'datePublished') || null;
@@ -204,6 +204,9 @@ export function parseArticle(html, url, maxText = 2500) {
     const paras = [...String(html).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => clean(m[1])).filter((p) => p.length > 60);
     text = paras.join(' ');
   }
+  // some sites' text starts with the page's menus: the story begins after its own headline
+  const at = title ? text.indexOf(title) : -1;
+  if (at > 0) text = text.slice(at + title.length).trim();
   return { url, title, published: published ? new Date(published).toISOString() : null, description, text: text.slice(0, maxText) };
 }
 
@@ -242,15 +245,16 @@ async function get(url, tries = 3) {
 /** One site's articles of `day` about gold, opened one by one (at most `max`). */
 async function siteArticles(site, listing, day, outlet, max = 8) {
   const links = listingLinks(await get(listing), site, day).slice(0, 20);
-  const out = [];
+  const out = [], skipped = [];
   for (const url of links) {
     if (out.length >= max) break;
     try {
       const a = parseArticle(await get(url, 2), url);
       if (aboutGold(a)) out.push({ source: outlet, ...a });
-    } catch (e) { console.log(`  skipped ${url}: ${e.message}`); }
+      else skipped.push(`${url}: not about gold (${a.title || 'no title'})`);
+    } catch (e) { skipped.push(`${url}: ${e.message}`); }
   }
-  return { links: links.length, articles: out };
+  return { links: links.length, articles: out, skipped };
 }
 
 const GOOGLE_OUTLETS = ['Reuters', 'Bloomberg', 'CNBC', 'Kitco NEWS', 'Kitco News', 'Financial Times', 'The Wall Street Journal', 'WSJ', 'Associated Press', 'AP News'];
@@ -274,7 +278,7 @@ export async function gather(day, { history = null, live = null } = {}) {
       const r = await siteArticles(site, listing, day, outlet);
       const fresh = r.articles.filter((a) => !feed.articles.some((b) => b.url === a.url));
       feed.articles.push(...fresh);
-      feed.sources[key] = { ok: true, links: r.links, articles: fresh.length };
+      feed.sources[key] = { ok: true, links: r.links, articles: fresh.length, ...(r.skipped.length ? { skipped: r.skipped } : {}) };
     } catch (e) { feed.sources[key] = { ok: false, error: e.message }; }
   }
   try {
