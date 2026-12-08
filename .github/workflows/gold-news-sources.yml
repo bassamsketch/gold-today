@@ -1,0 +1,86 @@
+name: Gold news sources
+
+# Gathers the day's gold articles from CNBC, Kitco and Google News' mainstream headlines on GitHub's own machines,
+# and pushes them to the branch news-feed (days/YYYY-MM-DD.json). The scheduled Claude routine that writes
+# app/data/why.json starts this run itself and reads the file with git, because the cloud sandbox it runs in may
+# not reach news sites (2026-12-07: www.cnbc.com did not resolve, and no line was written). See docs/news-routine.md.
+# Nothing here touches main, so it never redeploys the app.
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Trading days to gather, YYYY-MM-DD separated by spaces (empty: the last session that has closed)'
+        required: false
+        default: ''
+  # a fallback in case the routine could not start it; GitHub starts schedules late, which is harmless here
+  schedule:
+    - cron: '20 21 * * 1-5'
+  # a change to the script runs it at once, so it is proven on GitHub's machines
+  push:
+    branches: [main]
+    paths: ['scripts/gold-news.mjs', '.github/workflows/gold-news-sources.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-feed
+  cancel-in-progress: false
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick the days
+        id: days
+        env:
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          days="$DAYS"
+          if [ -z "$days" ]; then days=$(node -e "import('./scripts/gold-news.mjs').then(m => console.log(m.sessionDay(new Date())))"); fi
+          for d in $days; do
+            if ! echo "$d" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then echo "not a day: $d"; exit 1; fi
+          done
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+          echo "days: $days"
+      # the day's close, when the run is in the hour after 21:00 UTC (only read here, never committed: the daily
+      # close job owns history.json)
+      - run: node scripts/append-close.mjs
+        continue-on-error: true
+      - name: Gather the articles
+        run: |
+          mkdir -p "$RUNNER_TEMP/feed"
+          for d in ${{ steps.days.outputs.days }}; do
+            node scripts/gold-news.mjs fetch "$d" "$RUNNER_TEMP/feed/$d.json"
+          done
+      - name: Push them to the branch news-feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            rm -rf "$RUNNER_TEMP/wt"; git worktree prune
+            if git fetch -q origin news-feed; then
+              git worktree add -q -B news-feed "$RUNNER_TEMP/wt" FETCH_HEAD
+            else
+              git worktree add -q --detach "$RUNNER_TEMP/wt"
+              (cd "$RUNNER_TEMP/wt" && git checkout -q --orphan news-feed && git rm -rqf . )
+            fi
+            cd "$RUNNER_TEMP/wt"
+            mkdir -p days
+            cp "$RUNNER_TEMP"/feed/*.json days/
+            # keep the last 60 days
+            ls days | sort | head -n -60 | while read -r f; do git rm -q "days/$f"; done
+            printf 'Gold articles gathered by the workflow "Gold news sources" for the news routine (docs/news-routine.md on main).\n' > README.md
+            git add -A
+            if git diff --cached --quiet; then echo "no change"; exit 0; fi
+            git commit -q -m "news sources ${{ steps.days.outputs.days }}"
+            if git push -q origin news-feed; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"; sleep $((attempt * 5))
+          done
+          exit 1

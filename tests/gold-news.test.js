@@ -1,0 +1,93 @@
+// The news routine's helpers: which day to cover, the line's rules, and reading news pages (scripts/gold-news.mjs).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { easter, marketClosed, sessionDay, daysBefore, plan, lineFaults, listingLinks, parseArticle, parseRss, aboutGold, decode } from '../scripts/gold-news.mjs';
+
+const at = (iso) => new Date(iso);
+const good = {
+  date: '2026-12-07',
+  ar: 'تراجع الذهب مع ارتفاع الدولار وتوقّع رفع الفائدة الأمريكية بعد بيانات اقتصادية قوية.',
+  en: 'Gold fell as the dollar strengthened and markets expect a US interest rate rise after strong economic data.',
+  source: 'CNBC',
+  url: 'https://www.cnbc.com/2026/12/07/gold-prices.html',
+};
+
+test('the session to cover is the last weekday whose 21:00 UTC close has passed', () => {
+  assert.equal(sessionDay(at('2026-12-07T22:05:00Z')), '2026-12-07');
+  assert.equal(sessionDay(at('2026-12-07T21:00:00Z')), '2026-12-07');
+  assert.equal(sessionDay(at('2026-12-07T20:59:00Z')), '2026-12-04', 'before Monday\'s close: Friday');
+  assert.equal(sessionDay(at('2026-12-08T02:43:00Z')), '2026-12-07', 'a run late after midnight still covers Monday');
+  assert.equal(sessionDay(at('2026-12-05T12:00:00Z')), '2026-12-04', 'Saturday: Friday');
+  assert.equal(sessionDay(at('2026-12-06T23:00:00Z')), '2026-12-04', 'Sunday night: Friday');
+});
+
+test('the market holidays: New Year, Good Friday and Christmas', () => {
+  assert.equal(easter(2026), '2026-04-05');
+  assert.equal(easter(2027), '2027-03-28');
+  assert.equal(marketClosed('2026-04-03'), true);
+  assert.equal(marketClosed('2026-12-25'), true);
+  assert.equal(marketClosed('2027-01-01'), true);
+  assert.equal(marketClosed('2026-11-26'), false, 'gold trades on Thanksgiving');
+  assert.deepEqual(daysBefore('2026-12-28', 3), ['2026-12-24', '2026-12-23', '2026-12-22']);
+});
+
+test('the plan says whether to write, and which recent days were missed', () => {
+  const why = { date: '2026-12-04' };
+  assert.deepEqual(plan(at('2026-12-07T21:35:00Z'), why, { lines: [] }), { day: '2026-12-07', action: 'write', missed: [] });
+  assert.equal(plan(at('2026-12-07T23:00:00Z'), { date: '2026-12-07' }, null).action, 'done');
+  assert.equal(plan(at('2026-12-25T22:00:00Z'), why, null).action, 'closed');
+  // two days without a line: both are named, oldest first
+  assert.deepEqual(plan(at('2026-12-09T21:35:00Z'), why, { lines: [{ date: '2026-12-04' }] }).missed, ['2026-12-07', '2026-12-08']);
+});
+
+test('a good line has no faults, and its file layout is checked', () => {
+  assert.deepEqual(lineFaults(good, { day: '2026-12-07', text: `${JSON.stringify(good, null, 2)}\n` }), []);
+  assert.match(lineFaults(good, { text: JSON.stringify(good) }).join(), /two-space/);
+  assert.match(lineFaults(good, { day: '2026-12-08' }).join(), /for 2026-12-08/);
+});
+
+test('each broken rule is named', () => {
+  const faults = (extra) => lineFaults({ ...good, ...extra }).join(' | ');
+  assert.match(faults({ date: '2026-12-05' }), /weekend/);
+  assert.match(faults({ date: '2026-12-25' }), /holiday/);
+  assert.match(faults({ en: `Gold fell ${'very '.repeat(25)}much.` }), /words/);
+  assert.match(faults({ en: 'Prices fell today.' }), /start with "Gold"/);
+  assert.match(faults({ en: 'Gold was steady today.' }), /which way/);
+  assert.match(faults({ en: 'Gold fell, so it is a good time to buy.' }), /advice/);
+  assert.match(faults({ ar: 'تراجع الذهب مع ارتفاع الدولار بعد بيانات CPI.' }), /Latin/);
+  assert.match(faults({ ar: 'تراجع الذهب إلى ٣٦٥٠ دولارًا.' }), /0-9/);
+  assert.match(faults({ ar: 'تراجع السعر.' }), /الذهب/);
+  assert.match(faults({ source: 'CoinDesk' }), /not one of/);
+  assert.match(faults({ url: 'https://www.marketscreener.com/news/x' }), /not on the site of CNBC/);
+  assert.match(faults({ url: 'http://www.cnbc.com/x' }), /https/);
+  assert.match(lineFaults({ ...good, extra: 1 }).join(), /exactly/);
+  assert.match(lineFaults([]).join(), /one JSON object/);
+});
+
+test('listing pages give the day\'s article links once each', () => {
+  const cnbc = '<a href="/2026/12/07/gold-prices-fed.html">x</a><a href="https://www.cnbc.com/2026/12/07/gold-prices-fed.html">y</a><a href="/2026/12/04/old.html">z</a>';
+  assert.deepEqual(listingLinks(cnbc, 'cnbc', '2026-12-07'), ['https://www.cnbc.com/2026/12/07/gold-prices-fed.html']);
+  const kitco = '<a href="/news/article/2026-12-07/gold-slips-as-dollar-firms">a</a><a href="/news/article/2026-12-06/weekend">b</a>';
+  assert.deepEqual(listingLinks(kitco, 'kitco', '2026-12-07'), ['https://www.kitco.com/news/article/2026-12-07/gold-slips-as-dollar-firms']);
+});
+
+test('an article is read from its JSON-LD, or from its meta tags', () => {
+  const ld = `<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","headline":"Gold slips &amp; dollar firms","datePublished":"2026-12-07T19:30:00+0000","description":"Spot gold fell 0.5%.","articleBody":"Gold prices fell on Monday as the dollar rose."}]}</script>`;
+  const a = parseArticle(ld, 'https://www.cnbc.com/2026/12/07/x.html');
+  assert.equal(a.title, 'Gold slips & dollar firms');
+  assert.equal(a.published, '2026-12-07T19:30:00.000Z');
+  assert.equal(a.text, 'Gold prices fell on Monday as the dollar rose.');
+  const plain = '<meta property="og:title" content="Gold climbs"><meta property="article:published_time" content="2026-12-07T15:00:00Z"><p>Gold climbed on Monday as Treasury yields eased after weaker economic data from the US.</p>';
+  const b = parseArticle(plain, 'https://www.kitco.com/news/article/2026-12-07/x');
+  assert.equal(b.title, 'Gold climbs');
+  assert.match(b.text, /Treasury yields eased/);
+  assert.equal(aboutGold(b), true);
+  assert.equal(aboutGold({ title: 'Oil rises', url: 'https://x/oil' }), false);
+  assert.equal(decode('&#8217;&#x2019;&quot;'), '’’"');
+});
+
+test('RSS items give title, link, time and outlet', () => {
+  const xml = '<rss><channel><item><title>Gold falls as dollar rises - Reuters</title><link>https://news.google.com/rss/articles/abc</link><pubDate>Mon, 07 Dec 2026 18:02:00 GMT</pubDate><source url="https://www.reuters.com">Reuters</source></item></channel></rss>';
+  assert.deepEqual(parseRss(xml), [{ title: 'Gold falls as dollar rises - Reuters', link: 'https://news.google.com/rss/articles/abc', published: '2026-12-07T18:02:00.000Z', source: 'Reuters' }]);
+});

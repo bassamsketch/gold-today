@@ -1,0 +1,105 @@
+# The daily news routine
+
+A scheduled Claude routine writes the "latest gold news" line, `app/data/why.json` (design 7.11, N11), after each
+trading session. This file is the routine's full instructions. Its stored prompt only points here, so a fix to the
+steps is a commit to this file, and the stored prompt never needs editing.
+
+Why it works this way: the routine runs in a cloud sandbox whose network may block news sites. On 2026-12-07
+`www.cnbc.com` did not resolve there and no line was written. So the articles are read on GitHub's machines by the
+workflow **Gold news sources** (`.github/workflows/gold-news-sources.yml`). It pushes them to the branch
+`news-feed`, and the routine reads them with git. The routine's only network needs are GitHub (git and `gh api`)
+and the web search tool.
+
+## Stored prompt
+
+Paste this as the scheduled task's prompt (claude.ai/code → Routines). Run it daily, Monday to Friday, at 21:30 UTC
+(01:30 Muscat, Tuesday to Saturday):
+
+> Keep the "latest gold news" line of Gold Today up to date. Work in the GitHub repository bassamsketch/gold-today.
+> First run `git fetch origin main && git checkout -B main origin/main`. Then follow `docs/news-routine.md` from
+> that checkout exactly, step by step. When a step tells you to stop, stop. When the run fails or stops for any
+> reason other than "done" or "closed", send a push notification saying what went wrong and what the owner can do.
+
+## Steps
+
+1. **Pick the day.** Run `node scripts/gold-news.mjs day`. It prints `{"day", "action", "missed"}`.
+   - `action` is `done`: the line for that day is already written. Stop, and send no notification.
+   - `action` is `closed`: the market was shut that day (New Year, Good Friday, Christmas). Stop, and send no
+     notification.
+   - `action` is `write`: write the line for `day`. When `missed` names earlier days, write each of them first,
+     oldest first, by steps 2 to 7. Each is a commit of its own, and the last one is `day`. A missed day with no
+     article that can be confirmed is skipped.
+
+2. **Gather the articles.** Run `node scripts/gold-news.mjs sources <day>` with a Bash timeout of 600000 ms. It
+   starts the workflow, waits up to 9 minutes for its file, and prints it:
+   - `articles`: CNBC and Kitco News articles of that day about gold, each with `source`, `url`, `title`,
+     `published` (UTC), `description` and the opening `text`.
+   - `headlines`: Google News headlines about gold from Reuters, Bloomberg, CNBC, Kitco, the FT, the WSJ and AP,
+     published that day (UTC). Each has only a title, an outlet and a Google link.
+   - `close`: `close` (that day's 21:00 UTC close, when the run read it), `previous` (the close before it) and
+     `live` (the live price when the workflow ran).
+   - `sources`: which sites could be read, and the error for each that could not.
+
+   If the command fails, read the file the workflow pushed earlier: `git fetch origin news-feed && git show
+   FETCH_HEAD:days/<day>.json`. If there is none, go to step 3 for every source.
+
+3. **Choose one article.** Choose one mainstream article published on `day` (UTC) that says why gold moved in
+   that session. Prefer an item from `articles`: the text was read on that day, so it can be trusted as written.
+   Prefer a late item (a Kitco "PM" report or CNBC's afternoon story), because it covers the whole session.
+   Only when `articles` holds nothing usable, try these in order:
+   - WebFetch the article or listing pages (https://www.cnbc.com/gold/ , https://www.kitco.com/news/ ). If a host
+     does not resolve, do not try other sites one by one.
+   - WebSearch with mode "extended", an outlet and the date in the query (for example "Reuters gold price
+     December 7 2026"). Check the date of every result. Do not pass `allowed_domains` that include reuters.com,
+     wsj.com, ft.com or apnews.com: the search tool refuses those domains. Use a result only when the result
+     itself shows that day's date and the reason.
+
+   Rely only on CNBC, Reuters, Bloomberg, the Financial Times, the Wall Street Journal, AP or Kitco News. Never use
+   price trackers or aggregators (Fortune, Forbes, goodreturns, Mitrade, JM Bullion, goldprice.com and the like),
+   crypto-exchange news feeds, press releases, forums, blogs or social media. If no such article can be confirmed,
+   write nothing for that day, say why in the final message, and notify the owner.
+
+4. **Check the direction.** Gold "rose" or "fell" by the app's measure: the 21:00 UTC close of `day` against the
+   close before it. Use, in this order: `close.close` with `close.previous` from step 2; the last two entries of
+   `daily` in `app/data/history.json` when the last one is `day`; `close.live` with `close.previous`; or the
+   figures in the article. If the article's direction disagrees with the closes, the closes win: write about the
+   move they show, and give the reason only if the article supports it for that direction. If the direction
+   cannot be confirmed, write nothing, and notify the owner.
+
+5. **Write the line.** Overwrite `app/data/why.json` with exactly these five fields, in this order:
+   `{"date": "<day>", "ar": "...", "en": "...", "source": "...", "url": "..."}`.
+   - `source` is one of: CNBC, Reuters, Bloomberg, Financial Times, The Wall Street Journal, AP, Kitco News.
+   - `url` is the https link to the article on that outlet's own site. A Google News link is accepted only for a
+     headline found nowhere else, and then the checker will refuse it: use WebSearch to find the outlet's own link.
+   - One plain sentence in each language, at most 22 words, saying which way gold moved and the main reason. Facts
+     only: no advice, no predictions, nothing about whether it is a good time to buy or sell.
+   - Arabic: Modern Standard Arabic with neutral forms (no gendered "you"), Western digits 0-9, no English words.
+     Style: "تراجع الذهب مع ارتفاع الدولار وتوقّع رفع الفائدة الأمريكية بعد بيانات اقتصادية قوية."
+   - English: the same meaning in plain words, starting with "Gold". Style: "Gold fell as the dollar strengthened
+     and markets expect a US interest rate rise after strong economic data."
+   - One JSON object, two-space indentation, UTF-8, a final newline. Write it with
+     `node -e 'process.stdout.write(JSON.stringify(<object>, null, 2) + "\n")' > app/data/why.json` or the Write
+     tool.
+
+6. **Check it.** Run `node scripts/gold-news.mjs check <day>`, then `npm test`. If `npm test` rejects the glob
+   because Node is older than 22, run `node --test tests/*.test.js`. If the checker names a fault, fix the line
+   and check again. If a test fails and the line is not the cause, do not commit: notify the owner with the
+   failure.
+
+7. **Commit and push.** Commit only `app/data/why.json`, with exactly the message
+   `data: latest gold news (<day>)` and no trailer lines (no Co-Authored-By, no Claude-Session). Push with
+   `git push origin HEAD:main`. If the push is rejected because main moved, run `git pull --rebase origin main`
+   and push again (up to 4 times). If it is refused for lack of permission (403), stop and notify the owner: do
+   not try other ways to write to the repository.
+
+8. **Report.** In the final message, give the two sentences and the source link for each day written. Send no
+   notification when everything worked.
+
+## What the owner may need to do
+
+- **Allow the news sites (optional).** The routine works without this. To let it also read the sites directly,
+  open the routine's cloud environment at claude.ai/code. Set its network access to Custom, and add
+  `www.cnbc.com`, `www.kitco.com` and `news.google.com` to the allowed domains.
+- **When the workflow fails.** Open Actions → Gold news sources on GitHub. A site that changed its pages shows as
+  `failed` under `sources`, or gives 0 articles. The routine then falls back to web search, so the line is still
+  written. Fix `scripts/gold-news.mjs` and its tests when that happens.
