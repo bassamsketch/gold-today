@@ -65,6 +65,11 @@ test('each broken rule is named', () => {
   assert.match(lineFaults([]).join(), /one JSON object/);
 });
 
+test('the published line follows every rule', () => {
+  const text = readFileSync(new URL('../app/data/why.json', import.meta.url), 'utf8');
+  assert.deepEqual(lineFaults(JSON.parse(text), { text }), []);
+});
+
 test('listing pages give the day\'s article links once each', () => {
   const cnbc = '<a href="/2026/12/07/gold-prices-fed.html">x</a><a href="https://www.cnbc.com/2026/12/07/gold-prices-fed.html">y</a><a href="/2026/12/04/old.html">z</a>';
   assert.deepEqual(listingLinks(cnbc, 'cnbc', '2026-12-07'), ['https://www.cnbc.com/2026/12/07/gold-prices-fed.html']);
@@ -83,6 +88,8 @@ test('an article is read from its JSON-LD, or from its meta tags', () => {
   assert.equal(b.title, 'Gold climbs');
   assert.match(b.text, /Treasury yields eased/);
   assert.equal(aboutGold(b), true);
+  const menu = parseArticle('<meta property="og:title" content="Gold climbs"><p>Markets Quotes Gold Silver Platinum Palladium Copper News Mining About Gold climbs By Kitco NewsWire. Gold climbed on Monday as yields eased.</p>', 'https://www.kitco.com/x');
+  assert.match(menu.text, /^By Kitco NewsWire/, 'the menus before the headline are dropped');
   assert.equal(aboutGold({ title: 'Oil rises', url: 'https://x/oil' }), false);
   assert.equal(decode('&#8217;&#x2019;&quot;'), '’’"');
 });
