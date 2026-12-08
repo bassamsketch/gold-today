@@ -209,7 +209,7 @@ Before launch: recheck forecasts and places, and replace "as reported" entries w
 - PWA: manifest (name ذهب اليوم, short name, theme colour white, carnelian icon with a gold mark), service worker caching the app shell, fonts, images and the last data files.
 - First-visit tip, in the right language, showing how to add it to the home screen on iPhone (Share, then Add to Home Screen) and on Android (menu, then Install app). Dismissable, shown once.
 - Hosting: a public GitHub repository with Pages enabled.
-- Updates: a GitHub Action (daily, 21:00 UTC) appends the daily close. A scheduled Claude routine runs daily at 21:30 UTC to write `data/why.json` (N11), and monthly on the 1st to refresh `data/forecasts.json` (N13), committing to the repository. Each run only touches its own data file. If a run fails, the app hides stale "why" lines and keeps showing the forecast date.
+- Updates: a GitHub Action (daily, 21:00 UTC) appends the daily close. A scheduled Claude routine runs daily at 21:30 UTC to write `data/why.json` (N11), following `docs/news-routine.md` and reading the day's articles gathered on GitHub by the workflow "Gold news sources", and monthly on the 1st to refresh `data/forecasts.json` (N13), committing to the repository. Each run only touches its own data file. If a run fails, the app hides stale "why" lines and keeps showing the forecast date.
 - Sharing: one link sent by WhatsApp.
 
 ## 10. Accessibility and quality
