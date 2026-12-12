@@ -9,7 +9,10 @@ function smooth(pts) {
   let d = `M${f1(pts[0][0])},${f1(pts[0][1])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += ` C${f1(p1[0] + (p2[0] - p0[0]) / 6)},${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)},${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])},${f1(p2[1])}`;
+    // Keep both control points within the observations, including short segments at the record.
+    const dx = (p2[0] - p1[0]) / 3;
+    const clamp = (v) => Math.max(Math.min(p1[1], p2[1]), Math.min(Math.max(p1[1], p2[1]), v));
+    d += ` C${f1(p1[0] + dx)},${f1(clamp(p1[1] + (p2[1] - p0[1]) / 6))} ${f1(p2[0] - dx)},${f1(clamp(p2[1] - (p3[1] - p1[1]) / 6))} ${f1(p2[0])},${f1(p2[1])}`;
   }
   return d;
 }
@@ -42,7 +45,14 @@ export function drawHistory(svg, { past, today, record, words, values }, animate
   const Y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (H - TOP - BOT);
   const q = (sel) => svg.querySelector(sel);
 
-  const line = smooth(series.map((v, i) => [X0 + i * step, Y(v)]));
+  // A daily high can fall between the monthly samples. Draw through it so that its
+  // marker sits on the line. The curve stays within the observed price range.
+  const points = series.map((v, i) => [X0 + i * step, Y(v)]);
+  if (record && record.x >= 0 && record.x < past.length) {
+    const peak = [X0 + record.x * step, Y(record.value)];
+    points.splice(Math.ceil(record.x), Number.isInteger(record.x) ? 1 : 0, peak);
+  }
+  const line = smooth(points);
   q('.f-past').setAttribute('d', line);
   // a soft tint under the line down to a floor, so the rise and the fall read as a shape
   q('.f-area')?.setAttribute('d', `${line} L${f1(X0 + (series.length - 1) * step)},${BASE} L${X0},${BASE} Z`);
@@ -63,7 +73,7 @@ export function drawHistory(svg, { past, today, record, words, values }, animate
   // today's label goes on the side the line leaves free. Judging by the last step alone put it on the line when
   // the price ticked up after a long fall (owner's screenshot, 2026-12-04): the months under the label count
   const ty = Y(today), fromBelow = Y(series[series.length - 2] ?? today) > ty;
-  const under = series.slice(0, -1).map((v, i) => [X0 + i * step, Y(v)]).filter(([x]) => x >= XT - LABEL_W).map(([, y]) => y);
+  const under = points.slice(0, -1).filter(([x]) => x >= XT - LABEL_W).map(([, y]) => y);
   const above = labelAbove(under, ty, fromBelow);
   put(q('.f-now'), { cx: XT, cy: ty });
   put(q('.f-now-w'), { x: XT - 4, y: above ? ty - 28 : ty + 22 });

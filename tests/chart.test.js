@@ -1,7 +1,7 @@
 // Where today's label sits on the Outlook's drawing (owner's screenshot, 2026-12-04: "Today 45.1" lay on the line).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { labelAbove, CHART } from '../app/js/ui/chart.js';
+import { drawHistory, labelAbove, CHART } from '../app/js/ui/chart.js';
 
 test('today\'s label goes where the line under it leaves room', () => {
   // the owner's case: the line comes down from the record on the left, then ticks up a little into today's dot.
@@ -27,4 +27,21 @@ test('a price at its highest has room for its label above the dot (review, 2026-
   assert.equal(labelAbove(climb, 51, true), true);
   assert.equal(labelAbove(climb, 41, true), true, 'a dot 41 down still has room for two lines of label above it');
   assert.ok(CHART.TOP >= 40, 'the highest value is drawn at least 40 down, so the label above it stays inside');
+});
+
+test('the 5-year curve passes through an intervening daily high without overshooting it', () => {
+  const nodes = new Map();
+  const svg = { querySelector(selector) {
+    if (!nodes.has(selector)) nodes.set(selector, { style: {}, setAttribute(k, v) { this[k] = v; } });
+    return nodes.get(selector);
+  } };
+  drawHistory(svg, {
+    past: [41, 60, 65, 50], today: 46, record: { x: 1.9, value: 67 },
+    words: { record: 'Highest', today: 'Latest', start: '5 years ago' }, values: { record: '67', today: '46' },
+  }, false);
+  const { cx, cy } = nodes.get('.f-rec');
+  const curve = nodes.get('.f-past').d;
+  assert.ok(curve.includes(` ${cx},${cy} C`), curve);
+  const points = [...curve.matchAll(/([0-9.]+),([0-9.]+)/g)];
+  assert.ok(points.every(([, x, y], i) => Number(y) >= Number(cy) && (!i || Number(x) >= Number(points[i - 1][1]))));
 });

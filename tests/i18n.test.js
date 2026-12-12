@@ -108,7 +108,7 @@ test('the delayed message no longer says "slightly"', () => {
 });
 
 test('year wording says the past 12 months, not this year', () => {
-  for (const k of ['mood0', 'mood1', 'mood2', 'mood3', 'mood4']) assert.ok(t('ar', k).includes('12 شهراً'), k);
+  for (const k of ['overLow', 'newLow', 'atLow', 'past12']) assert.ok(t('ar', k, '2.389').includes('12 شهراً'), k);
   for (const [key, args] of [['stLevel', [true, null]], ['stLevel', [false, null]], ['stBig', [true, null]], ['stBig', [false, null]]]) {
     assert.ok(t('ar', key, ...args).includes('في 12 شهراً'), key);
     assert.ok(t('en', key, ...args).includes('in 12 months'), key);
@@ -499,13 +499,18 @@ test('earlier forecasts say how far off they were and which way', () => {
 });
 
 test('the price now is read for a buyer against the year, and for a seller against the highest and earlier prices', () => {
-  assert.equal(t('en', 'yrLow', '43.7', '20 November', '2.6'), "Lowest in 12 months: 43.7 rials a gram on 20 November, 2.6 rials below today's price.");
-  assert.equal(bare(t('ar', 'yrLow', '43.7', '20 نوفمبر', '2.6')), 'أدنى سعر في آخر 12 شهراً: 43.7 ريال للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 2.6 ريال.');
-  assert.equal(bare(t('ar', 'yrLow', '428', '20 نوفمبر', '25', 'AED')), 'أدنى سعر في آخر 12 شهراً: 428 درهماً للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 25 درهماً.');
-  assert.equal(t('en', 'yrLowToday'), "Today's price is at the lowest of the past 12 months.");
-  assert.equal(t('en', 'sellGap', '20.7', '28 January 2026', true), 'A gram is worth 20.7 rials less than at its highest, on 28 January 2026.');
-  assert.equal(t('en', 'sellGap', '20.7', 'January 1980', false), 'A gram is worth 20.7 rials less than at its highest, in January 1980.');
-  assert.equal(bare(t('ar', 'sellGap', '20.7', '28 يناير 2026', true)), 'سعر الجرام اليوم أقل بـ 20.7 ريال من أعلى سعر له، في 28 يناير 2026.');
+  assert.equal(t('en', 'overLow', '2.389'), 'Gold is 2.389 rials per gram above its 12-month low.');
+  assert.equal(bare(t('ar', 'overLow', '2.389')), 'سعر الجرام أعلى بـ 2.389 ريال من أدنى سعر خلال 12 شهراً.');
+  assert.equal(bare(t('ar', 'lowOn', '428.00', '20 نوفمبر 2026', 'AED')), 'بلغ سعر الجرام 428.00 درهم في 20 نوفمبر 2026.');
+  assert.equal(bare(t('en', 'lowOn', '43.739', '20 November 2026')), 'Gold traded at 43.739 rials per gram on 20 November 2026.');
+  assert.equal(t('en', 'ofDays', 12, 21), '12 of 21 trading days');
+  assert.equal(t('ar', 'ofDays', 12, 257), '12 من أصل 257 يوم تداول');
+  assert.equal(t('en', 'atLow'), 'The latest price matches the 12-month low.');
+  assert.equal(t('en', 'newLow'), 'The latest price is a new 12-month low.');
+  assert.equal(bare(t('en', 'sellGap', '20.856', '28 January 2026', true)), 'A gram is worth 20.856 rials less than at the recorded high on 28 January 2026.');
+  assert.equal(bare(t('en', 'sellGap', '20.7', 'January 1980', false)), 'A gram is worth 20.7 rials less than at the recorded high in January 1980.');
+  assert.equal(bare(t('ar', 'sellGap', '20.856', '28 يناير 2026', true)), 'سعر الجرام أقل بـ 20.856 ريال من أعلى سعر مسجّل في 28 يناير 2026.');
+  assert.equal(t('en', 'tenGap', 209), 'About 209 rials less for 10 grams.');
   // the same on 10 grams, so a per-gram figure has the size of a piece
   assert.equal(t('en', 'on10', 207, 207), 'On 10 grams, that is 207 rials.');
   assert.equal(t('en', 'on10', 112, 186), 'On 10 grams, that is 112 to 186 rials.');

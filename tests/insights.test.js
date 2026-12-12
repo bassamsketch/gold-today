@@ -137,7 +137,7 @@ test('a week or month move is not measured against a much older close (review, 2
 test('a 12-month high or low set by the price shown carries that price\'s own date (review, 2026-11-29)', () => {
   const daily = [{ d: '2026-01-28', c: 5418.55 }, { d: '2026-11-20', c: 3538.19 }];
   const sun = new Date('2026-11-29T10:00:00Z'), fri = Date.parse('2026-11-27T21:00:00Z');
-  assert.deepEqual(yearRange(daily, sun, 3400, fri).lo, { d: '2026-11-28', c: 3400 }); // 01:00 on Saturday in Muscat, not Sunday
+  assert.deepEqual(yearRange(daily, sun, 3400, fri).lo, { d: '2026-11-27', c: 3400 }); // Friday's session, even after midnight in Muscat
 });
 
 test('the 12-month range counts the price of today, so today is never outside it (MG2)', () => {
