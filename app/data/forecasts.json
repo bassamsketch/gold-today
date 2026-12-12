@@ -13,6 +13,7 @@
     },
     {
       "institution": "Morgan Stanley",
+      "period": "Q4",
       "institutionAr": "مورغان ستانلي",
       "usd": 5250,
       "horizon": "2027-12",
@@ -33,6 +34,7 @@
     },
     {
       "institution": "Société Générale",
+      "period": "Q4",
       "institutionAr": "سوسيتيه جنرال",
       "usd": 5000,
       "horizon": "2027-12",

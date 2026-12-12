@@ -6,7 +6,7 @@
 import { gramPrice } from './price.js';
 import { cutOf } from './gold.js';
 import { buyAdvice } from './calc.js';
-import { KARATS, DEDUCTION, MAX_PRICE } from './config.js';
+import { KARATS, MAX_PRICE } from './config.js';
 
 const okGrams = (g) => Number.isFinite(g) && g >= 0.1 && g <= 5000;
 const okPaid = (v) => Number.isFinite(v) && v >= 1 && v <= MAX_PRICE; // from 1 rial: less shows as nothing paid
@@ -14,8 +14,7 @@ const priced = (usd) => Number.isFinite(usd) && usd > 0;
 const roundTo = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp + 0; // + 0 turns -0 into 0
 // whole rials, and a tenth of a rial for a piece whose gold is worth under 100 rials (as calc.js)
 const dpOf = (gold) => (gold < 100 ? 1 : 0);
-// what a shop keeps when it buys: of a bar or coin as 24 karat, of 24 karat jewellery as jewellery (as calc.js)
-const cutFor = (karat, bar) => (bar || karat !== 24 ? cutOf(karat) : DEDUCTION);
+
 const usable = (p) => p && okGrams(p.grams) && KARATS.includes(p.karat);
 
 /**
@@ -31,7 +30,7 @@ export function planOutcome(plan, usdNow, usdThen) {
   if (!usable(plan) || !okPaid(plan.paid) || !priced(usdNow) || !priced(usdThen)) return null;
   const { grams, karat } = plan, bar = karat === 24 && plan.bar === true;
   const dp = dpOf(grams * gramPrice(usdNow, karat)), r = (x) => roundTo(x, dp);
-  const raw = grams * gramPrice(usdThen, karat), cut = cutFor(karat, bar);
+  const raw = grams * gramPrice(usdThen, karat), cut = cutOf(karat, bar);
   const paid = r(plan.paid), payMid = r(raw * (1 - (cut.low + cut.high) / 2));
   const profit = r(payMid - paid);
   return { dp, paid, cut: roundTo((cut.low + cut.high) / 2, 4), value: r(raw), pay: [r(raw * (1 - cut.high)), r(raw * (1 - cut.low))], payMid, profit, pct: profit / paid, change: usdThen / usdNow - 1 };
@@ -44,7 +43,7 @@ export function planOutcome(plan, usdNow, usdThen) {
  */
 export function breakEven(plan, usdNow) {
   if (!usable(plan) || !okPaid(plan.paid) || !priced(usdNow)) return null;
-  const bar = plan.karat === 24 && plan.bar === true, cut = cutFor(plan.karat, bar);
+  const bar = plan.karat === 24 && plan.bar === true, cut = cutOf(plan.karat, bar);
   const back = plan.grams * gramPrice(usdNow, plan.karat) * (1 - (cut.low + cut.high) / 2); // what a shop pays today
   const rise = plan.paid / back - 1;
   return { usd: usdNow * (1 + rise), rise };

@@ -63,6 +63,7 @@ function fridayCloseAt(now) {
 export function liveStatus({ price, updatedAt, fetchedAt = null, now, startedAt = null }) {
   const starting = fetchedAt == null && startedAt != null && now - startedAt < 8e3;
   if (price == null || !Number.isFinite(price)) return starting ? 'loading' : 'none';
+  if (updatedAt - now > AHEAD) return 'delayed';
   if (isMarketClosed(new Date(now))) {
     // "Friday evening's last price" is true only of a price from then; an older one names its own time (TD1)
     return updatedAt != null && updatedAt >= fridayCloseAt(now) - 15 * 60e3 ? 'closed' : 'delayed';
@@ -70,6 +71,5 @@ export function liveStatus({ price, updatedAt, fetchedAt = null, now, startedAt 
   if (starting) return 'loading';
   if (updatedAt == null || now - updatedAt > 15 * 60e3) return 'delayed';
   if (fetchedAt != null && now - fetchedAt <= 30e3) return 'live';
-  // a time ahead of the phone's clock means the clock is wrong, so the price's age is unknown (review, 2026-11-29)
-  return updatedAt - now > AHEAD ? 'delayed' : 'recent';
+  return 'recent';
 }

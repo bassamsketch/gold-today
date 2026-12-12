@@ -55,6 +55,7 @@ export function startLive({ fetchFn = fetchFeed, onPrice, onError = () => {}, sc
     if (stopped) return;
     try {
       const p = parseFeed(await fetchFn());
+      if (stopped) return;
       if (!p) throw new Error('unusable feed response');
       fails = 0;
       onPrice(p);

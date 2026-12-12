@@ -21,9 +21,9 @@
     "lineEn": "A large chain with several branches in Muscat.",
     "links": [
       {
-        "ar": "روي",
-        "en": "Ruwi",
-        "query": "Malabar Gold and Diamonds Ruwi"
+        "ar": "روي 2",
+        "en": "Ruwi II",
+        "query": "Malabar Gold and Diamonds Ruwi II High Street Muscat Oman"
       },
       {
         "ar": "سيتي سنتر مسقط",
@@ -35,7 +35,14 @@
         "en": "Mall of Oman",
         "query": "Malabar Gold and Diamonds Mall of Oman"
       }
-    ]
+    ],
+    "contact": {
+      "ar": "روي 2",
+      "en": "Ruwi II",
+      "phone": "+96824701916",
+      "checked": "2026-12-12",
+      "url": "https://www.malabargoldanddiamonds.com/us/stores/oman/ruwi/ruwi/ruwi-ii-store"
+    }
   },
   {
     "id": "kalyan",
@@ -49,7 +56,14 @@
         "en": "Map",
         "query": "Kalyan Jewellers Lulu Souq Ruwi"
       }
-    ]
+    ],
+    "contact": {
+      "ar": "لولو روي",
+      "en": "Lulu Ruwi",
+      "phone": "+96824701704",
+      "checked": "2026-12-12",
+      "url": "https://www.kalyanjewellers.net/store-locator.php"
+    }
   },
   {
     "id": "tanishq",

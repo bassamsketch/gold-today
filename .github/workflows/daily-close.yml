@@ -43,6 +43,9 @@ jobs:
       # the news line of each day, kept so the first page can say why gold moved on each of the last days
       - run: node scripts/archive-news.mjs
         continue-on-error: true
+      - name: Check dates of FX, shop rates and news separately
+        if: always()
+        run: node scripts/data-status.mjs
       - name: Commit the new close and rates, and redeploy
         env:
           GH_TOKEN: ${{ github.token }}

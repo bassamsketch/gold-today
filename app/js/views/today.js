@@ -1,5 +1,5 @@
 import { KARATS, TOLA_G } from '../config.js';
-import { liveStatus, isMarketClosed } from '../time.js';
+import { liveStatus, isMarketClosed, closedFriday, AHEAD } from '../time.js';
 import { muscatDate } from '../history.js';
 import { startLive, plausible, steadyPrice } from '../live.js';
 import { agoText, lastPriceText, closeDay, newsText, longDay, sinceDay, visitDay, weekdayName, dayMonth } from '../i18n.js';
@@ -87,6 +87,7 @@ export function mount(app) {
     el.unit.hidden = !has();
     el.skel.hidden = has() || st !== 'loading';
     el.missing.hidden = has() || st === 'loading';
+    $('retry-price').hidden = el.missing.hidden;
     if (!has()) {
       el.missing.textContent = app.t('none');
       return;
@@ -113,9 +114,16 @@ export function mount(app) {
     } else if (st === 'delayed') {
       text = app.t('delayed');
       // a saved close shown in place of the live price is named by its day; a late live price by its time
-      ago = !fromFeed() && shownStory ? app.t('closeOfDay', visitDay(lang, shownStory.day, Date.now())) : lastPriceText(lang, shownAt());
+      ago = !fromFeed() && shownStory ? app.t('referenceDay', visitDay(lang, shownStory.day, Date.now())) : lastPriceText(lang, shownAt());
     } else if (st === 'closed' || st === 'loading') {
       text = app.t(st);
+      if (st === 'closed') {
+        const day = weekdayName(lang, closedFriday(Date.now()));
+        const when = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM-u-nu-latn' : 'en-GB', {
+          weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Muscat',
+        }).format(shownAt());
+        ago = fromFeed() ? app.t('sessionQuote', day, when) : app.t('referenceDay', day);
+      }
     }
     el.statusText.textContent = text;
     el.statusAgo.textContent = ago;
@@ -179,12 +187,11 @@ export function mount(app) {
     el.dayStory.hidden = own && !chosen.line && pickedDay !== chosen.d;
     if (el.dayStory.hidden) return;
     el.dayStory.classList.toggle('bare', !chosen.line);
-    // a day that is not the card's own says so first ("Yesterday, Thursday 3 December"), and its price is named
-    // as a closing price, so its line is never read as today's (review, 2026-12-04)
+    // Label historical snapshots by day. An archived reference need not be the exact market close.
     const name = longDay(lang, chosen.d);
     el.dayWhen.textContent = chosen.d === muscatDate(s.now - DAY) ? app.t('dayYesterday', name) : name;
     const moving = own && fromFeed() && !isMarketClosed(new Date(s.now));
-    el.dayPrice.textContent = own && chosen.line ? '' : app.t(moving ? 'dayNow' : 'dayPrice', gramText(chosen.c), code);
+    el.dayPrice.textContent = own && chosen.line ? '' : app.t(moving ? 'dayNow' : 'snapshotPrice', gramText(chosen.c), code);
     el.dayText.hidden = el.daySrc.hidden = !chosen.line;
     if (!chosen.line) return;
     el.dayText.textContent = newsText(chosen.line, lang);
@@ -199,6 +206,8 @@ export function mount(app) {
     el.cmpSec.hidden = !open.length;
     if (!open.length) return;
     const code = app.money.code;
+    $('cmp-title').textContent = app.t('compareWith', visitDay(app.state.lang, s.day, s.now));
+    $('cmp-ref').textContent = `${gramText(usd())} ${app.t('curPerGram', code)} · ${app.t('karatN', app.state.karat)}`;
     const drawn = open.includes(period) ? period : open.includes('month') ? 'month' : open[0];
     for (const b of el.cmp.children) {
       const p = b.dataset.period;
@@ -326,7 +335,11 @@ export function mount(app) {
   }
 
   // The status line updates every 10 s, not every second (QA45).
-  const tick = () => renderStatus(status());
+  const tick = () => {
+    const st = status();
+    if (!has()) renderPrice(st);
+    renderStatus(st);
+  };
 
   el.karats.addEventListener('click', (e) => {
     const b = e.target.closest('[data-k]');
@@ -366,7 +379,7 @@ export function mount(app) {
   const onPrice = (next) => {
     const now = Date.now(), last = app.data.history?.daily?.at(-1);
     // a price that cannot be a gold price is dropped: the last good one stays and ages into "delayed"
-    if (!plausible(next.usd, { close: last?.c ?? null, closeAt: last ? Date.parse(`${last.d}T21:00:00Z`) : null, now })) return;
+    if (next.updatedAt - now > AHEAD || !plausible(next.usd, { close: last?.c ?? null, closeAt: last ? Date.parse(`${last.d}T21:00:00Z`) : null, now })) return;
     const p = steadyPrice(app.state.last, next, now); // one figure while trading is shut
     app.price = { ...p, fetchedAt: now };
     app.state.last = { usd: p.usd, updatedAt: p.updatedAt };
@@ -384,6 +397,13 @@ export function mount(app) {
     app.startedAt = Date.now();
     tick();
     startPolling();
+  });
+  $('retry-price').addEventListener('click', () => {
+    app.startedAt = Date.now();
+    tick();
+    startPolling();
+    app.retry('history');
+    setTimeout(tick, 8200);
   });
   setInterval(tick, 10000);
   setTimeout(tick, 8200); // the first-visit placeholder gives way to the message at 8 s
