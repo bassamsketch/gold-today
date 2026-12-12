@@ -173,7 +173,7 @@
             <section class="o-verdict">
               <h2 id="o-now-head"></h2>
               <div class="o-figs">
-                <div><span class="o-l" data-t="today"></span><span class="o-v" id="o-today"></span><span class="o-s" id="o-today-u"></span></div>
+                <div><span class="o-l" data-t="lastQuote"></span><span class="o-v" id="o-today"></span><span class="o-s" id="o-today-u"></span></div>
                 <div id="o-rec"><span class="o-l" data-t="recordRow"></span><span class="o-v" id="o-rec-v"></span><span class="o-s" id="o-rec-d"></span></div>
               </div>
               <p class="o-stale" id="o-stale" hidden></p>
@@ -190,8 +190,17 @@
             </div>
             <section class="o-read" id="o-buy-now">
               <p class="o-for" data-t="whenBuying"></p>
-              <p class="o-say" id="o-mood"></p>
+              <p class="o-say" id="o-low-gap"></p>
               <p class="o-more" id="o-yrlow"></p>
+              <div class="o-compare">
+                <h3 id="o-cheaper"></h3>
+                <div class="o-count" id="o-month"><span data-t="past30"></span><b></b><i aria-hidden="true"></i></div>
+                <div class="o-count" id="o-year"><span data-t="past12"></span><b></b><i aria-hidden="true"></i></div>
+                <details class="more-info">
+                  <summary data-t="comparisonMethod"></summary>
+                  <p data-t="comparisonBasis"></p>
+                </details>
+              </div>
             </section>
             <section class="o-read" id="o-sell-now">
               <p class="o-for" data-t="whenSelling"></p>

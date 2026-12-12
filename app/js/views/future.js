@@ -1,7 +1,7 @@
 import { bankView, sideOf, forecastRecord, fallNow, fallsSummary, keptOdds, risingOdds, earlierPrices, gap, scaleAt } from '../outlook.js';
-import { recordHigh, pastFalls, priceDay, bestPrice, historyWindow, recordX, yearRange } from '../insights.js';
-import { yearShareBelow, tierOf, muscatDate } from '../history.js';
-import { dayMonthYear, monthYear, lastPriceText, durationText, sinceDay } from '../i18n.js';
+import { recordHigh, pastFalls, priceDay, bestPrice, historyWindow, recordX, buyingComparison } from '../insights.js';
+import { muscatDate } from '../history.js';
+import { dayMonthYear, monthYear, durationText, longDay, lastPriceText } from '../i18n.js';
 import { formatNum } from '../price.js';
 import { drawHistory } from '../ui/chart.js';
 import { validRates } from '../money.js';
@@ -43,7 +43,8 @@ export function mount(app) {
     body: $('o-body'), noData: $('f-nodata'), karats: $('future-karats'), seg: $('o-seg'),
     panels: { now: $('o-now'), banks: $('o-banks'), past: $('o-past') },
     nowHead: $('o-now-head'), today: $('o-today'), todayU: $('o-today-u'), rec: $('o-rec'), recV: $('o-rec-v'), recD: $('o-rec-d'), stale: $('o-stale'),
-    svg: $('fchart'), buyNow: $('o-buy-now'), mood: $('o-mood'), yrLow: $('o-yrlow'),
+    svg: $('fchart'), buyNow: $('o-buy-now'), lowGap: $('o-low-gap'), yrLow: $('o-yrlow'),
+    cheaper: $('o-cheaper'), month: $('o-month'), year: $('o-year'),
     sellGap: $('o-sell-gap'), sell10: $('o-sell-10'), bought: $('o-bought'), then: $('o-then'), fx: $('o-fx'),
     noBanks: $('o-nobanks'), banksBody: $('o-banks-body'), banksHead: $('o-banks-head'), figToday: $('o-fig-today'), figBanks: $('o-fig-banks'),
     bToday: $('o-b-today'), bTodayU: $('o-b-today-u'), bLabel: $('o-b-label'), bRange: $('o-b-range'), bBy: $('o-b-by'), track: $('o-track'),
@@ -57,16 +58,19 @@ export function mount(app) {
   };
   let seg = 'now';
 
-  // every figure on the page is the per-gram price of the chosen karat in the display currency, as it is shown,
-  // and every difference is taken between two figures as shown, so the reader's own sums come out (design 9)
+  // Keep the full price board precision for observed prices. Forecasts are coarser estimates.
   const g = (usd) => app.money.gram(usd, app.state.karat);
+  const gram = (usd) => app.money.fmt(g(usd), 'gram');
+  const displayed = (usd) => Number(gram(usd).replace(/,/g, ''));
+  const difference = (a, b) => gap(displayed(a), displayed(b), app.money.decimals('gram'));
+  const units = (v) => app.money.fmt(Math.abs(v), 'gram');
   const shown = (usd) => app.money.fmt(g(usd), 'short');
   const value = (usd) => Number(shown(usd).replace(/,/g, ''));
   const dp = () => app.money.decimals('short');
   const between = (a, b) => gap(value(a), value(b), dp());
   const amount = (d) => formatNum(Math.abs(d), app.money.decimals('short'));
-  // a per-gram difference on 10 grams, the size of a piece: ten times the figure shown, so it can be checked by eye
-  const onTen = (d) => gap(Math.abs(d) * 10, 0, app.money.decimals('total'));
+  // Round once, after scaling the original per-gram difference to the full weight.
+  const onTen = (a, b) => gap(Math.abs(g(a) - g(b)) * 10, 0, app.money.decimals('total'));
   // today's gap under the highest price in whole percent, the one figure both the first and the last screen say
   const underPct = (live, rec) => (rec.live || live >= rec.usd ? 0 : Math.round((1 - live / rec.usd) * 100));
 
@@ -76,17 +80,19 @@ export function mount(app) {
     const atTop = rec.live || live >= rec.usd;
     const near = !atTop && live >= rec.usd * 0.99;
     el.nowHead.textContent = atTop ? app.t('atRecord') : near ? app.t('nearRecord') : app.t('belowRecord', (1 - live / rec.usd) * 100);
-    figure(el.today, shown(live));
-    el.todayU.textContent = app.t('curPerGram', code, g(live));
+    figure(el.today, gram(live));
+    el.todayU.textContent = app.t('curPerGramFull', code);
     const recDate = rec.live ? '' : rec.day ? dayMonthYear(lang, rec.d) : monthYear(lang, rec.d);
     el.rec.hidden = atTop;
     if (!atTop) {
-      figure(el.recV, shown(rec.usd));
+      figure(el.recV, gram(rec.usd));
       el.recD.textContent = recDate;
     }
-    // an old saved price says when it is from (design 6.1)
-    el.stale.hidden = !bp.old;
-    if (bp.old) el.stale.textContent = lastPriceText(lang, bp.at);
+    // A Saturday feed update can still be Friday's price. Label the market day, not the fetch time.
+    const now = Date.now(), day = priceDay(h.daily, bp);
+    el.stale.hidden = !bp.old && day === muscatDate(now);
+    if (!el.stale.hidden) el.stale.textContent = day === muscatDate(now) ? lastPriceText(lang, bp.at)
+      : app.t('referenceDay', now - bp.at > 6 * 864e5 ? dayMonthYear(lang, day) : longDay(lang, day));
 
     // the 60 completed months before this one, then today; the record at its own date when it falls inside,
     // and no marker when today is at the record (it would sit under today's dot)
@@ -96,35 +102,40 @@ export function mount(app) {
     el.svg.setAttribute('aria-label', app.t('oChartAria'));
     drawHistory(el.svg, {
       past: past.map((p) => g(p.c)), today: g(live), record,
-      words: { record: app.t('chartRecord'), today: app.t('today'), start: app.t('ago5') },
-      values: { record: record ? shown(rec.usd) : '', today: shown(live) },
+      words: { record: app.t('chartRecord'), today: app.t('lastQuote'), start: app.t('ago5') },
+      values: { record: record ? gram(rec.usd) : '', today: gram(live) },
     }, animate);
 
-    // when buying: where today stands among the days of the past 12 months, and how close it is to their lowest
-    const share = yearShareBelow(h.daily, live, new Date(), bp.at);
-    el.buyNow.hidden = share == null;
-    if (share != null) {
-      el.mood.textContent = app.t(`mood${tierOf(share)}`);
-      const low = yearRange(h.daily, Date.now(), live, bp.at)?.lo;
-      const over = low ? between(live, low.c) : 0;
-      el.yrLow.hidden = !low;
-      // 'at the lowest' also when the two show as one figure, though a close was a few baisas lower (review, 2026-12-04)
-      if (low) el.yrLow.textContent = over > 0 ? app.t('yrLow', shown(low.c), sinceDay(lang, low.d), amount(over), code) : app.t('yrLowToday');
+    const comparison = buyingComparison(h.daily, bp, now, displayed);
+    el.buyNow.hidden = !comparison;
+    if (comparison) {
+      const { low, month, year } = comparison;
+      const over = difference(live, low.c);
+      el.lowGap.textContent = over > 0 ? app.t('overLow', units(over), code) : app.t(over < 0 ? 'newLow' : 'atLow');
+      el.yrLow.textContent = app.t('lowOn', gram(low.c), dayMonthYear(lang, low.d), code);
+      el.cheaper.textContent = app.t('cheaperDays', gram(live), code);
+      for (const [row, count] of [[el.month, month], [el.year, year]]) {
+        row.hidden = !count;
+        if (!count) continue;
+        row.querySelector('b').textContent = app.t('ofDays', count.lower, count.total);
+        row.style.setProperty('--share', (100 * count.lower / count.total) + '%');
+      }
     }
 
     // when selling: today against the highest price, and against the price of gold bought 1, 5 and 10 years ago
-    const under = atTop ? 0 : between(rec.usd, live);
+    const under = atTop ? 0 : difference(rec.usd, live);
     // under the record by less than the figures show: no sentence, the headline already says 'very close'
     el.sellGap.hidden = !atTop && under <= 0;
-    el.sellGap.textContent = atTop ? app.t('sellTop') : under > 0 ? app.t('sellGap', amount(under), recDate, rec.day, code) : '';
-    el.sell10.hidden = !(under > 0);
-    if (under > 0) el.sell10.textContent = app.t('on10', onTen(under), onTen(under), code);
-    const earlier = earlierPrices(h, priceDay(h.daily, bp), Date.now());
+    el.sellGap.textContent = atTop ? app.t('sellTop') : under > 0 ? app.t('sellGap', units(under), recDate, rec.day, code) : '';
+    const ten = onTen(rec.usd, live);
+    el.sell10.hidden = !(under > 0 && ten > 0);
+    if (!el.sell10.hidden) el.sell10.textContent = app.t('tenGap', ten, code);
+    const earlier = earlierPrices(h, day, now);
     el.bought.hidden = !earlier.length;
     el.then.replaceChildren(...earlier.map((e) => {
-      const d = between(live, e.c);
+      const d = difference(live, e.c);
       const row = make('div', 'o-r');
-      row.append(make('span', 'a', app.t('agoYears', e.years)), make('span', 'p', shown(e.c)), make('span', 'd', app.t('thenNow', amount(d), Math.sign(d), code)));
+      row.append(make('span', 'a', app.t('agoYears', e.years)), make('span', 'p', gram(e.c)), make('span', 'd', app.t('thenNow', units(d), Math.sign(d), code)));
       return row;
     }));
     el.fx.hidden = !['EUR', 'LBP'].includes(code); // earlier prices at today's rate, as the first page says
@@ -174,9 +185,9 @@ export function mount(app) {
       : side === 'both' ? [between(live, view.list[0].usd), between(view.list.at(-1).usd, live)]
         : [between(view.list[0].usd, live), between(view.list.at(-1).usd, live)];
     el.fcBuy.textContent = app.t('fcBuy', side, amount(a), amount(b), timing, view.n, code);
-    const tens = side === 'up' || side === 'down';
-    el.fc10.hidden = !tens || onTen(b) === 0;
-    if (tens) el.fc10.textContent = app.t('on10', onTen(a), onTen(b), code);
+    const tens = [onTen(view.list[0].usd, live), onTen(view.list.at(-1).usd, live)].sort((a, b) => a - b);
+    el.fc10.hidden = !['up', 'down'].includes(side) || tens[1] === 0;
+    if (!el.fc10.hidden) el.fc10.textContent = app.t('on10', tens[0], tens[1], code);
     // when selling: how far the forecasts stay under the highest price, or pass it
     const atTop = rec.live || live >= rec.usd;
     el.sellBanks.hidden = atTop;

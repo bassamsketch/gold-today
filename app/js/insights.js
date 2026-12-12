@@ -146,21 +146,59 @@ export function priceDay(daily, bp) {
   return last && bp.usd === last.c && bp.at === Date.parse(`${last.d}T21:00:00Z`) ? last.d : priceSession(bp.at);
 }
 
-/**
- * The lowest and highest close in the 365 days up to `now` (Muscat dates); null without data. A price `usd` for
- * today counts as a day of its own, so today is never outside the range (MG2).
- */
-export function yearRange(daily, now, usd, at = +now) {
+// The annual range and the trading-day counts must use the same dates. A session can
+// appear as both a saved close and the displayed price. Never count it against itself.
+function earlierCloses(daily, now, before) {
   const cutoff = muscatDate(+now - 365 * DAY);
-  const year = (daily || []).filter((x) => x.d >= cutoff);
-  if (!year.length) return null;
-  const pick = (better) => year.reduce((a, b) => (better(b.c, a.c) ? b : a));
-  let lo = pick((x, y) => x < y), hi = pick((x, y) => x > y);
-  if (Number.isFinite(usd)) {
-    const today = { d: muscatDate(at), c: usd }; // the price's own day: a weekend price is Friday's, not today's
-    if (usd < lo.c) lo = today;
-    if (usd > hi.c) hi = today;
+  const byDate = new Map();
+  for (const row of daily || []) {
+    if (!Number.isFinite(row?.c) || row.c <= 0 || typeof row.d !== 'string' || row.d < cutoff || row.d >= before) continue;
+    const date = new Date(row.d + 'T00:00:00Z'), weekday = date.getUTCDay();
+    if (!weekday || weekday === 6 || date.toISOString().slice(0, 10) !== row.d) continue;
+    byDate.set(row.d, row);
   }
+  return [...byDate.values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+}
+
+/** A missing month is not a year of evidence. Allow long holiday weekends and late daily updates. */
+function covered(rows, now, days, min) {
+  return rows.length >= min && rows[0].d <= muscatDate(+now - (days - 7) * DAY)
+    && rows.at(-1).d >= muscatDate(+now - 7 * DAY)
+    && rows.every((row, i) => !i || Date.parse(row.d) - Date.parse(rows[i - 1].d) <= 7 * DAY);
+}
+
+/**
+ * Compare one prior observation per trading day with the latest quote. Round both sides to
+ * the displayed karat and currency first. Equal displayed prices are never cheaper.
+ */
+export function buyingComparison(daily, bp, now, displayed) {
+  if (!Number.isFinite(bp?.at) || !Number.isFinite(bp.usd) || bp.usd <= 0
+    || +now - bp.at > 4 * DAY || bp.at > +now + AHEAD) return null;
+  const day = priceDay(daily, bp);
+  const rows = earlierCloses(daily, now, day);
+  if (!covered(rows, now, 365, 150)) return null;
+  const latest = displayed(bp.usd);
+  const low = rows.reduce((a, b) => a.c <= b.c ? a : b);
+  const count = (samples) => ({
+    lower: samples.filter((x) => displayed(x.c) < latest).length,
+    total: samples.length,
+  });
+  const start = muscatDate(+now - 30 * DAY);
+  const recent = rows.filter((x) => x.d >= start);
+  return {
+    low, year: count(rows), month: covered(recent, now, 30, 12) ? count(recent) : null,
+  };
+}
+
+/** My gold includes the latest price in the range and assigns it to its own trading session. */
+export function yearRange(daily, now, usd, at = +now) {
+  const hasQuote = Number.isFinite(usd) && Number.isFinite(at);
+  const day = hasQuote ? priceDay(daily, { usd, at }) : muscatDate(+now + DAY);
+  const year = earlierCloses(daily, now, day);
+  if (!year.length) return null;
+  if (hasQuote) year.push({ d: day, c: usd });
+  const pick = (better) => year.reduce((a, b) => (better(b.c, a.c) ? b : a));
+  const lo = pick((x, y) => x < y), hi = pick((x, y) => x > y);
   return { lo: { d: lo.d, c: lo.c }, hi: { d: hi.d, c: hi.c } };
 }
 

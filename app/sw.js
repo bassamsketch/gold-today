@@ -1,7 +1,7 @@
 // Offline support (design section 9). The page, its code and its styles are served from this version's own cache,
 // filled in one go, so one release never mixes with another. VERSION and PRECACHE are written by
 // scripts/precache.mjs, which must run before every release: a test fails when VERSION is not the app's fingerprint.
-const VERSION = 'gold-today-7d5105463c7f';
+const VERSION = 'gold-today-0aa87d21c775';
 const PRECACHE = [
   './',
   'index.html',

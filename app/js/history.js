@@ -12,32 +12,6 @@ export function lastClose(daily, now) {
   return null;
 }
 
-const MIN_CLOSES = 150, FRESH_DAYS = 7, PRICE_DAYS = 4;
-/**
- * Share (0..1) of the closes in the last 365 days that are strictly below `price`. Null without a year that can be
- * trusted: fewer than 150 closes in it, the newest more than 7 days old, or a price (from `priceAt`) more than
- * 4 days old, for which "today" would be false. One close alone used to say "cheaper than almost every day in the
- * past 12 months" (review, 2026-11-29).
- */
-export function yearShareBelow(daily, price, now, priceAt = +now) {
-  if (+now - priceAt > PRICE_DAYS * DAY) return null;
-  const today = dayNum(sessionDate(now)), cutoff = today - 365;
-  let n = 0, below = 0, newest = -Infinity;
-  for (const { d, c } of daily) {
-    const day = dayNum(d);
-    if (day < cutoff) continue;
-    n++;
-    if (day > newest) newest = day;
-    if (c < price) below++;
-  }
-  return n >= MIN_CLOSES && today - newest <= FRESH_DAYS ? below / n : null;
-}
-
-/** 0 cheapest ... 4 most expensive, cut at 10%, 35%, 65% and 90% (design 7.4). */
-export function tierOf(share) {
-  return share < 0.1 ? 0 : share < 0.35 ? 1 : share < 0.65 ? 2 : share < 0.9 ? 3 : 4;
-}
-
 const HOUR = 3600e3;
 const ymdOf = (t) => new Date(t).toISOString().slice(0, 10);
 /** The calendar date in Muscat (UTC+4) at instant t. */
