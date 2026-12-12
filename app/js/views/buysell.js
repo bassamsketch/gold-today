@@ -1,13 +1,13 @@
 import { buyAdvice, sellAdvice, parseNumber, ambiguousComma, examplePrice, exampleOffer } from '../calc.js';
 import { formatNum } from '../price.js';
 import { MAX_PRICE } from '../config.js';
-import { lastPriceText, dayMonth } from '../i18n.js';
+import { lastPriceText, dayMonth, priceTime, dayMonthYear } from '../i18n.js';
 import { shopFor } from '../shoprates.js';
 import { syncKarats } from '../ui/karats.js';
 
 const $ = (id) => document.getElementById(id);
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
-// the offer's verdict in its burgundy box: the deal named with an icon, a note and a tip for each (owner, 2026-11-26)
+// The verdict, with an icon and a short explanation.
 const ICON = {
   good: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   fair: '<svg viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></svg>',
@@ -37,34 +37,72 @@ export const hasNumbers = (...values) => values.some((v) => v.trim() !== '');
 
 /**
  * Buy & sell tab (design 6): the price check (B1), the offer check (B2), jewellery or a bar (B3), places, the karat
- * guide and tips. Typed results change only when something is typed or chosen, never by themselves (QA19).
+ * guide and tips. Offers use a fixed quote until cleared or explicitly updated.
  */
 export function mount(app) {
   const el = {
     pcExample: $('pc-example'), pcGrams: $('pc-grams'), pcGramsErr: $('pc-grams-err'), pcKarats: $('pc-karats'), pcType: $('pc-type'),
-    pcPrice: $('pc-price'), pcPriceErr: $('pc-price-err'), stale: $('pc-stale'),
+    pcPrice: $('pc-price'), pcPriceErr: $('pc-price-err'),
     result: $('pc-result'), pcBox: $('pc-box'), pcIcon: $('pc-icon'), pcNote: $('pc-note'), pcTip: $('pc-tip'),
     why: $('pc-why'), verdict: $('pc-verdict'), basis: $('pc-basis'), more: $('pc-more'),
     back: $('pc-back'), backU: $('pc-back-u'), per100: $('pc-per100'),
     pcPrompt: $('pc-prompt'), pcNoPrice: $('pc-noprice'),
     ocExample: $('oc-example'), offerGrams: $('offer-grams'), offerGramsErr: $('offer-grams-err'), offerKarats: $('offer-karats'),
     offerAmount: $('offer-amount'), offerAmountErr: $('offer-amount-err'), offerResult: $('offer-result'), verdictO: $('offer-verdict'),
-    offerPrompt: $('offer-prompt'), offerNoPrice: $('offer-noprice'), offerStale: $('offer-stale'),
+    offerPrompt: $('offer-prompt'), offerNoPrice: $('offer-noprice'),
     offerBox: $('offer-box'), offerIcon: $('offer-icon'), offerNote: $('offer-note'), offerTip: $('offer-tip'),
     offerMore: $('offer-more'), offerBasis: $('offer-basis'),
-    pcRows: $('pc-rows'), pcGuide: $('pc-guide'), pcGuideGold: $('pc-guide-gold'), pcGuideFair: $('pc-guide-fair'),
+    pcRows: $('pc-rows'), pcGuide: $('pc-guide'), pcGuideGold: $('pc-guide-gold'),
     pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'), pcGuideShop: $('pc-guide-shop'), pcShop: $('pc-shop'),
-    offerRows: $('offer-rows'), offerGuide: $('offer-guide'), offerGuideValue: $('offer-guide-value'), offerGuideFair: $('offer-guide-fair'),
+    offerRows: $('offer-rows'), offerGuide: $('offer-guide'), offerGuideValue: $('offer-guide-value'),
     conv: $('pc-conv'), places: $('places'),
     pcClear: $('pc-clear'), ocClear: $('oc-clear'),
   };
   let pcK = app.state.karat;
   let pcType = 'bar'; // karat 24 is a bar or coin unless switched (design 6.1)
-  let offerK = app.state.karat;
+  let offerK = app.state.karat, offerType = 'bar';
+  const quotes = { pc: null, offer: null };
+  // Only priced offers are held. Weight-only estimates keep following the market.
+  function quote(id, hasAmount) {
+    const latest = app.best();
+    if (!hasAmount) quotes[id] = null;
+    if (hasAmount && !quotes[id] && latest) {
+      quotes[id] = { ...latest, board: app.data.shoprates, captured: Date.now() };
+    }
+    const held = quotes[id];
+    if (id === 'pc') app.buySnapshot = held;
+    $(id + '-time').hidden = !held;
+    if (held) {
+      $(id + '-stamp').textContent = app.t('quoteTime', priceTime(app.state.lang, held.at));
+      const changed = latest && (held.usd !== latest.usd || held.at !== latest.at ||
+        (id === 'pc' && held.board?.asOf !== app.data.shoprates?.asOf));
+      $(id + '-new').hidden = !changed;
+      $(id + '-refresh').hidden = !changed;
+    }
+    return held || latest;
+  }
+
+  function estimate(id, guide) {
+    const [lo, hi] = guide.fair;
+    const number = (n) => {
+      const node = document.createElement('bdi');
+      node.className = 'num';
+      node.textContent = formatNum(n, guide.dp);
+      return node;
+    };
+    const sum = $(id + '-guide-fair');
+    const key = [app.state.lang, lo, hi, guide.dp].join('|');
+    if (sum.dataset.value !== key) {
+      sum.dataset.value = key;
+      sum.replaceChildren(number(lo));
+      if (hi !== lo) sum.append(' ' + app.t('toWord') + ' ', number(hi));
+      sum.append(app.state.lang === 'ar' ? ' ر.ع.' : ' OMR');
+    }
+    $(id + '-fees').textContent = app.t(id === 'offer' ? 'deductNote' : guide.bar ? 'premiumNote' : 'feesNote');
+  }
   let pcExampleOn = false, ocExampleOn = false; // an example's numbers are in the boxes (BR1)
   // the saved live price, or the last close when that is newer (design 6.1), as on every tab
-  const price = () => app.best();
-  const live = () => price()?.usd ?? null;
+  const live = () => app.best()?.usd ?? null;
   const setErr = (input, err, on) => {
     err.hidden = !on;
     input.setAttribute('aria-invalid', String(on));
@@ -110,9 +148,10 @@ export function mount(app) {
   // normal shop price is. With the shop's price it lays that price out: the gold, the making with the shop's
   // profit, the VAT, then the normal range and how far this price is from it.
   function renderPrice() {
-    const usd = live();
     const g = parseNumber(el.pcGrams.value), p = parseNumber(el.pcPrice.value);
-    const okP = Number.isFinite(p) && p > 0 && p <= MAX_PRICE;
+    const okP = Number.isFinite(p) && p >= 1 && p <= MAX_PRICE;
+    const bp = quote('pc', okGrams(g) && okP);
+    const usd = bp?.usd;
     const gramsBad = !blank(el.pcGrams) && !okGrams(g);
     const priceBad = !blank(el.pcPrice) && !okP;
     setErr(el.pcGrams, el.pcGramsErr, gramsBad);
@@ -120,23 +159,23 @@ export function mount(app) {
     el.pcClear.hidden = !pcFilled();
     el.pcType.hidden = pcK !== 24;
     // the gram rate Oman's shops posted for this karat, read daily: the normal range follows it (null: a fixed range)
-    const shop = shopFor(app.data.shoprates, pcK);
+    const shop = shopFor(quotes.pc ? bp.board : app.data.shoprates, pcK, bp?.captured ?? Date.now());
     const shopLine = shop ? app.t('baShopRate', shop.posted, pcK, dayMonth(app.state.lang, shop.asOf), shop.source) : '';
     const input = { grams: g, karat: pcK, bar: pcType === 'bar', shop };
     const known = okGrams(g) && usd != null;
     const r = known && okP ? buyAdvice({ ...input, price: p }, usd) : null;
-    const guide = known && !r && !priceBad ? buyAdvice(input, usd) : null;
+    const guide = known ? r || buyAdvice(input, usd) : null;
     el.result.hidden = !r;
     el.pcGuide.hidden = !guide;
     el.pcNoPrice.hidden = !(okGrams(g) && usd == null);
     el.pcPrompt.hidden = Boolean(r || guide) || gramsBad || priceBad || !el.pcNoPrice.hidden;
-    const bp = price();
+    $('pc-info').hidden = !guide || Boolean(r);
     if (guide) {
+      estimate('pc', guide);
       el.pcGuideGold.textContent = app.t('baGuideGold', guide.gold, guide.dp);
-      el.pcGuideFair.textContent = app.t('baGuideFair', guide.fair[0], guide.fair[1], guide.bar, guide.dp);
       el.pcGuideShop.hidden = !shop || guide.bar;
       if (shop && !guide.bar) el.pcGuideShop.textContent = shopLine;
-      el.pcGuideStale.hidden = !bp?.old; // an old price names its time here too (review, 2026-11-29)
+      el.pcGuideStale.hidden = Boolean(r) || !bp?.old; // an old price names its time here too (review, 2026-11-29)
       if (bp?.old) el.pcGuideStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
     }
     if (!r) return;
@@ -178,34 +217,35 @@ export function mount(app) {
       const c = app.money.conv(p);
       el.conv.textContent = app.t('pcConverted', `${app.money.fmt(c, 'total')} ${app.t('curWord', c, code)}`);
     }
-    el.stale.hidden = !bp?.old; // right under the gold figure it qualifies (BS12)
-    if (bp?.old) el.stale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
   }
 
   // The selling helper: the gold's value, what shops usually pay for it, then the offer laid out with what the
   // shop keeps and how far the offer is from the usual range.
   function renderOffer() {
-    const usd = live();
     const g = parseNumber(el.offerGrams.value), o = parseNumber(el.offerAmount.value);
-    const okO = Number.isFinite(o) && o > 0 && o <= MAX_PRICE;
+    const okO = Number.isFinite(o) && o >= 1 && o <= MAX_PRICE;
+    const bp = quote('offer', okGrams(g) && okO);
+    const usd = bp?.usd;
     const gramsBad = !blank(el.offerGrams) && !okGrams(g);
     const offerBad = !blank(el.offerAmount) && !okO;
     setErr(el.offerGrams, el.offerGramsErr, gramsBad);
     setErr(el.offerAmount, el.offerAmountErr, offerBad);
     el.ocClear.hidden = !ocFilled();
-    const input = { grams: g, karat: offerK };
+    $('offer-type').hidden = offerK !== 24;
+    const input = { grams: g, karat: offerK, bar: offerType === 'bar' };
     const known = okGrams(g) && usd != null;
     const res = known && okO ? sellAdvice({ ...input, offer: o }, usd) : null;
-    const guide = known && !res && !offerBad ? sellAdvice(input, usd) : null;
+    const guide = known ? res || sellAdvice(input, usd) : null;
     el.offerResult.hidden = !res;
     el.offerGuide.hidden = !guide;
     el.offerNoPrice.hidden = !(okGrams(g) && usd == null);
     el.offerPrompt.hidden = Boolean(res || guide) || gramsBad || offerBad || !el.offerNoPrice.hidden;
+    $('offer-info').hidden = !guide || Boolean(res);
     if (guide) {
+      estimate('offer', guide);
       el.offerGuideValue.textContent = app.t('saGuideValue', guide.value, guide.dp);
-      el.offerGuideFair.textContent = app.t('saGuideFair', guide.fair[0], guide.fair[1], guide.dp);
-      const old = price();
-      el.offerGuideStale.hidden = !old?.old;
+      const old = bp;
+      el.offerGuideStale.hidden = Boolean(res) || !old?.old;
       if (old?.old) el.offerGuideStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, old.at));
     }
     if (!res) return;
@@ -222,14 +262,15 @@ export function mount(app) {
     el.offerTip.textContent = app.t(v.tip, res.gap, dp);
     // folded: where the usual range comes from, and that an exchange for new jewellery often gives more
     el.offerBasis.textContent = `${app.t('offerBasis', res.cut[0], res.cut[1], res.bar)} ${app.t('saExchange')}`;
-    const bp = price();
-    el.offerStale.hidden = !bp?.old; // as the price check says it (BR3)
-    if (bp?.old) el.offerStale.textContent = app.t('staleUse', lastPriceText(app.state.lang, bp.at));
   }
 
 
   function renderPlaces() {
     const ar = app.state.lang === 'ar';
+    $('places-error').hidden = !app.dataReady || Boolean(app.data.places?.length);
+    if (el.places._data === app.data.places && el.places.lang === app.state.lang) return;
+    el.places._data = app.data.places;
+    el.places.lang = app.state.lang;
     el.places.replaceChildren(...(app.data.places || []).map((p) => {
       const li = document.createElement('li');
       const name = document.createElement('b');
@@ -250,6 +291,20 @@ export function mount(app) {
         links.append(a);
       }
       li.append(name, line, links);
+      const c = p.contact;
+      if (c && /^\+968[0-9]{8}$/.test(c.phone) && c.url?.startsWith('https://')) {
+        const call = document.createElement('a'), source = document.createElement('a');
+        call.href = 'tel:' + c.phone;
+        call.textContent = app.t('callBranch', ar ? c.ar : c.en);
+        call.className = 'call-branch';
+        links.append(call);
+        source.href = c.url;
+        source.className = 'branch-source';
+        source.target = '_blank';
+        source.rel = 'noopener';
+        source.textContent = app.t('checkedOn', dayMonthYear(app.state.lang, c.checked));
+        li.append(source);
+      }
       return li;
     }));
   }
@@ -259,10 +314,12 @@ export function mount(app) {
     syncKarats(el.offerKarats, offerK, 'ok');
     const radio = (container, attr, value) => container.querySelectorAll(`[data-${attr}]`).forEach((b) => {
       const on = b.dataset[attr] === value;
+      b.tabIndex = on ? 0 : -1;
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', String(on));
     });
     radio(el.pcType, 'type', pcType);
+    radio($('offer-type'), 'oktype', offerType);
   }
 
   // each fold says "Show details" while closed and "Hide details" while open
@@ -274,7 +331,7 @@ export function mount(app) {
 
   // Clear: back to how the section opened, with empty boxes and the family's own karat
   function clearPc() {
-    el.more.open = false;
+    el.more.open = $('pc-info').open = false;
     el.pcGrams.value = el.pcPrice.value = '';
     pcExampleOn = false;
     pcK = app.state.karat;
@@ -284,6 +341,7 @@ export function mount(app) {
   }
   // the examples follow today's price, so they always show the ordinary case (they sat on the edge of a band)
   function showPcExample() {
+    quotes.pc = null;
     const ex = examplePrice(live());
     el.pcGrams.value = String(ex.grams);
     el.pcPrice.value = `${ex.price}.000`;
@@ -303,6 +361,7 @@ export function mount(app) {
   el.pcKarats.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ck]');
     if (!b) return;
+    if (pcExampleOn) clearPc();
     pcK = Number(b.dataset.ck);
     syncSelectors();
     renderPrice();
@@ -310,6 +369,7 @@ export function mount(app) {
   el.pcType.addEventListener('click', (e) => {
     const b = e.target.closest('[data-type]');
     if (!b) return;
+    if (pcExampleOn) clearPc();
     pcType = b.dataset.type;
     syncSelectors();
     renderPrice();
@@ -321,9 +381,10 @@ export function mount(app) {
   });
 
   function clearOc() {
-    el.offerMore.open = false;
+    el.offerMore.open = $('offer-info').open = false;
     el.offerGrams.value = el.offerAmount.value = '';
     offerK = app.state.karat;
+    offerType = 'bar';
     ocExampleOn = false;
     syncSelectors();
     renderOffer();
@@ -338,6 +399,7 @@ export function mount(app) {
   el.offerKarats.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ok]');
     if (!b) return;
+    if (ocExampleOn) clearOc();
     offerK = Number(b.dataset.ok);
     syncSelectors();
     renderOffer();
@@ -347,6 +409,7 @@ export function mount(app) {
     el.ocExample.focus();
   });
   el.ocExample.addEventListener('click', () => {
+    quotes.offer = null;
     const ex = exampleOffer(live());
     el.offerGrams.value = String(ex.grams);
     el.offerAmount.value = `${ex.offer}.000`;
@@ -356,11 +419,71 @@ export function mount(app) {
     renderOffer();
   });
 
-  app.on('price', () => {
-    if (!el.pcNoPrice.hidden) renderPrice(); // waiting for the first price
-    if (!el.offerNoPrice.hidden) renderOffer();
+  $('offer-type').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-oktype]');
+    if (!b) return;
+    offerType = b.dataset.oktype;
+    syncSelectors();
+    renderOffer();
   });
+
+  const saved = $('saved-choice');
+  function renderChoices() {
+    saved.hidden = !app.state.pieces.length;
+    saved.replaceChildren(new Option(app.t('savedChoice'), ''), ...app.state.pieces.map((p) => {
+      const kind = p.karat === 24 ? ' · ' + app.t(p.bar === false ? 'pieceOpt' : 'barOpt') : '';
+      return new Option(`${p.name || app.t('unnamed')} · ${app.t('gramsOf', p.grams, p.grams)} · ${app.t('karatN', p.karat)}${kind}`, p.id);
+    }));
+  }
+  saved.addEventListener('change', () => {
+    const p = app.state.pieces.find((item) => item.id === saved.value);
+    if (!p) return;
+    clearOc();
+    el.offerGrams.value = String(p.grams);
+    offerK = p.karat;
+    offerType = p.bar === false ? 'piece' : 'bar';
+    saved.value = '';
+    syncSelectors();
+    renderOffer();
+  });
+  renderChoices();
+  app.on('pieces', renderChoices);
+  for (const b of document.querySelectorAll('[data-mode]')) {
+    const id = b.dataset.mode;
+    b.addEventListener('click', () => {
+      for (const option of document.querySelectorAll('[data-mode]')) {
+        const on = b === option;
+        option.setAttribute('aria-pressed', String(on));
+        $(option.dataset.mode).hidden = !on;
+      }
+      syncSelectors();
+    });
+    $(id + '-refresh').addEventListener('click', () => {
+      quotes[id] = null;
+      if (id === 'pc') renderPrice();
+      else renderOffer();
+    });
+  }
+  $('shop-jump').addEventListener('click', () => {
+    $('shop-heading').focus({ preventScroll: true });
+    $('shop-heading').scrollIntoView({ block: 'start' });
+  });
+  $('retry-places').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    await app.retry('places');
+    b.disabled = false;
+    if (app.data.places?.length) $('shop-heading').focus();
+  });
+  function updateRates() {
+    if (quotes.pc) quote('pc', true);
+    else if (pcFilled()) renderPrice();
+    if (quotes.offer) quote('offer', true);
+    else if (ocFilled()) renderOffer();
+  }
+  app.on('price', updateRates);
   app.on('lang', () => {
+    renderChoices();
     renderPlaces();
     renderPrice();
     renderOffer();
@@ -379,10 +502,7 @@ export function mount(app) {
   });
   app.on('data', () => {
     renderPlaces();
-    // the posted shop rates arrive with the data: the answer shown from a weight alone takes them in, while a
-    // result for a typed price stays as it is until something is typed (QA19)
-    if (!el.pcNoPrice.hidden || el.result.hidden) renderPrice();
-    if (!el.offerNoPrice.hidden) renderOffer(); // (BS8)
+    updateRates();
   });
   app.on('view', (v) => { if (v === 'buysell') requestAnimationFrame(syncSelectors); });
   renderPrice();

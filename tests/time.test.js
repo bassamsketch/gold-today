@@ -44,6 +44,6 @@ test('a price dated ahead of the phone clock is not called recent (review, 2026-
   const wed = Date.parse('2026-11-25T12:00:00Z');
   // the clock is a day behind and nothing has been fetched: "updated just now" would be false
   assert.equal(liveStatus({ price: 3470, updatedAt: wed + 864e5, fetchedAt: null, now: wed }), 'delayed');
-  // a fetch that has just answered is live whatever the clock says
-  assert.equal(liveStatus({ price: 3470, updatedAt: wed + 864e5, fetchedAt: wed - 5e3, now: wed }), 'live');
+  // Even a new response cannot establish that a future price is live.
+  assert.equal(liveStatus({ price: 3470, updatedAt: wed + 864e5, fetchedAt: wed - 5e3, now: wed }), 'delayed');
 });

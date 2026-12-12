@@ -351,8 +351,8 @@ test('an offer far above the gold value is named unusual, and the offer box says
   assert.equal(t('en', 'offerNoteOver'), "Shops pay less than the gold's value when they buy it, so an offer this far above it is unusual.");
   assert.equal(t('ar', 'offerNoteOver'), 'المحلات تشتري الذهب بأقل من قيمته، ولذلك فإن عرضاً أعلى منها بهذا القدر غير معتاد.');
   // a price for buying a piece is always above the gold value: the tip sends it to the buying check
-  assert.ok(t('en', 'offerTipOver').includes('Before buying'));
-  assert.ok(t('ar', 'offerTipOver').includes('قبل الشراء'));
+  assert.ok(t('en', 'saTipOver').includes('choose Buy'));
+  assert.ok(t('ar', 'saTipOver').includes('«الشراء»'));
   assert.ok(t('en', 'pcTitle').startsWith('Before buying') && t('ar', 'pcTitle').startsWith('قبل الشراء'));
   // "the shop's offer" could be read as a price the shop asks: the label and the intro now say the shop pays
   assert.equal(t('en', 'offerAmount'), 'What the shop offers to pay for the gold, in rials');
@@ -418,9 +418,9 @@ test('no key is written twice in a language table', () => {
 
 test('wording corrections after the independent review (2026-11-29)', () => {
   const iso = new RegExp(`[${String.fromCharCode(0x2066, 0x2069)}]`, 'g'), plain = (s) => s.replace(iso, '');
-  // the weekend figure is the saved close of Friday
-  assert.equal(t('en', 'closed'), "World gold trading is closed until early Monday (Muscat time).\nThis is Friday's closing price.");
-  assert.equal(t('ar', 'closed'), 'تداول الذهب العالمي متوقف حتى فجر الاثنين.\nهذا سعر إغلاق يوم الجمعة.');
+  // The weekend price is identified separately by its actual source.
+  assert.equal(t('en', 'closed'), "Trading resumes early Monday in Muscat.");
+  assert.equal(t('ar', 'closed'), 'التداول العالمي متوقف حتى فجر الاثنين.');
   // gains rest on an estimate of what shops pay
   assert.equal(plain(t('en', 'gainUp', 3200, 'March 2019', 1190, 37)), 'Paid 3,200 rials in March 2019, now up about 1,190 rials (37%)');
   assert.equal(plain(t('en', 'totalDown', 120, 4)), 'Down about 120 rials (4%) since bought');

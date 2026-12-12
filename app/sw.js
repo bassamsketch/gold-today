@@ -1,7 +1,7 @@
 // Offline support (design section 9). The page, its code and its styles are served from this version's own cache,
 // filled in one go, so one release never mixes with another. VERSION and PRECACHE are written by
 // scripts/precache.mjs, which must run before every release: a test fails when VERSION is not the app's fingerprint.
-const VERSION = 'gold-today-8d8a710d6e0f';
+const VERSION = 'gold-today-7d5105463c7f';
 const PRECACHE = [
   './',
   'index.html',
@@ -95,7 +95,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('gold-today-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const NET_TIMEOUT = 4000;

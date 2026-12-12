@@ -25,10 +25,12 @@ export function sharedHorizon(targets) {
 
 /**
  * The banks' forecasts for the date they share, lowest first: { horizon, n, list }. A bank that names another date
- * is left out, so "by the end of 2027" is true of every figure. Null without a usable forecast.
+ * is left out. The view distinguishes quarter estimates from year-end targets. Null without a usable forecast.
  */
-export function bankView(fc) {
-  const priced = (fc?.targets || []).filter((x) => Number.isFinite(x?.usd) && x.usd > 0);
+export function bankView(fc, now = Date.now()) {
+  const month = muscatDate(now).slice(0, 7);
+  const priced = (Array.isArray(fc?.targets) ? fc.targets : []).filter((x) =>
+    Number.isFinite(x?.usd) && x.usd > 0 && /^\d{4}-(0[1-9]|1[0-2])$/.test(x.horizon) && x.horizon >= month);
   const horizon = sharedHorizon(priced);
   const list = priced.filter((x) => x.horizon === horizon).sort((a, b) => a.usd - b.usd);
   return list.length ? { horizon, n: list.length, list } : null;

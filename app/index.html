@@ -63,6 +63,7 @@
           <span class="price-skel" id="price-skel" aria-hidden="true" hidden></span>
           <span class="price-missing" id="price-missing" hidden></span>
         </div>
+        <button class="link-btn" id="retry-price" type="button" data-t="retry" hidden></button>
         <div class="story-karats">
           <span class="karat-label" id="karat-label" data-t="karat"></span>
           <div class="karats pills" id="karats" role="radiogroup" aria-labelledby="karat-label"><button type="button" role="radio" data-k="24">24</button><button type="button" role="radio" data-k="22">22</button><button type="button" role="radio" data-k="21">21</button><button type="button" role="radio" data-k="18">18</button></div>
@@ -87,8 +88,8 @@
       </section>
       <!-- the price against a week, a month and a year ago, and one drawing of the period chosen -->
       <section class="cmp-sec" id="cmp-sec" aria-labelledby="cmp-title" hidden>
-        <h2 class="sec-title" id="cmp-title" data-t="cmpTitle"></h2>
-        <p class="cap" data-t="cmpCap"></p>
+        <h2 class="sec-title" id="cmp-title"></h2>
+        <p class="cap" id="cmp-ref"></p>
         <div class="cmp" id="cmp" role="group" aria-labelledby="cmp-title"></div>
         <div class="chart" id="chart"></div>
         <p class="note" id="cmp-fx" data-t="pastRate" hidden></p>
@@ -279,46 +280,60 @@
     <section class="view" data-view="buysell">
       <figure class="band slim"><img src="img/bangles-600.webp" srcset="img/bangles-600.webp 600w, img/bangles-1200.webp 1200w" sizes="(max-width: 440px) 100vw, 440px" width="600" height="400" alt="" loading="lazy"></figure>
       <div class="pad">
-        <h1 class="h" data-t="buySellTitle"></h1>
+        <div class="counter-heading">
+          <h1 class="h" data-t="buySellTitle"></h1>
+          <button class="link-btn" type="button" id="shop-jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span data-t="shopJump"></span></button>
+        </div>
+        <div class="o-seg counter-switch" role="group" data-aria="buySellTitle">
+          <button type="button" aria-pressed="true" aria-controls="pc" data-mode="pc" data-t="buyMode"></button>
+          <button type="button" aria-pressed="false" aria-controls="offer" data-mode="offer" data-t="sellMode"></button>
+        </div>
 
-        <section class="calc" id="pc" aria-labelledby="pc-title">
-          <h2 class="sec-title" id="pc-title" data-t="pcTitle"></h2>
-          <p class="intro" data-t="pcIntro"></p>
-          <div class="try-row">
-            <button class="try" type="button" id="pc-example" data-t="showExample"></button>
-            <button class="try try-clear" type="button" id="pc-clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span data-t="clearFields"></span></button>
+        <section class="calc counter" id="pc" aria-labelledby="pc-title">
+          <div class="counter-heading">
+            <h2 class="sec-title" id="pc-title" data-t="buyQuestion"></h2>
           </div>
-          <div class="field">
-            <label for="pc-grams"><span class="step" aria-hidden="true">1</span><span data-t="weightG"></span></label>
-            <input class="input" id="pc-grams" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="pc-grams-err">
-            <p class="err" id="pc-grams-err" data-t="badWeight" hidden></p>
+          <div class="counter-fields">
+            <div class="field">
+              <label for="pc-grams"><span data-t="weightShort"></span></label>
+              <input class="input" id="pc-grams" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="pc-grams-err">
+              <p class="err" id="pc-grams-err" data-t="badWeight" hidden></p>
+            </div>
+            <div class="field">
+              <p class="label" id="pc-k-label"><span data-t="karat"></span></p>
+              <div class="karats small" id="pc-karats" role="radiogroup" aria-labelledby="pc-k-label"><i class="kline"></i><button type="button" role="radio" data-ck="24">24</button><button type="button" role="radio" data-ck="22">22</button><button type="button" role="radio" data-ck="21">21</button><button type="button" role="radio" data-ck="18">18</button></div>
+            </div>
           </div>
-          <div class="field">
-            <p class="label" id="pc-k-label"><span class="step" aria-hidden="true">2</span><span data-t="karat"></span></p>
-            <div class="karats small" id="pc-karats" role="radiogroup" aria-labelledby="pc-k-label"><i class="kline"></i><button type="button" role="radio" data-ck="24">24</button><button type="button" role="radio" data-ck="22">22</button><button type="button" role="radio" data-ck="21">21</button><button type="button" role="radio" data-ck="18">18</button></div>
-            <div class="seg type-seg" id="pc-type" role="radiogroup" data-aria="pieceType" hidden><button type="button" role="radio" data-type="piece" data-t="pieceOpt"></button><button type="button" role="radio" data-type="bar" data-t="barOpt"></button></div>
+          <div class="seg type-seg" id="pc-type" role="radiogroup" data-aria="pieceType" hidden><button type="button" role="radio" data-type="piece" data-t="pieceOpt"></button><button type="button" role="radio" data-type="bar" data-t="barOpt"></button></div>
+          <div class="estimate" id="pc-guide" hidden>
+            <p data-t="expectedCost"></p>
+            <p class="estimate-sum" id="pc-guide-fair" aria-live="polite"></p>
+            <p class="estimate-note" id="pc-fees"></p>
+            <p class="estimate-date" id="pc-guide-stale" hidden></p>
           </div>
+          <p class="prompt" id="pc-prompt" data-t="quickStart"></p>
+          <p class="notice" id="pc-noprice" data-t="noPrice" hidden></p>
           <div class="field">
-            <label for="pc-price"><span class="step" aria-hidden="true">3</span><span data-t="pcPrice"></span></label>
-            <input class="input" id="pc-price" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pc-price-hint pc-price-err">
-            <p class="hint-text" id="pc-price-hint" data-t="pcFullHint"></p>
+            <label for="pc-price"><span data-t="buyField"></span> <span class="optional" data-t="optionalPrice"></span></label>
+            <input class="input" id="pc-price" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pc-price-err">
             <p class="err" id="pc-price-err" data-t="badShopPrice" hidden></p>
           </div>
-          <!-- the verdict in a burgundy box like the offer check's: the price named, the money, the usual extra, a tip;
-               then what a shop pays back and the reasons, folded (owner, 2026-11-26) -->
           <div id="pc-result" hidden>
-            <div class="verdict-box" id="pc-box">
+            <div class="offer-answer" role="status" id="pc-box">
               <p class="verdict-head"><span class="verdict-icon" id="pc-icon" aria-hidden="true"></span><span id="pc-verdict"></span></p>
-              <dl class="verdict-rows" id="pc-rows"></dl>
-              <p class="verdict-note" id="pc-note"></p>
+              <p class="vh" id="pc-note"></p>
               <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="pc-tip"></span></p>
             </div>
-            <p class="verdict-sub" id="pc-stale" hidden></p>
+            <div class="quote-time" id="pc-time" hidden>
+              <div><p id="pc-stamp"></p><strong id="pc-new" data-t="newQuote" hidden></strong></div>
+              <button type="button" class="link-btn" id="pc-refresh" data-t="updateQuote"></button>
+            </div>
             <div class="pc">
               <div class="pc-row"><span data-t="pcBack"></span><b><span class="num" id="pc-back"></span> <small id="pc-back-u"></small></b></div>
               <p class="pc-why" id="pc-conv" hidden></p>
               <details class="more-info pc-more" id="pc-more">
                 <summary data-t="showDetails"></summary>
+                <dl class="verdict-rows" id="pc-rows"></dl>
                 <p class="pc-why" id="pc-shop" hidden></p>
                 <p class="pc-why" id="pc-why"></p>
                 <p class="pc-why" id="pc-basis"></p>
@@ -328,66 +343,78 @@
             <!-- the same piece, sold later: the profit calculator opens with this weight, karat and price -->
             <button class="pl-open" type="button" id="pc-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span data-t="plOpenFrom"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           </div>
-          <!-- with a weight and a karat alone: what the gold costs and what a normal shop price is (owner, 2026-11-29) -->
-          <div class="guide-box" id="pc-guide" hidden>
-            <p class="guide-main" id="pc-guide-gold"></p>
-            <p class="guide-main" id="pc-guide-fair"></p>
+          <details class="more-info counter-basis" id="pc-info" hidden>
+            <summary data-t="showDetails"></summary>
+            <p class="pc-why" id="pc-guide-gold"></p>
             <p class="guide-next" id="pc-guide-shop" hidden></p>
-            <p class="guide-next" id="pc-guide-stale" hidden></p>
-            <p class="guide-next" data-t="baGuideNext"></p>
+          </details>
+          <div class="try-row">
+            <button class="try" type="button" id="pc-example" data-t="showExample"></button>
+            <button class="try try-clear" type="button" id="pc-clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span data-t="clearFields"></span></button>
           </div>
-          <p class="prompt" id="pc-prompt" data-t="pcPrompt"></p>
-          <p class="notice" id="pc-noprice" data-t="noPrice" hidden></p>
         </section>
 
-        <section class="calc" id="offer" aria-labelledby="offer-title">
-          <h2 class="sec-title" id="offer-title" data-t="offerTitle"></h2>
-          <p class="intro" data-t="ocIntro"></p>
+        <section class="calc counter" id="offer" aria-labelledby="offer-title" hidden>
+          <div class="counter-heading">
+            <h2 class="sec-title" id="offer-title" data-t="sellQuestion"></h2>
+            <select id="saved-choice" class="saved-choice" data-aria="savedChoice" hidden></select>
+          </div>
+          <div class="counter-fields">
+            <div class="field">
+              <label for="offer-grams"><span data-t="weightShort"></span></label>
+              <input class="input" id="offer-grams" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="offer-grams-err">
+              <p class="err" id="offer-grams-err" data-t="badWeight" hidden></p>
+            </div>
+            <div class="field">
+              <p class="label" id="offer-k-label"><span data-t="karat"></span></p>
+              <div class="karats small" id="offer-karats" role="radiogroup" aria-labelledby="offer-k-label"><i class="kline"></i><button type="button" role="radio" data-ok="24">24</button><button type="button" role="radio" data-ok="22">22</button><button type="button" role="radio" data-ok="21">21</button><button type="button" role="radio" data-ok="18">18</button></div>
+            </div>
+          </div>
+          <div class="seg type-seg" id="offer-type" role="radiogroup" data-aria="pieceType" hidden><button type="button" role="radio" data-oktype="piece" data-t="pieceOpt"></button><button type="button" role="radio" data-oktype="bar" data-t="barOpt"></button></div>
+          <div class="estimate" id="offer-guide" hidden>
+            <p data-t="expectedSale"></p>
+            <p class="estimate-sum" id="offer-guide-fair" aria-live="polite"></p>
+            <p class="estimate-note" id="offer-fees"></p>
+            <p class="estimate-date" id="offer-guide-stale" hidden></p>
+          </div>
+          <p class="prompt" id="offer-prompt" data-t="quickStart"></p>
+          <p class="notice" id="offer-noprice" data-t="noPrice" hidden></p>
+          <div class="field">
+            <label for="offer-amount"><span data-t="sellField"></span> <span class="optional" data-t="optionalPrice"></span></label>
+            <input class="input" id="offer-amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="offer-amount-err">
+            <p class="err" id="offer-amount-err" data-t="badOffer" hidden></p>
+          </div>
+          <div id="offer-result" hidden>
+            <div class="offer-answer" role="status" id="offer-box">
+              <p class="verdict-head"><span class="verdict-icon" id="offer-icon" aria-hidden="true"></span><span id="offer-verdict"></span></p>
+              <p class="vh" id="offer-note"></p>
+              <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="offer-tip"></span></p>
+            </div>
+            <div class="quote-time" id="offer-time" hidden>
+              <div><p id="offer-stamp"></p><strong id="offer-new" data-t="newQuote" hidden></strong></div>
+              <button type="button" class="link-btn" id="offer-refresh" data-t="updateQuote"></button>
+            </div>
+            <details class="more-info pc-more" id="offer-more">
+              <summary data-t="showDetails"></summary>
+              <dl class="verdict-rows" id="offer-rows"></dl>
+              <p class="pc-why" id="offer-basis"></p>
+            </details>
+          </div>
+          <details class="more-info counter-basis" id="offer-info" hidden>
+            <summary data-t="showDetails"></summary>
+            <p class="pc-why" id="offer-guide-value"></p>
+          </details>
           <div class="try-row">
             <button class="try" type="button" id="oc-example" data-t="showExample"></button>
             <button class="try try-clear" type="button" id="oc-clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span data-t="clearFields"></span></button>
           </div>
-          <div class="field">
-            <label for="offer-grams"><span class="step" aria-hidden="true">1</span><span data-t="weightG"></span></label>
-            <input class="input" id="offer-grams" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="offer-grams-err">
-            <p class="err" id="offer-grams-err" data-t="badWeight" hidden></p>
-          </div>
-          <div class="field">
-            <p class="label" id="offer-k-label"><span class="step" aria-hidden="true">2</span><span data-t="karat"></span></p>
-            <div class="karats small" id="offer-karats" role="radiogroup" aria-labelledby="offer-k-label"><i class="kline"></i><button type="button" role="radio" data-ok="24">24</button><button type="button" role="radio" data-ok="22">22</button><button type="button" role="radio" data-ok="21">21</button><button type="button" role="radio" data-ok="18">18</button></div>
-          </div>
-          <div class="field">
-            <label for="offer-amount"><span class="step" aria-hidden="true">3</span><span data-t="offerAmount"></span></label>
-            <input class="input" id="offer-amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="offer-amount-err">
-            <p class="err" id="offer-amount-err" data-t="badOffer" hidden></p>
-          </div>
-          <!-- the verdict in a burgundy box: the deal named, the money, what shops usually take off, a tip (owner, 2026-11-26) -->
-          <div id="offer-result" hidden>
-            <div class="verdict-box" id="offer-box">
-              <p class="verdict-head"><span class="verdict-icon" id="offer-icon" aria-hidden="true"></span><span id="offer-verdict"></span></p>
-              <dl class="verdict-rows" id="offer-rows"></dl>
-              <p class="verdict-note" id="offer-note"></p>
-              <p class="verdict-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="offer-tip"></span></p>
-            </div>
-            <p class="verdict-sub" id="offer-stale" hidden></p>
-            <details class="more-info pc-more" id="offer-more">
-              <summary data-t="showDetails"></summary>
-              <p class="pc-why" id="offer-basis"></p>
-            </details>
-          </div>
-          <div class="guide-box" id="offer-guide" hidden>
-            <p class="guide-main" id="offer-guide-value"></p>
-            <p class="guide-main" id="offer-guide-fair"></p>
-            <p class="guide-next" id="offer-guide-stale" hidden></p>
-            <p class="guide-next" data-t="saGuideNext"></p>
-          </div>
-          <p class="prompt" id="offer-prompt" data-t="offerPrompt"></p>
-          <p class="notice" id="offer-noprice" data-t="noPrice" hidden></p>
         </section>
 
 
         <section class="calc">
-          <h2 class="sec-title" data-t="placesTitle"></h2>
+          <h2 class="sec-title" id="shop-heading" tabindex="-1" data-t="placesTitle"></h2>
+          <p class="sub" data-t="cashCheck"></p>
+          <div class="notice" id="places-error" hidden><span data-t="directoryMissing"></span> <button id="retry-places" type="button" class="link-btn" data-t="retry"></button></div>
           <ul class="places" id="places"></ul>
         </section>
 
@@ -417,6 +444,16 @@
     <button type="button" data-tab="buysell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-t="tabBuySell"></span></button>
   </nav>
 
+  <dialog class="sheet" id="list-sheet" aria-labelledby="list-heading">
+    <div class="sheet-head"><h2 class="sec-title" id="list-heading" data-t="previewTitle" tabindex="-1" autofocus></h2></div>
+    <p id="list-preview" dir="auto"></p>
+    <label class="list-choice"><input type="checkbox" id="list-paid"><span data-t="includePaid"></span></label>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="list-confirm" data-t="share"></button>
+      <button class="btn-quiet" type="button" id="list-cancel" data-t="cancel"></button>
+    </div>
+  </dialog>
+
   <dialog class="sheet" id="piece-sheet" aria-labelledby="piece-title">
     <form method="dialog" id="piece-form" novalidate>
       <div class="sheet-head"><h2 class="sec-title" id="piece-title" tabindex="-1" autofocus></h2></div>
@@ -428,7 +465,9 @@
       <div class="field">
         <p class="label" id="piece-k-label" data-t="karat"></p>
         <div class="karats small" id="piece-karats" role="radiogroup" aria-labelledby="piece-k-label"><i class="kline"></i><button type="button" role="radio" data-pk="24">24</button><button type="button" role="radio" data-pk="22">22</button><button type="button" role="radio" data-pk="21">21</button><button type="button" role="radio" data-pk="18">18</button></div>
+            <div class="seg type-seg" id="piece-type" role="radiogroup" data-aria="pieceType" hidden><button type="button" role="radio" data-pktype="piece" data-t="pieceOpt"></button><button type="button" role="radio" data-pktype="bar" data-t="barOpt"></button></div>
       </div>
+      <p class="err" id="piece-conflict" role="alert" data-t="editConflict" hidden></p>
       <fieldset class="more">
         <legend data-t="moreDetails"></legend>
         <div class="field">
@@ -470,7 +509,7 @@
   <dialog class="sheet" id="cur-sheet" aria-labelledby="cur-title">
     <div class="sheet-head sticky"><h2 class="sec-title" id="cur-title" data-t="curTitle"></h2><button class="btn-quiet" type="button" id="cur-close" data-t="close"></button></div>
     <p class="cur-cap" id="cur-cap"></p>
-    <ul class="cur-list" id="cur-list" role="radiogroup" aria-labelledby="cur-title"></ul>
+    <div class="cur-list" id="cur-list" role="radiogroup" aria-labelledby="cur-title"></div>
     <p class="cur-foot"><b data-t="curShopping"></b></p>
     <p class="cur-foot" id="cur-rates"></p>
     <p class="cur-foot" id="cur-lbp"></p>
@@ -485,6 +524,7 @@
        Each price is today's price or another price. Sums in rials, never a forecast -->
   <dialog class="sheet tall" id="plan-sheet" aria-labelledby="plan-title">
     <div class="sheet-head sticky"><h2 class="sec-title" id="plan-title" data-t="plTitle" tabindex="-1" autofocus></h2><button class="btn-quiet" type="button" id="plan-close" data-t="close"></button></div>
+    <p id="pl-stamp" class="sub" hidden></p>
     <p class="notice" id="pl-noprice" data-t="noPrice" hidden></p>
     <div class="pq-f"><label for="pl-grams" data-t="weightG"></label><input class="input" id="pl-grams" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pl-grams-err"><p class="err" id="pl-grams-err" data-t="badWeight" hidden></p></div>
     <div class="pq-f"><span class="lab" id="pl-k-label" data-t="karat"></span><div class="karats opills" id="pl-karats" role="radiogroup" aria-labelledby="pl-k-label"><button type="button" role="radio" data-plk="24">24</button><button type="button" role="radio" data-plk="22">22</button><button type="button" role="radio" data-plk="21">21</button><button type="button" role="radio" data-plk="18">18</button></div></div>

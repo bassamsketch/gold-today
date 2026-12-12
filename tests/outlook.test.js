@@ -8,7 +8,7 @@ test('the banks shown are those whose forecast is for the date most of them shar
   assert.equal(sharedHorizon([{ horizon: '2027-12' }, { horizon: '2027-06' }, { horizon: '2027-12' }]), '2027-12');
   assert.equal(sharedHorizon([]), '');
   assert.equal(sharedHorizon([{ horizon: '2028-06' }, { horizon: '2027-12' }]), '2027-12'); // a tie goes to the nearer date
-  const v = bankView({ targets: [{ institution: 'B', usd: 5250, horizon: '2027-12' }, { institution: 'A', usd: 4650, horizon: '2027-12' }, { institution: 'C', usd: 9000, horizon: '2027-06' }] });
+  const v = bankView({ targets: [{ institution: 'B', usd: 5250, horizon: '2027-12' }, { institution: 'A', usd: 4650, horizon: '2027-12' }, { institution: 'C', usd: 9000, horizon: '2027-06' }] }, Date.parse('2026-12-12'));
   assert.equal(v.horizon, '2027-12');
   assert.equal(v.n, 2);
   assert.deepEqual(v.list.map((x) => x.institution), ['A', 'B']); // lowest first; the bank with another date is left out

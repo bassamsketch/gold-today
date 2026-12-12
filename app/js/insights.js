@@ -81,7 +81,7 @@ const GAP_DAYS = 5; // a weekend with a holiday on each side
 export function bestPrice(price, daily, now = Date.now()) {
   const last = daily?.at(-1);
   const closeAt = last ? Date.parse(`${last.d}T21:00:00Z`) : -Infinity;
-  const real = Number.isFinite(price?.usd) && plausible(price.usd, { close: last?.c ?? null, closeAt, now });
+  const real = Number.isFinite(price?.usd) && !(price.updatedAt - now > AHEAD) && plausible(price.usd, { close: last?.c ?? null, closeAt, now });
   const saved = real ? { usd: price.usd, at: Number.isFinite(price.updatedAt) ? price.updatedAt : -Infinity } : null;
   // The Friday close stands while trading is shut, and after the reopening until a price from open trading
   // arrives: the saved price may be the quote the phone kept during the weekend.

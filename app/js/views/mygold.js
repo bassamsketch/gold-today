@@ -35,7 +35,23 @@ export function mount(app) {
   const sep = () => (app.state.lang === 'ar' ? '، ' : ', ');
   const rows = new Map(); // piece id -> its list item, updated in place (QA15)
   let editingId = null;
-  let sheetKarat = 22;
+  let sheetKarat = 22, sheetBar = true, original = null, pending = false;
+
+  function syncType() {
+    $('piece-type').hidden = sheetKarat !== 24;
+    for (const b of $('piece-type').querySelectorAll('[data-pktype]')) {
+      const chosen = (b.dataset.pktype === 'bar') === sheetBar;
+      b.tabIndex = chosen ? 0 : -1;
+      b.classList.toggle('on', chosen);
+      b.setAttribute('aria-checked', String(chosen));
+    }
+  }
+  $('piece-type').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pktype]');
+    if (!b) return;
+    sheetBar = b.dataset.pktype === 'bar';
+    syncType();
+  });
 
   function gainText(p, usd) {
     const g = pieceGain(p, usd);
@@ -61,7 +77,8 @@ export function mount(app) {
     edit.dataset.edit = p.id;
     edit.textContent = app.t('edit');
     edit.setAttribute('aria-label', app.t('editNamed', name));
-    setKaratText(li.querySelector('.piece-meta'), `${app.t('gramsOf', grams(p.grams), p.grams)}${sep()}${app.t('karatN', p.karat)}`, app.t('karatN', p.karat));
+    const kind = p.karat !== 24 ? '' : ' · ' + app.t(p.bar == null ? 'legacyType' : p.bar ? 'barOpt' : 'pieceOpt');
+    setKaratText(li.querySelector('.piece-meta'), `${app.t('gramsOf', grams(p.grams), p.grams)}${sep()}${app.t('karatN', p.karat)}${kind}`, app.t('karatN', p.karat));
     const e = sellEstimate([p], liveUsd());
     const value = li.querySelector('.piece-value');
     value.hidden = !e;
@@ -86,7 +103,7 @@ export function mount(app) {
     el.total.hidden = n === 0 || !has;
     el.noPrice.hidden = n === 0 || has; // never a 100% "loss" while the price is missing (QA10)
     el.keep.hidden = n === 0;
-    el.saveFailed.hidden = app.saved !== false; // the phone refused the last save: the pieces live only in this open app
+    el.saveFailed.hidden = app.piecesSaved; // the phone refused the last save: the pieces live only in this open app
     el.storageNote.parentElement.hidden = installed(); // home-screen apps keep their data
     el.add.disabled = n >= MAX_PIECES;
     el.max.hidden = n < MAX_PIECES;
@@ -163,6 +180,9 @@ export function mount(app) {
   };
 
   async function openEditor(piece) {
+    original = piece;
+    sheetBar = piece?.bar ?? true;
+    $('piece-conflict').hidden = true;
     editingId = piece ? piece.id : null;
     el.title.textContent = app.t(piece ? 'editPiece' : 'addPiece');
     fillPickers();
@@ -174,6 +194,7 @@ export function mount(app) {
     el.month.value = m;
     // the last piece's karat, else Today's choice unless that is 24, which is rare for jewellery (QA17)
     sheetKarat = piece?.karat ?? app.state.pieces.at(-1)?.karat ?? (app.state.karat === 24 ? 22 : app.state.karat);
+    syncType();
     el.removeRow.hidden = !piece;
     el.remove.hidden = false;
     el.confirm.hidden = true;
@@ -198,7 +219,7 @@ export function mount(app) {
       id: editingId ?? undefined,
       name: el.name.value.trim(),
       grams: parseNumber(el.grams.value),
-      karat: sheetKarat,
+      karat: sheetKarat, bar: sheetBar,
       boughtPrice: badPaid ? null : paid,
       boughtYm: ym,
     });
@@ -208,21 +229,29 @@ export function mount(app) {
     if (!piece) return el.grams.focus();
     if (badPaid) return el.paid.focus();
     if (badWhen) return (el.month.value && !el.year.value ? el.year : el.month).focus();
-    const list = app.state.pieces;
-    const i = list.findIndex((p) => p.id === piece.id);
-    if (i >= 0) list[i] = piece;
-    else if (list.length < MAX_PIECES) list.push(piece);
-    app.persist();
-    navigator.storage?.persist?.()?.catch(() => {}); // ask the browser to keep the saved pieces (QA9)
-    app.emit('pieces');
-    el.sheet.close('save');
+    commit(piece);
   }
 
-  function listText() {
+  async function commit(piece) {
+    if (pending || !$('piece-conflict').hidden) return;
+    pending = true;
+    try {
+      if (!await app.writePiece(original, piece)) {
+        $('piece-conflict').hidden = false;
+        $('piece-conflict').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (piece) navigator.storage?.persist?.()?.catch(() => {});
+      el.sheet.close(piece ? 'save' : 'remove');
+    } finally { pending = false; }
+  }
+
+  function listText(includePaid) {
     const lang = app.state.lang;
     const lines = app.state.pieces.map((p) => {
       const parts = [app.t('gramsOf', grams(p.grams), p.grams), app.t('karatN', p.karat)];
-      if (p.boughtPrice != null) parts.push(app.t('listPaid', p.boughtPrice, monthYear(lang, p.boughtYm)));
+      if (p.karat === 24 && p.bar != null) parts.push(app.t(p.bar ? 'barOpt' : 'pieceOpt'));
+      if (includePaid && p.boughtPrice != null) parts.push(app.t('listPaid', p.boughtPrice, monthYear(lang, p.boughtYm)));
       return `• ${p.name || app.t('unnamed')}: ${parts.join(sep())}`;
     });
     return [app.t('listTitle'), ...lines].join('\n');
@@ -241,6 +270,7 @@ export function mount(app) {
     const b = e.target.closest('[data-pk]');
     if (!b) return;
     sheetKarat = Number(b.dataset.pk);
+    syncType();
     syncKarats(el.karats, sheetKarat, 'pk');
   });
   el.chips.addEventListener('click', (e) => {
@@ -258,15 +288,23 @@ export function mount(app) {
     el.remove.hidden = false;
     el.remove.focus();
   });
-  el.removeYes.addEventListener('click', () => {
-    app.state.pieces = app.state.pieces.filter((p) => p.id !== editingId);
-    app.persist();
-    app.emit('pieces');
-    el.sheet.close('remove');
-  });
+  el.removeYes.addEventListener('click', () => commit(null));
   el.cancel.addEventListener('click', () => el.sheet.close('cancel'));
   el.how.addEventListener('click', () => app.showInstall?.());
-  el.shareList.addEventListener('click', () => shareTextOnly(app, listText()));
+  const preview = $('list-preview'), shareSheet = $('list-sheet'), include = $('list-paid');
+  el.shareList.addEventListener('click', () => {
+    include.checked = false;
+    include.parentElement.hidden = !app.state.pieces.some((p) => p.boughtPrice != null);
+    preview.textContent = listText(false);
+    openSheet(shareSheet);
+  });
+  include.addEventListener('change', () => { preview.textContent = listText(include.checked); });
+  $('list-cancel').addEventListener('click', () => shareSheet.close());
+  $('list-confirm').addEventListener('click', () => {
+    shareTextOnly(app, preview.textContent);
+    shareSheet.close();
+  });
+  closeOnBackdrop(shareSheet);
   closeOnBackdrop(el.sheet);
 
   app.on('currency', () => { el.mid._v = undefined; }); // count in the new currency from its own figure

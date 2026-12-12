@@ -1,6 +1,6 @@
 import { bankView, sideOf, forecastRecord, fallNow, fallsSummary, keptOdds, risingOdds, earlierPrices, gap, scaleAt } from '../outlook.js';
 import { recordHigh, pastFalls, priceDay, bestPrice, historyWindow, recordX, yearRange } from '../insights.js';
-import { yearShareBelow, tierOf } from '../history.js';
+import { yearShareBelow, tierOf, muscatDate } from '../history.js';
 import { dayMonthYear, monthYear, lastPriceText, durationText, sinceDay } from '../i18n.js';
 import { formatNum } from '../price.js';
 import { drawHistory } from '../ui/chart.js';
@@ -132,13 +132,22 @@ export function mount(app) {
 
   function renderBanks(h, fc, bp, rec) {
     const lang = app.state.lang, code = app.money.code, live = bp.usd;
-    const view = bankView(fc);
+    const view = bankView(fc, Date.now());
     el.noBanks.hidden = Boolean(view) || !app.dataReady;
     el.banksBody.hidden = !view;
-    if (!view) return;
+    el.open.hidden = !view;
+    if (!view) {
+      el.noBanks.textContent = fc?.asOf ? app.t('expiredForecasts', dayMonthYear(lang, fc.asOf)) : app.t('noForecasts');
+      el.list.replaceChildren();
+      if (el.sheet.open) el.sheet.close();
+      return;
+    }
+    renderSources(view.list);
+    const quarter = view.list.some((x) => x.period === 'Q4');
+    const timing = quarter ? view.horizon.slice(0, 4) + '-Q4' : view.horizon;
     const today = value(live), lo = value(view.list[0].usd), hi = value(view.list.at(-1).usd);
     const side = sideOf(lo, hi, today);
-    el.banksHead.textContent = app.t('banksHead', view.n, side, view.horizon);
+    el.banksHead.textContent = app.t('banksHead', view.n, side, timing);
     figure(el.bToday, shown(live));
     el.bTodayU.textContent = app.t('curPerGram', code, g(live));
     el.bLabel.textContent = app.t('fcLabel', lo === hi);
@@ -146,13 +155,9 @@ export function mount(app) {
     el.bRange.classList.toggle('rng', lo !== hi);
     if (lo === hi) figure(el.bRange, hiText);
     else el.bRange.replaceChildren(loText, make('small', null, ` ${app.t('toWord')} `), hiText);
-    el.bBy.textContent = app.t('targetBy', view.horizon);
+    el.bBy.textContent = quarter ? app.t('lateYear', timing.slice(0, 4)) : app.t('targetBy', timing);
     // the lower of the two stands first, as on the track under them
     el.figBanks.style.order = side === 'down' ? '-1' : '';
-    // a range too long for half the card (Lebanese pounds in Arabic) takes a row of its own
-    const figs = el.figBanks.parentElement;
-    figs.classList.remove('stack');
-    if (el.bRange.scrollWidth > el.bRange.clientWidth + 1) figs.classList.add('stack');
 
     // one track: today's price as the light dot, the banks' range as the gold band (each bank is named in the list below)
     const from = Math.min(today, lo), to = Math.max(today, hi);
@@ -168,7 +173,7 @@ export function mount(app) {
     const [a, b] = side === 'down' ? [between(live, view.list.at(-1).usd), between(live, view.list[0].usd)]
       : side === 'both' ? [between(live, view.list[0].usd), between(view.list.at(-1).usd, live)]
         : [between(view.list[0].usd, live), between(view.list.at(-1).usd, live)];
-    el.fcBuy.textContent = app.t('fcBuy', side, amount(a), amount(b), view.horizon, view.n, code);
+    el.fcBuy.textContent = app.t('fcBuy', side, amount(a), amount(b), timing, view.n, code);
     const tens = side === 'up' || side === 'down';
     el.fc10.hidden = !tens || onTen(b) === 0;
     if (tens) el.fc10.textContent = app.t('on10', onTen(a), onTen(b), code);
@@ -199,11 +204,13 @@ export function mount(app) {
       if (say) el.missVerdict.textContent = app.t('missVerdict', record.verdict);
     }
 
-    el.banksT.textContent = app.t('banksT', view.horizon);
+    el.banksT.textContent = quarter ? app.t('periods') : app.t('banksT', view.horizon);
     el.banksS.textContent = app.t('banksSub', app.t('curPerGramFull', code));
     el.bankList.replaceChildren(...view.list.map((x) => {
       const li = make('li');
-      li.append(make('span', null, lang === 'ar' ? x.institutionAr || x.institution : x.institution), make('b', null, shown(x.usd)));
+      const bank = make('span', null, lang === 'ar' ? x.institutionAr || x.institution : x.institution);
+      if (quarter) bank.append(make('small', 'bank-period', periodOf(x)));
+      li.append(bank, make('b', null, shown(x.usd)));
       return li;
     }));
     el.updated.textContent = fc.asOf ? app.t('updatedOn', dayMonthYear(lang, fc.asOf)) : '';
@@ -212,7 +219,9 @@ export function mount(app) {
   function renderPast(h, bp, rec) {
     const lang = app.state.lang, live = bp.usd;
     // every completed fall of 20% or more since 1971, and the one under way since the record (OL2)
-    const falls = pastFalls(h.monthly), sum = fallsSummary(falls);
+    const month = muscatDate(Date.now()).slice(0, 7);
+    const completed = h.monthly.filter((x) => x.d < month);
+    const falls = pastFalls(completed), sum = fallsSummary(falls);
     const current = fallNow(h, live, rec, Date.now());
     const today = underPct(live, rec);
     el.pastVerdict.hidden = el.falls.hidden = el.buyPast.hidden = !sum;
@@ -245,7 +254,7 @@ export function mount(app) {
     }
 
     // when keeping: how often gold was worth more 1, 5 and 10 years on, and the worst 10 years
-    const rows = keptOdds(h.monthly);
+    const rows = keptOdds(completed);
     el.keep.hidden = !rows.length;
     el.keptHead.textContent = app.t(risingOdds(rows) ? 'keptHead' : 'keptT');
     el.odds.replaceChildren(...rows.map((r) => {
@@ -280,13 +289,16 @@ export function mount(app) {
     renderBanks(h, fc, bp, rec);
     renderPast(h, bp, rec);
     el.data.replaceChildren(`${app.t('dataSources')}: `, latin(validRates(app.data.rates) ? `${DATA}, ExchangeRate-API` : DATA));
-    el.open.hidden = !fc?.targets?.length;
-    if (fc) renderSources(fc);
   }
 
-  function renderSources(fc) {
+  const periodOf = (x) => x.period === 'Q4' ? app.t('q4', x.horizon.slice(0, 4)) : app.t('targetBy', x.horizon);
+  let sourceKey;
+  function renderSources(list) {
     const lang = app.state.lang, k = app.state.karat;
-    el.list.replaceChildren(...[...(fc.targets || [])].sort((a, b) => a.usd - b.usd).map((x) => { // the screen's order (OL12)
+    const key = JSON.stringify([lang, k, app.money.code, list, list.map((x) => shown(x.usd))]);
+    if (key === sourceKey && el.list.childElementCount) return;
+    sourceKey = key;
+    el.list.replaceChildren(...list.map((x) => {
       const li = make('li');
       const name = make('b', null, lang === 'ar' ? x.institutionAr || x.institution : x.institution);
       // the target for the chosen karat in rials per gram, then the dollar figure it comes from (QA25)
@@ -294,7 +306,7 @@ export function mount(app) {
       const unit = make('span');
       const text = shown(x.usd);
       setKaratText(unit, app.t('srcGram', k, app.money.code, text), app.t('karatN', k));
-      main.append(make('span', 'num', text), ' ', unit, ` · ${app.t('targetBy', x.horizon)}`);
+      main.append(make('span', 'num', text), ' ', unit, ` · ${periodOf(x)}`);
       const meta = make('p', 'sub');
       meta.append(`${app.t('publishedVia', dayMonthYear(lang, x.published))} `, latin(x.reportedBy || x.institution));
       li.append(name, main, make('p', 'sub', app.t('srcOz', x.usd)), meta);

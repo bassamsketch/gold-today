@@ -28,16 +28,14 @@ export function mount(app) {
     const usd = bestPrice(app.price, app.data.history?.daily, Date.now())?.usd;
     setKaratText(el.cap, app.t('curCap', k), app.t('karatN', k));
     el.list.replaceChildren(...CURRENCIES.map((code) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(code === chosen));
-      b.dataset.cur = code;
+      const li = document.createElement('label');
+      const b = document.createElement('input');
+      b.type = 'radio';
+      b.name = 'display-currency';
+      b.value = b.dataset.cur = code;
+      b.checked = code === chosen;
       const ok = available(code, rates);
       b.disabled = !ok;
-      const dot = document.createElement('span');
-      dot.className = 'dot';
       const name = document.createElement('span');
       name.className = 'name';
       name.textContent = app.t('curName', code);
@@ -50,8 +48,7 @@ export function mount(app) {
         num.textContent = fmt(fromRials(gramPrice(usd, k), code, rates), code, 'gram');
         val.append(num, ` ${app.t('curUnit', code)}`);
       }
-      b.append(dot, name, val);
-      li.append(b);
+      li.append(b, name, val);
       return li;
     }));
     el.rates.hidden = !rates;
@@ -73,17 +70,30 @@ export function mount(app) {
   }
 
   el.open.addEventListener('click', () => {
+    keyboardMove = false;
     renderSheet();
     openSheet(el.sheet);
   });
   el.close.addEventListener('click', () => el.sheet.close(''));
   closeOnBackdrop(el.sheet);
-  el.list.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cur]');
-    if (!b || b.disabled) return;
-    app.setCurrency(b.dataset.cur);
-    el.sheet.close('');
+  el.list.addEventListener('change', (e) => {
+    if (e.target.checked && app.state.currency !== e.target.value) app.setCurrency(e.target.value);
   });
+  el.list.addEventListener('click', (e) => {
+    const b = e.target.closest('input[data-cur]');
+    if (!b || b.disabled) return;
+    if (e.detail || !keyboardMove) {
+      if (app.state.currency !== b.value) app.setCurrency(b.value);
+      el.sheet.close('');
+    }
+  });
+  let keyboardMove = false;
+  el.list.addEventListener('keydown', (e) => {
+    keyboardMove = e.key.startsWith('Arrow');
+    if (e.key === 'Enter') el.sheet.close('');
+  });
+  el.list.addEventListener('keyup', () => { keyboardMove = false; });
+  el.list.addEventListener('pointerdown', () => { keyboardMove = false; });
   el.back.addEventListener('click', () => {
     app.setCurrency('OMR');
     el.open.focus(); // the link hides with the note, so focus moves to the currency button

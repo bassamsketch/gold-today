@@ -44,6 +44,7 @@ export function syncKarats(container, value, attr) {
     const sel = Number(b.dataset[attr]) === value;
     b.classList.toggle('on', sel);
     b.setAttribute('aria-checked', String(sel));
+    b.tabIndex = sel ? 0 : -1;
     if (sel) on = b;
   });
   const line = container.querySelector('.kline');

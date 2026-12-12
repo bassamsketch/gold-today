@@ -1,3 +1,4 @@
+import { priceTime } from '../i18n.js';
 import { planOutcome, coverGram, normalPrice, guessMove } from '../plan.js';
 import { buyAdvice, parseNumber, ambiguousComma } from '../calc.js';
 import { gramPrice, formatNum } from '../price.js';
@@ -37,17 +38,21 @@ export function mount(app) {
   const s = { grams: 20, karat: 22, bar: false, pay: 'today', paid: null, sell: 'today', then: null };
   let open = false;
 
-  const usdNow = () => app.best()?.usd ?? null;
+  let snapshot = null;
+  const usdNow = () => snapshot?.usd ?? app.best()?.usd ?? null;
   const isBar = () => s.bar && s.karat === 24;
   // the shops' posted rate sets the normal price of jewellery, as in the price check
-  const kindOf = () => ({ grams: s.grams, karat: s.karat, bar: isBar(), shop: isBar() ? null : shopFor(app.data.shoprates, s.karat) });
+  const kindOf = () => ({ grams: s.grams, karat: s.karat, bar: isBar(), shop: isBar() ? null : shopFor(snapshot ? snapshot.board : app.data.shoprates, s.karat, snapshot?.captured ?? Date.now()) });
   const gramNow = (usd) => gramPrice(usd, s.karat);
   // the normal shop price of the piece today, and the decimals it is said to
   const normalOf = (usd) => {
     const kind = kindOf(), guide = usd != null && Number.isFinite(s.grams) ? buyAdvice(kind, usd) : null;
     return guide ? { price: normalPrice(kind, usd), dp: guide.dp } : null;
   };
-  const mark = (group, attr, value) => group.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute('aria-checked', String(b.dataset[attr] === value)));
+  const mark = (group, attr, value) => group.querySelectorAll(`[data-${attr}]`).forEach((b) => {
+    b.tabIndex = b.dataset[attr] === value ? 0 : -1;
+    b.setAttribute('aria-checked', String(b.dataset[attr] === value));
+  });
   const clear = (input, err) => {
     input.setAttribute('aria-invalid', 'false');
     err.hidden = true;
@@ -57,6 +62,9 @@ export function mount(app) {
     if (!open) return;
     const usd = usdNow();
     el.noPrice.hidden = usd != null;
+    const ref = snapshot || app.best();
+    $('pl-stamp').hidden = !snapshot && !ref?.old;
+    if (ref) setText($('pl-stamp'), app.t('quoteTime', priceTime(app.state.lang, ref.at)));
 
     // the entries
     syncKarats(el.karats, s.karat, 'plk');
@@ -177,6 +185,7 @@ export function mount(app) {
 
   /** Open the calculator, with a piece to start from when it comes from the price check. */
   function openPlan(start = {}) {
+    snapshot = start.snapshot || null;
     s.karat = KARATS.includes(start.karat) ? start.karat : app.state.karat;
     s.bar = start.bar === true && s.karat === 24;
     if (Number.isFinite(start.grams)) s.grams = start.grams;
@@ -207,7 +216,7 @@ export function mount(app) {
       const karat = Number(document.querySelector('#pc-karats [aria-checked=true]')?.dataset.ck);
       const bar = document.querySelector('#pc-type [aria-checked=true]')?.dataset.type === 'bar';
       const grams = parseNumber($('pc-grams').value), paid = parseNumber($('pc-price').value);
-      openPlan({ karat, bar, grams: okGrams(grams) ? grams : NaN, paid: okGrams(grams) && okPaid(paid) ? paid : NaN });
+      openPlan({ snapshot: app.buySnapshot, karat, bar, grams: okGrams(grams) ? grams : NaN, paid: okGrams(grams) && okPaid(paid) ? paid : NaN });
     }
   });
   ['price', 'data', 'lang'].forEach((evt) => app.on(evt, render));

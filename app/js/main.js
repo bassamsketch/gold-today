@@ -1,4 +1,4 @@
-import { load, save } from './store.js';
+import { load, save, PIECES, changePiece } from './store.js';
 import { t } from './i18n.js';
 import { syncKarats } from './ui/karats.js';
 import { closeOpenSheet } from './ui/sheet.js';
@@ -39,6 +39,26 @@ export const app = {
   },
   t: (key, ...args) => t(state.lang, key, ...args),
   saved: true, // false when the last save did not reach the phone's storage
+  piecesSaved: true,
+  async writePiece(original, next) {
+    const update = () => {
+      const result = changePiece(app.piecesSaved ? storage : null, state.pieces, original, next);
+      state.pieces = result.pieces;
+      if (!result.conflict) {
+        app.piecesSaved = result.saved;
+        if (result.saved) app.persist(); // retire the legacy copy
+      }
+      app.emit('pieces');
+      return !result.conflict;
+    };
+    if (!navigator.locks?.request) return update();
+    try {
+      return await navigator.locks.request(PIECES, update);
+    } catch (error) {
+      if (error.name !== 'SecurityError') throw error;
+      return update();
+    }
+  },
   persist() {
     const ok = save(state, storage);
     if (ok !== app.saved) {
@@ -74,6 +94,13 @@ export const app = {
   setView,
   installOffer: null, // the browser's own install box, kept for the install tip's button
 };
+
+window.addEventListener('storage', (event) => {
+  if ((event.key === PIECES || event.key == null) && app.piecesSaved) {
+    state.pieces = load(storage).pieces;
+    app.emit('pieces');
+  }
+});
 
 // The browser's install box (Chrome, Samsung Internet and Edge) can be offered before the tabs load, so it is
 // caught here for the install tip (install.js). Holding it back keeps one offer on screen, in the app's language.
@@ -136,15 +163,51 @@ document.addEventListener('click', (e) => {
 });
 
 let dataAt = 0;
+const dataNames = Object.keys(app.data);
+const pending = new Map();
+function loadFile(name) {
+  if (pending.has(name)) return pending.get(name);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  const job = fetch(`data/${name}.json`, { signal: controller.signal })
+    .then((r) => r.ok ? r.json() : null)
+    .then((file) => {
+      if (file == null) return;
+      if (name === 'history' && !(Array.isArray(file.daily) && Array.isArray(file.monthly))) return;
+      if (name === 'places' && !Array.isArray(file)) return;
+      app.data[name] = file;
+      // Render usable prices immediately, even if the directory or news is unavailable.
+      if (['history', 'rates', 'shoprates'].includes(name)) app.emit('data');
+    })
+    .catch(() => {}) // retain the last successfully loaded copy
+    .finally(() => { clearTimeout(timer); pending.delete(name); });
+  pending.set(name, job);
+  return job;
+}
 async function loadData() {
-  const names = ['history', 'forecasts', 'why', 'news', 'places', 'rates', 'shoprates'];
-  const files = await Promise.all(
-    names.map((n) => fetch(`data/${n}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)),
-  );
-  // a file that failed to load never replaces one already in hand
-  names.forEach((n, i) => { if (files[i] != null || app.data[n] == null) app.data[n] = files[i]; });
+  await Promise.all(dataNames.map(loadFile));
   dataAt = Date.now();
 }
+app.retry = async (...names) => {
+  await Promise.all(names.filter((name) => dataNames.includes(name)).map(loadFile));
+  app.emit('data');
+};
+
+// Arrow keys follow the visual order. Only the checked option is in the Tab order.
+document.addEventListener('keydown', (e) => {
+  const group = e.target.closest('button[role=radio]')?.closest('[role=radiogroup]');
+  if (!group || e.altKey || e.metaKey || e.ctrlKey) return;
+  const dir = getComputedStyle(group).direction === 'rtl' ? -1 : 1;
+  const step = { ArrowLeft: -dir, ArrowRight: dir, ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (!step && !['Home', 'End'].includes(e.key)) return;
+  const buttons = [...group.querySelectorAll('button[role=radio]:enabled')];
+  const i = buttons.indexOf(e.target);
+  if (i < 0) return;
+  e.preventDefault();
+  const next = e.key === 'Home' ? buttons[0] : e.key === 'End' ? buttons.at(-1) : buttons[(i + step + buttons.length) % buttons.length];
+  next.focus();
+  next.click();
+});
 
 // An app left open on the home screen for days kept the closes and the news of the day it was opened
 // (review, 2026-11-29): back on screen after an hour, the data files are read again.

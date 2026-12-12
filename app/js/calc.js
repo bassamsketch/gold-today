@@ -44,7 +44,7 @@ const roundTo = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp + 0; // + 0 turns
 
 const EXAMPLE = { grams: 20, karat: 22 };
 const priced = (usd) => Number.isFinite(usd) && usd > 0;
-const okAmount = (v) => Number.isFinite(v) && v > 0 && v <= MAX_PRICE;
+const okAmount = (v) => Number.isFinite(v) && v >= 1 && v <= MAX_PRICE;
 const middle = (cut) => (cut.low + cut.high) / 2;
 // The world price and a shop's own gold rate differ a little, and the price moves through the day. A price counts
 // as "less than the gold costs" only when it is short by more than this share of the gold.
@@ -83,7 +83,7 @@ export function buyAdvice({ grams, karat, price = null, bar = false, shop = null
     ? [r(raw * (1 + band[0])), r(raw * (1 + band[1]))]
     : [r((raw + grams * over[0]) * (1 + VAT)), r((raw + grams * over[1]) * (1 + VAT))];
   // on a sale a shop keeps the middle of its usual cut: of a bar as 24 karat, of 24 karat jewellery as jewellery
-  const back = r(raw * (1 - middle(isBar || karat !== 24 ? cutOf(karat) : DEDUCTION)));
+  const back = r(raw * (1 - middle(cutOf(karat, isBar))));
   const guide = {
     gold, fair, back, dp, bar: isBar, rate,
     typical: [MAKING_TYPICAL.low, MAKING_TYPICAL.high], band: band && band.map((b) => roundTo(b * 100, 1)),
@@ -118,12 +118,12 @@ export function buyAdvice({ grams, karat, price = null, bar = false, shop = null
  * the offer is more than 2% above the gold's value, which no shop pays. `gap` is the distance in rials to the
  * usual range from outside it, or up to its highest offer from inside. Null for impossible input.
  */
-export function sellAdvice({ grams, karat, offer = null }, usdPerOz) {
+export function sellAdvice({ grams, karat, bar = true, offer = null }, usdPerOz) {
   if (!okGrams(grams) || !KARATS.includes(karat) || !priced(usdPerOz)) return null;
-  const raw = grams * gramPrice(usdPerOz, karat), dp = dpOf(raw), r = (x) => roundTo(x, dp), cut = cutOf(karat);
+  const raw = grams * gramPrice(usdPerOz, karat), dp = dpOf(raw), r = (x) => roundTo(x, dp), cut = cutOf(karat, bar);
   const value = r(raw);
   const fair = [r(raw * (1 - cut.high)), r(raw * (1 - cut.low))];
-  const guide = { value, fair, dp, bar: karat === 24, cut: [roundTo(cut.low * 100, 1), roundTo(cut.high * 100, 1)] };
+  const guide = { value, fair, dp, bar: karat === 24 && bar, cut: [roundTo(cut.low * 100, 1), roundTo(cut.high * 100, 1)] };
   if (offer == null) return guide;
   if (!okAmount(offer)) return null;
   const paid = r(offer), keeps = r(value - paid);
