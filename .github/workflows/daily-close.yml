@@ -28,7 +28,13 @@ jobs:
   close:
     runs-on: ubuntu-latest
     steps:
+      # the latest main, not the commit that started a push run: when the news routine pushes two lines in quick
+      # succession, a run that starts from the first one would work on stale files and its rebase would conflict.
+      # The history lets archive-news.mjs add every line of the last days, so none is lost if a run is skipped
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
       - uses: actions/setup-node@v4
         with:
           node-version: 22

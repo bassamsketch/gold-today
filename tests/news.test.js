@@ -89,3 +89,41 @@ test('the direction is read from the first word that names one, and a line that 
   assert.equal(lineDirection(undefined), null);
   assert.equal(lineAgrees(line('2026-12-04', { en: 'Gold was little changed.' }), -98.14), true);
 });
+
+test('the archive step adds every line committed lately, so two quick pushes lose neither day', async () => {
+  const { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { spawnSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'archive-'));
+  const run = (bin, args) => {
+    const r = spawnSync(bin, args, { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  mkdirSync(join(dir, 'scripts')); mkdirSync(join(dir, 'app/js'), { recursive: true }); mkdirSync(join(dir, 'app/data'));
+  copyFileSync(new URL('../scripts/archive-news.mjs', import.meta.url), join(dir, 'scripts/archive-news.mjs'));
+  copyFileSync(new URL('../app/js/news.js', import.meta.url), join(dir, 'app/js/news.js'));
+  const write = (name, obj) => writeFileSync(join(dir, 'app/data', name), `${JSON.stringify(obj, null, 2)}\n`);
+  run('git', ['init', '-q']);
+  write('news.json', { lines: [line('2026-12-14')] });
+  write('why.json', line('2026-12-14'));
+  run('git', ['add', '-A']); run('git', ['commit', '-qm', 'a']);
+  // the routine writes a missed day, then the next one, before any archive run
+  write('why.json', line('2026-12-15'));
+  run('git', ['commit', '-qam', 'b']);
+  write('why.json', line('2026-12-16', { en: 'Gold fell.', ar: 'تراجع الذهب.' }));
+  run('git', ['commit', '-qam', 'c']);
+  run('node', ['scripts/archive-news.mjs']);
+  const saved = JSON.parse(readFileSync(join(dir, 'app/data/news.json'), 'utf8'));
+  assert.deepEqual(saved.lines.map((x) => x.date), ['2026-12-14', '2026-12-15', '2026-12-16']);
+  assert.equal(saved.lines.at(-1).en, 'Gold fell.');
+  // a line corrected by hand in the archive is not put back from the committed why.json
+  write('news.json', { lines: saved.lines.map((x) => (x.date === '2026-12-15' ? { ...x, en: 'Gold rose, corrected.' } : x)) });
+  run('git', ['commit', '-qam', 'd']);
+  run('node', ['scripts/archive-news.mjs']);
+  const again = JSON.parse(readFileSync(join(dir, 'app/data/news.json'), 'utf8'));
+  assert.equal(again.lines.find((x) => x.date === '2026-12-15').en, 'Gold rose, corrected.');
+  assert.equal(run('git', ['status', '--porcelain']), '', 'an unchanged archive is not rewritten');
+  rmSync(dir, { recursive: true, force: true });
+});

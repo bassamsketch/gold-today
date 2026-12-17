@@ -1,8 +1,8 @@
 # The daily news routine
 
 A scheduled Claude routine writes the "latest gold news" line, `app/data/why.json` (design 7.11, N11), after each
-trading session. This file is the routine's full instructions. Its stored prompt only points here, so a fix to the
-steps is a commit to this file, and the stored prompt never needs editing.
+trading session. This file is the routine's full instructions. Its stored prompt should only point here (see
+"Stored prompt"), so that a fix to the steps is a commit to this file and the prompt needs no editing.
 
 Why it works this way: the routine runs in a cloud sandbox whose network may block news sites. On 2026-12-07
 `www.cnbc.com` did not resolve there and no line was written. So the articles are read on GitHub's machines by the
@@ -10,10 +10,16 @@ workflow **Gold news sources** (`.github/workflows/gold-news-sources.yml`). It p
 `news-feed`, and the routine reads them with git. The routine's only network needs are GitHub (git and `gh api`)
 and the web search tool.
 
+`CLAUDE.md` at the repository root points every Claude session here. That makes a routine whose stored prompt
+still holds the older inline steps (WebFetch CNBC and Kitco, then web search) use the gathered articles as
+well. It is a safety net: the stored prompt below should still replace the older one. Lines for 2026-12-15 and
+2026-12-16 were missed because the stored prompt had never been switched over.
+
 ## Stored prompt
 
-Paste this as the scheduled task's prompt (claude.ai/code → Routines). Run it daily, Monday to Friday, at 21:30 UTC
-(01:30 Muscat, Tuesday to Saturday):
+Paste this as the scheduled task's prompt (claude.ai/code → Routines). Run it Monday to Friday at 23:45 UTC (03:45
+Muscat, Tuesday to Saturday). Not earlier: Kitco's end-of-day "PM Report", the article that covers the whole
+session, came out between 21:54 and 23:13 UTC in December 2026. At 23:45 the day is still that session's day:
 
 > Keep the "latest gold news" line of Gold Today up to date. Work in the GitHub repository bassamsketch/gold-today.
 > First run `git fetch origin main && git checkout -B main origin/main`. Then follow `docs/news-routine.md` from
@@ -61,10 +67,17 @@ Paste this as the scheduled task's prompt (claude.ai/code → Routines). Run it 
 
 4. **Check the direction.** Gold "rose" or "fell" by the app's measure: the 21:00 UTC close of `day` against the
    close before it. Use, in this order: `close.close` with `close.previous` from step 2; the last two entries of
-   `daily` in `app/data/history.json` when the last one is `day`; `close.live` with `close.previous`; or the
-   figures in the article. If the article's direction disagrees with the closes, the closes win: write about the
-   move they show, and give the reason only if the article supports it for that direction. If the direction
-   cannot be confirmed, write nothing, and notify the owner.
+   `daily` in `app/data/history.json` when the last one is `day`; `close.live` with `close.previous`, only when
+   `close.liveAtClose` is true (a live price read at any other hour has moved on from the close); or the
+   article's own change figure (for example "up $37.90") against the session before. At 23:45 UTC the close is
+   usually not saved yet, so the article's figure is the usual measure. Kitco measures it from its own
+   previous-day price, not the 21:00 UTC close. On a day it calls nearly flat (under about 0.2%), the two can
+   disagree, so write nothing unless a close confirms the direction. Two closes count only when they are consecutive sessions: in step 2's file
+   `close.consecutive` is true; in `history.json` no trading day lies between them. A close missing from the
+   history (as 2026-12-14's was) makes the pair span two sessions, so skip that pair and use the next source. If
+   the article's direction disagrees with consecutive closes, the closes win: write about the move they show, and
+   give the reason only if the article supports it for that direction. If the direction cannot be confirmed,
+   write nothing, and notify the owner.
 
 5. **Write the line.** Overwrite `app/data/why.json` with exactly these five fields, in this order:
    `{"date": "<day>", "ar": "...", "en": "...", "source": "...", "url": "..."}`.

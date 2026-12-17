@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { easter, marketClosed, sessionDay, daysBefore, plan, lineFaults, listingLinks, parseArticle, parseRss, aboutGold, decode } from '../scripts/gold-news.mjs';
+import { easter, marketClosed, sessionDay, daysBefore, plan, lineFaults, listingLinks, parseArticle, parseRss, aboutGold, decode, closePair } from '../scripts/gold-news.mjs';
 
 const at = (iso) => new Date(iso);
 const good = {
@@ -97,4 +97,30 @@ test('an article is read from its JSON-LD, or from its meta tags', () => {
 test('RSS items give title, link, time and outlet', () => {
   const xml = '<rss><channel><item><title>Gold falls as dollar rises - Reuters</title><link>https://news.google.com/rss/articles/abc</link><pubDate>Mon, 07 Dec 2026 18:02:00 GMT</pubDate><source url="https://www.reuters.com">Reuters</source></item></channel></rss>';
   assert.deepEqual(parseRss(xml), [{ title: 'Gold falls as dollar rises - Reuters', link: 'https://news.google.com/rss/articles/abc', published: '2026-12-07T18:02:00.000Z', source: 'Reuters' }]);
+});
+
+test('closePair says whether the saved close before a day is the session just before it', () => {
+  const daily = [{ d: '2026-12-10', c: 3692.97 }, { d: '2026-12-11', c: 3720.35 }, { d: '2026-12-15', c: 3702.82 }, { d: '2026-12-16', c: 3658.55 }];
+  assert.deepEqual(closePair(daily, '2026-12-16'), { day: '2026-12-16', close: 3658.55, previousDay: '2026-12-15', previous: 3702.82, consecutive: true, live: null, liveAtClose: false });
+  // 2026-12-14's close is missing, so Tuesday's close is compared with Friday's
+  assert.deepEqual(closePair(daily, '2026-12-15'), { day: '2026-12-15', close: 3702.82, previousDay: '2026-12-11', previous: 3720.35, consecutive: false, live: null, liveAtClose: false });
+  // Monday against Friday is consecutive
+  assert.equal(closePair(daily, '2026-12-14').consecutive, true);
+  assert.equal(closePair(daily, '2026-12-14').close, null);
+  // across a holiday (Christmas 2026 is a Friday): Monday 28 against Thursday 24
+  assert.equal(closePair([{ d: '2026-12-24', c: 1 }], '2026-12-28').consecutive, true);
+  assert.deepEqual(closePair([], '2026-12-16'), { day: '2026-12-16', close: null, previousDay: null, previous: null, consecutive: false, live: null, liveAtClose: false });
+});
+
+test('closePair trusts the live price as the close only in the hour after 21:00 UTC, between consecutive sessions', () => {
+  const daily = [{ d: '2026-12-11', c: 3720.35 }, { d: '2026-12-15', c: 3702.82 }];
+  const live = (iso) => ({ usd: 3660, at: iso });
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T21:20:00Z')).liveAtClose, true);
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T22:00:00Z')).liveAtClose, false, 'an hour late');
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T20:59:00Z')).liveAtClose, false, 'before the close');
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-17T01:49:06Z')).liveAtClose, false, 'next morning');
+  // 2026-12-15's file: Friday's close against a price from the next morning
+  assert.equal(closePair(daily, '2026-12-15', live('2026-12-16T09:33:05Z')).liveAtClose, false);
+  assert.equal(closePair(daily, '2026-12-15', live('2026-12-15T21:10:00Z')).liveAtClose, false, 'not consecutive');
+  assert.equal(closePair(daily, '2026-12-16', { usd: null, at: '2026-12-16T21:20:00Z' }).liveAtClose, false);
 });

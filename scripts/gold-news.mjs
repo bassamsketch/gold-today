@@ -286,13 +286,27 @@ export async function gather(day, { history = null, live = null } = {}) {
     feed.sources.google = { ok: true, headlines: feed.headlines.length };
   } catch (e) { feed.sources.google = { ok: false, error: e.message }; }
   // the day's close and the one before it, so the routine can check the direction without the price service
-  if (history) {
-    const daily = history.daily ?? [];
-    const today = daily.find((x) => x.d === day)?.c ?? null;
-    const before = daily.filter((x) => x.d < day).at(-1) ?? null;
-    feed.close = { day, close: today, previousDay: before?.d ?? null, previous: before?.c ?? null, live };
-  }
+  if (history) feed.close = closePair(history.daily ?? [], day, live);
   return feed;
+}
+
+/**
+ * The close of `day`, the saved close before it, and the live price the workflow saw. `consecutive` is false when
+ * that earlier close is not the session just before `day` (its close is missing from history.json, as 2026-12-14's
+ * was): the two closes then span more than one session and do not show the day's own move. `liveAtClose` is true
+ * only when the live price was read in the hour after that day's 21:00 UTC close and `consecutive` holds, so it
+ * stands in for a missing close; a price read later has moved on (2026-12-15's file held one from the next
+ * morning, which made a day gold rose read as a fall).
+ */
+export function closePair(daily, day, live = null) {
+  const close = daily.find((x) => x.d === day)?.c ?? null;
+  const before = daily.filter((x) => x.d < day).at(-1) ?? null;
+  const previousDay = before?.d ?? null;
+  const consecutive = previousDay !== null && previousDay === daysBefore(day, 1)[0];
+  const at = Date.parse(live?.at ?? '');
+  const shut = Date.parse(`${day}T21:00:00Z`);
+  const liveAtClose = consecutive && Number.isFinite(live?.usd) && at >= shut && at < shut + 3600e3;
+  return { day, close, previousDay, previous: before?.c ?? null, consecutive, live, liveAtClose };
 }
 
 // --------------------------------------------------------------------------------------------------- command line
@@ -351,7 +365,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     if (faults.length) { for (const x of faults) console.error(`- ${x}`); process.exit(1); }
     console.log(`app/data/why.json is ready (${w.date}, ${w.source})`);
   } else {
-    console.error('usage: gold-news.mjs day | fetch <day> <out.json> | check [<day>]');
+    console.error('usage: gold-news.mjs day | fetch <day> <out.json> | sources <day> ... | check [<day>]');
     process.exit(2);
   }
 }
