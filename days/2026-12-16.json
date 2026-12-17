@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "fetchedAt": "2026-12-17T01:49:23.862Z",
+  "fetchedAt": "2026-12-17T02:01:21.678Z",
   "sources": {
     "cnbc": {
       "ok": true,
@@ -12,7 +12,7 @@
         "https://www.cnbc.com/2026/12/16/trump-crypto-world-liberty-financial-losses.html: not about gold (Trump made a fortune in crypto. Now billions in family wealth are evaporating)",
         "https://www.cnbc.com/2026/12/16/connected-vehicle-security-act-china-cars.html: not about gold (Senate passes bill banning Chinese automakers in U.S. through at least 2042)",
         "https://www.cnbc.com/2026/12/16/bank-stocks-fall-for-12-days-as-yield-and-cyber-risks-mount.html: not about gold (Banks’ record losing streak plunges sector into bear market. Two major worries plague the industry)",
-        "https://www.cnbc.com/2026/12/16/stock-markets-outperform-wall-street-dow-nasdaq.html: not about gold (The Dow and Nasdaq have erased their 2026 gains. These markets are still ahead)"
+        "https://www.cnbc.com/2026/12/16/howard-lutnick-testimony-senate-nvidia-chips.html: not about gold (Howard Lutnick will testify Thursday. He's already started answering questions)"
       ]
     },
     "kitco": {
@@ -96,12 +96,12 @@
   ],
   "close": {
     "day": "2026-12-16",
-    "close": 3658.55,
+    "close": null,
     "previousDay": "2026-12-15",
     "previous": 3702.82,
     "live": {
-      "usd": 3667.370117,
-      "at": "2026-12-17T01:49:06Z"
+      "usd": 3673.030029,
+      "at": "2026-12-17T02:01:06Z"
     }
   }
 }
