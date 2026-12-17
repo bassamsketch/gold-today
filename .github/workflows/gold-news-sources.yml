@@ -15,7 +15,8 @@ on:
         default: ''
   # a fallback in case the routine could not start it; GitHub starts schedules late, which is harmless here
   schedule:
-    - cron: '20 21 * * 1-5'
+    # after Kitco's end-of-day report, which came out between 21:54 and 23:13 UTC in December 2026
+    - cron: '30 23 * * 1-5'
   # a change to the script runs it at once, so it is proven on GitHub's machines
   push:
     branches: [main]
