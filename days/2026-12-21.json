@@ -1,0 +1,66 @@
+{
+  "day": "2026-12-21",
+  "fetchedAt": "2026-12-21T22:06:48.902Z",
+  "sources": {
+    "cnbc": {
+      "ok": true,
+      "links": 6,
+      "articles": 0,
+      "skipped": [
+        "https://www.cnbc.com/2026/12/21/gold-could-decline-15percent-or-rally-20percent-in-2027-world-gold-council.html: https://www.cnbc.com/2026/12/21/gold-could-decline-15percent-or-rally-20percent-in-2027-world-gold-council.html: HTTP 404",
+        "https://www.cnbc.com/2026/12/21/spacex-trump-accounts.html: not about gold (SpaceX shares hit Trump Accounts on Monday, earlier than expected)",
+        "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html: not about gold (House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout)",
+        "https://www.cnbc.com/2026/12/21/openai-shuts-agents-daughter-wedding.html: not about gold (OpenAI shuts down experimental model after agents create an AI 'daughter,' organize a wedding)",
+        "https://www.cnbc.com/2026/12/21/nvidia-jensen-huang-holiday-letter-employees-trust.html: not about gold (Nvidia CEO Jensen Huang vows to work ‘tirelessly’ to regain trust. Here's his holiday letter to employees)",
+        "https://www.cnbc.com/2026/12/21/trader-who-made-300-million-timing-march-low-makes-sp-500-rally-bet.html: not about gold (Trader who made $300 million timing March low makes new bullish S&P 500 bet)"
+      ]
+    },
+    "kitco": {
+      "ok": true,
+      "links": 2,
+      "articles": 1,
+      "skipped": [
+        "https://www.kitco.com/news/article/2026-12-21/federal-reserve-wants-wait-markets-and-data-could-force-january-hike: not about gold (Federal Reserve wants to wait, but markets and data could force January hike – Natixis’ Hodge)"
+      ]
+    },
+    "kitco-gold": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "google": {
+      "ok": true,
+      "headlines": 1
+    }
+  },
+  "articles": [
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-21/gold-and-silver-prices-ease-treasury-yields-breach-5-investors-await-pce",
+      "title": "Gold and silver prices ease as Treasury yields breach 5%, investors await PCE data – Kitco AM Report",
+      "published": "2026-12-21T13:49:27.000Z",
+      "description": "(Kitco NewsWire) - Spot gold and silver prices are modestly lower in early U.S. trading Monday, surrendering their overnight gains as U.S. Treasury yields climb back above 5% and equity markets extend their recent recovery.",
+      "text": "Wall Street stampedes to the sidelines ahead of the holidays; Main Street perfectly balanced with PCE on deck Gold could return to $5,000 in 2027 as pent-up demand is unleashed – EverBank’s Gaffney Gold’s resilience faces another test as U.S. dollar hits 21-month high Gold and silver slide as U.S. dollar rebounds and Wall Street extends rally – Kitco PM Report Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Gold slips to near three-week low as rate-hike bets lift yields - CNBC",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxON0U1M2tLblctOU9HdXhNVHVFRy1TazNBdll6MWJBTTd4Z2c0dWRldmJFQWJmU25UbjBoNWw3b2t4UzZ5RnJnOUNjaEVDSGc2VHA1TUlpb0x3Q1NFeS1rQ2RhaHFvM0lOeWViRFFUQXZBSjhRbkgzay15ci1JclFyS1JR0gGHAUFVX3lxTE1Ga1NJNFVHYVNvcXlEMkxrVFNHTWpUanNMS21KQTBVM3ltX1ZuNDEwOHhNVUVxeDVkalhHaDNFTERZcGdScXpBSHVxYkRCYThWTEpfRW9QdTc0QnlJMGtlaS1DeG1CaWQ5dVFiUVpUREZlRUV0RS1oTEFBUW1rX1N5MUZXU3JwQQ?oc=5",
+      "published": "2026-12-21T03:06:00.000Z",
+      "source": "CNBC"
+    }
+  ],
+  "close": {
+    "day": "2026-12-21",
+    "close": null,
+    "previousDay": "2026-12-18",
+    "previous": 3647.18,
+    "consecutive": true,
+    "live": {
+      "usd": 3618.860107,
+      "at": "2026-12-21T22:06:35Z"
+    },
+    "liveAtClose": false
+  }
+}
