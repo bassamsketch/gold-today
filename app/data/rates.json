@@ -1,9 +1,9 @@
 {
-  "asOf": "2026-12-19",
+  "asOf": "2026-12-21",
   "source": "ExchangeRate-API",
   "url": "https://www.exchangerate-api.com",
   "perUsd": {
-    "EUR": 0.93527,
+    "EUR": 0.93606,
     "LBP": 89500
   }
 }
