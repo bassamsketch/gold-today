@@ -1,24 +1,23 @@
 {
   "day": "2026-12-21",
-  "fetchedAt": "2026-12-21T22:06:48.902Z",
+  "fetchedAt": "2026-12-22T04:03:16.720Z",
   "sources": {
     "cnbc": {
       "ok": true,
-      "links": 6,
+      "links": 5,
       "articles": 0,
       "skipped": [
         "https://www.cnbc.com/2026/12/21/gold-could-decline-15percent-or-rally-20percent-in-2027-world-gold-council.html: https://www.cnbc.com/2026/12/21/gold-could-decline-15percent-or-rally-20percent-in-2027-world-gold-council.html: HTTP 404",
-        "https://www.cnbc.com/2026/12/21/spacex-trump-accounts.html: not about gold (SpaceX shares hit Trump Accounts on Monday, earlier than expected)",
-        "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html: not about gold (House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout)",
+        "https://www.cnbc.com/2026/12/21/nike-ends-lifetime-deal-with-kevin-durant-.html: not about gold (Kevin Durant 'shocked and saddened' after Nike terminates lifetime deal)",
         "https://www.cnbc.com/2026/12/21/openai-shuts-agents-daughter-wedding.html: not about gold (OpenAI shuts down experimental model after agents create an AI 'daughter,' organize a wedding)",
         "https://www.cnbc.com/2026/12/21/nvidia-jensen-huang-holiday-letter-employees-trust.html: not about gold (Nvidia CEO Jensen Huang vows to work ‘tirelessly’ to regain trust. Here's his holiday letter to employees)",
-        "https://www.cnbc.com/2026/12/21/trader-who-made-300-million-timing-march-low-makes-sp-500-rally-bet.html: not about gold (Trader who made $300 million timing March low makes new bullish S&P 500 bet)"
+        "https://www.cnbc.com/2026/12/21/spacex-trump-accounts.html: not about gold (SpaceX shares hit Trump Accounts on Monday, earlier than expected)"
       ]
     },
     "kitco": {
       "ok": true,
-      "links": 2,
-      "articles": 1,
+      "links": 4,
+      "articles": 3,
       "skipped": [
         "https://www.kitco.com/news/article/2026-12-21/federal-reserve-wants-wait-markets-and-data-could-force-january-hike: not about gold (Federal Reserve wants to wait, but markets and data could force January hike – Natixis’ Hodge)"
       ]
@@ -36,11 +35,27 @@
   "articles": [
     {
       "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-21/gold-will-reach-4500oz-silver-54oz-q4-2027-markets-price-fed-easing-ing",
+      "title": "Gold will reach $4,500/oz, silver $54/oz by Q4 2027 as markets price in Fed easing – ING",
+      "published": "2026-12-21T21:51:55.000Z",
+      "description": "Editor’s Note: Kitco News’ annual Outlook is our flagship editorial series. The 2027 edition brings together analysts, economists, mining executives and portfolio managers to examine what lies ahead for gold, silver, other precious metals, copper, mining and Bitcoin.",
+      "text": "All Market Prices All Metal Quotes Base Metals Cryptocurrencies Kitco Fixes Shanghai Benchmark Text Quotes What’s really moving prices? Gold Silver Platinum Palladium Rhodium Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Copper Aluminum Zinc Nickel Lead US Dollar — USD All Market Prices Precious Metals Gold Silver Platinum Palladium Gold price EUR Gold price GBP Gold price AUD Gold price JPY Gold price CHF Gold price CNY Gold price HKD Gold price INR Gold price BRL Gold price MXN Gold price ZAR Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website Calculate precious metals value right here What moves gold and silver? Cryptos Base Metals Markets Mining News About Kitco Forum NEW Jeweler Resources Commodities Cryptocurrencies Mining Economy Conferences Opinion By Ernest Hoffman Published : Dec 21, 2026 - 9:51 PM Updated : Dec 21, 2026 - 10:10 PM Kitco News The Leading News Source in Precious Metals Kitco NEWS has a diverse team of journalists reporting on the economy, stock markets, commodities, cryptocurrencies, mining and metals with accuracy and objectivity. Our goal is to help people make informed market decisions through in-depth reporting, daily market roundups, interviews with prominent industry figures, comprehensive coverage (often exclusive) of important industry events and analyses of market-affecting developments. Editor’s Note: Kitco News’ annual Outlook is our flagship editorial series. The 2027 edition brings together analysts, economists, mining executives and portfolio managers to examine what lies ahead for gold, silver, other precious metals, copper, mining and Bitcoin. Explore Kitco’s full 2027 Outlook , sponsored by Fortuna Mining Corp. , for the forecasts, investment themes and risks shaping the year ahead. (Kitco News) – Gold and silver prices will spend the early months of 2027 in consolidation mode, but the precious metals will steqadily gain momentum as the year progresses, and once market participants see Fed rate cuts on the horizon, prices will surge higher later in the year, according to commodity strategists at ING. After commodities markets were buffeted by kinetic and trade wars, regional and global supply constraints, tariffs and extreme price volatility in 2026, the Dutch banking giant is predicting a return to normalcy in 2027, albeit a fragile one. “Energy prices should ease in the new year, even as Persian Gulf risks remain elevated,” wrote ING Head of Commodities Strategy Warren Patterson and Commodities Strategist Ewa Manthey. “Metals look better supported, with gold set to benefit from a shift towards Federal Reserve easing.” The strategists noted that while precious metals rallied early in the year, with gold and silver setting fresh all-time highs, “[i]nflation concerns following Middle East developments and tighter-than-expected monetary policy have since weighed on prices, despite robust central bank buying.” ING expects to see precious metals strengthen later i"
+    },
+    {
+      "source": "Kitco News",
       "url": "https://www.kitco.com/news/article/2026-12-21/gold-and-silver-prices-ease-treasury-yields-breach-5-investors-await-pce",
       "title": "Gold and silver prices ease as Treasury yields breach 5%, investors await PCE data – Kitco AM Report",
       "published": "2026-12-21T13:49:27.000Z",
       "description": "(Kitco NewsWire) - Spot gold and silver prices are modestly lower in early U.S. trading Monday, surrendering their overnight gains as U.S. Treasury yields climb back above 5% and equity markets extend their recent recovery.",
-      "text": "Wall Street stampedes to the sidelines ahead of the holidays; Main Street perfectly balanced with PCE on deck Gold could return to $5,000 in 2027 as pent-up demand is unleashed – EverBank’s Gaffney Gold’s resilience faces another test as U.S. dollar hits 21-month high Gold and silver slide as U.S. dollar rebounds and Wall Street extends rally – Kitco PM Report Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+      "text": "Federal Reserve wants to wait, but markets and data could force January hike – Natixis’ Hodge Wall Street stampedes to the sidelines ahead of the holidays; Main Street perfectly balanced with PCE on deck Gold could return to $5,000 in 2027 as pent-up demand is unleashed – EverBank’s Gaffney Gold’s resilience faces another test as U.S. dollar hits 21-month high Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+    },
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-21/gold-falls-toward-3600-silver-loses-nearly-2-treasury-yields-breach-5-wall",
+      "title": "Gold falls toward $3,600, silver loses nearly 2% as Treasury yields breach 5%, Wall Street extends rally – Kitco PM Report",
+      "published": "2026-12-21T22:12:38.000Z",
+      "description": "(Kitco NewsWire) - Spot gold and silver prices are sharply lower in late-afternoon U.S. trading Monday, extending Friday's losses as the yield on the benchmark 10-year U.S. Treasury note climbs above 5% and expectations for further Federal Reserve interest rate increases continue to weigh on precious metals despite a modest retreat in the U.S. dollar. Investors are positioning themselves ahead of Wednesday's key U.S. inflation data, while equity markets extended their recent recovery.",
+      "text": "All Market Prices All Metal Quotes Base Metals Cryptocurrencies Kitco Fixes Shanghai Benchmark Text Quotes What’s really moving prices? Gold Silver Platinum Palladium Rhodium Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Copper Aluminum Zinc Nickel Lead US Dollar — USD All Market Prices Precious Metals Gold Silver Platinum Palladium Gold price EUR Gold price GBP Gold price AUD Gold price JPY Gold price CHF Gold price CNY Gold price HKD Gold price INR Gold price BRL Gold price MXN Gold price ZAR Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website Calculate precious metals value right here What moves gold and silver? Cryptos Base Metals Markets Mining News About Kitco Forum NEW Jeweler Resources Commodities Cryptocurrencies Mining Economy Conferences Opinion By Kitco NewsWire Published : Dec 21, 2026 - 10:12 PM Updated : Dec 21, 2026 - 10:35 PM Kitco NewsWire Automated news drafting. Human verification. Articles by Kitco News Wire were generated by Kitco's AI-assisted reporting workflow and reviewed by Kitco News editorial staff, with every claim independently verified before publication. Kitco labels all AI-assisted content as part of our commitment to editorial transparency. For questions or corrections, contact the Kitco News editorial team. (Kitco NewsWire) - Spot gold and silver prices are sharply lower in late-afternoon U.S. trading Monday, extending Friday's losses as the yield on the benchmark 10-year U.S. Treasury note climbs above 5% and expectations for further Federal Reserve interest rate increases continue to weigh on precious metals despite a modest retreat in the U.S. dollar. Investors are positioning themselves ahead of Wednesday's key U.S. inflation data, while equity markets extended their recent recovery. Spot gold was last trading at $3,617.10 an ounce, down $39.80, or 1.09%, while silver was trading at $41.980 an ounce, down $0.790, or 1.86%. The gold price in Canadian dollars was trading at C$5,198.40 and the silver price in Canadian dollars was trading at C$60.340 at 5:12 p.m. ET. The latest U.S. economic data pointed to weakening economic momentum heading into the final month of 2026. The Chicago Fed's National Activity Index declined to -0.15 in November from a revised reading of 0.00 in October, indicating that the U.S. economy was growing at a below-trend pace last month. Production-related indicators contributed -0.12 to the index, compared with -0.05 in October, while employment-related indicators also turned negative. Personal consumption and housing was the only one of the four major categories to register an improvement, although its overall contribution remained negative. Monday's economic release follows Friday's mixed U.S. data, which showed improving consumer sentiment and moderating household inflation expectations, but further deterioration in the Conference Board's Leading Economic Index. Evidence of slowing economic growth has yet to significantly undermine expect"
     }
   ],
   "headlines": [
@@ -53,13 +68,13 @@
   ],
   "close": {
     "day": "2026-12-21",
-    "close": null,
+    "close": 3617.63,
     "previousDay": "2026-12-18",
     "previous": 3647.18,
     "consecutive": true,
     "live": {
-      "usd": 3618.860107,
-      "at": "2026-12-21T22:06:35Z"
+      "usd": 3611.879883,
+      "at": "2026-12-22T04:03:06Z"
     },
     "liveAtClose": false
   }
