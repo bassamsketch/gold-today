@@ -1,6 +1,38 @@
 {
-  "asOf": "2026-12-01",
+  "asOf": "2026-12-24",
   "targets": [
+    {
+      "institution": "Commerzbank",
+      "institutionAr": "كومرتس بنك",
+      "usd": 4100,
+      "horizon": "2027-12",
+      "published": "2026-12-16",
+      "reportedBy": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-16/gold-recover-4100-2027-silver-outperform-and-hit-50-commerzbank",
+      "reported": true
+    },
+    {
+      "institution": "ING",
+      "institutionAr": "آي إن جي",
+      "period": "Q4",
+      "usd": 4500,
+      "horizon": "2027-12",
+      "published": "2026-12-21",
+      "reportedBy": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-21/gold-will-reach-4500oz-silver-54oz-q4-2027-markets-price-fed-easing-ing",
+      "reported": true
+    },
+    {
+      "institution": "J.P. Morgan",
+      "period": "Q4",
+      "institutionAr": "جي بي مورغان",
+      "usd": 4500,
+      "horizon": "2027-12",
+      "published": "2026-11-24",
+      "reportedBy": "J.P. Morgan Global Research",
+      "url": "https://www.jpmorgan.com/insights/global-research/outlook/market-outlook",
+      "reported": false
+    },
     {
       "institution": "Goldman Sachs",
       "institutionAr": "غولدمان ساكس",
@@ -12,24 +44,13 @@
       "reported": true
     },
     {
-      "institution": "Morgan Stanley",
-      "period": "Q4",
-      "institutionAr": "مورغان ستانلي",
-      "usd": 5250,
-      "horizon": "2027-12",
-      "published": "2026-11-17",
-      "reportedBy": "investinglive",
-      "url": "https://investinglive.com/commodities/morgan-stanley-bets-on-gold-at-5-250-the-boldest-bank-call-with-bullion-near-3-875/",
-      "reported": true
-    },
-    {
       "institution": "UBS",
       "institutionAr": "يو بي إس",
       "usd": 5000,
       "horizon": "2027-12",
-      "published": "2026-11-24",
-      "reportedBy": "investinglive",
-      "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/",
+      "published": "2026-12-01",
+      "reportedBy": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/commodities/articles/ubs-lowers-near-term-gold-155312765.html",
       "reported": true
     },
     {
