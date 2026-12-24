@@ -34,7 +34,7 @@ test('only distinct, valid, previous sessions count, even after the Friday close
     daily[0], { d: '2026-11-18', c: -5 }, { d: '2026-12-11', c: 3000 }, { d: '2026-12-14', c: 3500 }];
   assert.deepEqual(compare([...daily, ...extra]), compare(daily));
   const close = { d: '2026-12-11', c: 3731.42 };
-  assert.deepEqual(compare([...daily, close], { usd: close.c, at: Date.parse('2026-12-11T21:00:00Z') }), compare(daily));
+  assert.deepEqual(compare([...daily, close], { usd: close.c, at: Date.parse('2026-12-11T22:00:00Z') }), compare(daily));
 });
 
 test('ties are not lower, including differences too small to display', () => {

@@ -15,7 +15,7 @@ on:
         default: ''
   # a fallback in case the routine could not start it; GitHub starts schedules late, which is harmless here
   schedule:
-    # after Kitco's end-of-day report, which came out between 21:54 and 23:13 UTC in December 2026
+    # after Kitco's end-of-day report, which came out between 21:49 and 23:13 UTC in December 2026
     - cron: '30 23 * * 1-5'
   # a change to the script runs it at once, so it is proven on GitHub's machines
   push:
@@ -50,9 +50,11 @@ jobs:
           done
           echo "days=$days" >> "$GITHUB_OUTPUT"
           echo "days: $days"
-      # the day's close, when the run is in the hour after 21:00 UTC (only read here, never committed: the daily
-      # close job owns history.json)
+      # the day's close, when the run is in the hour after New York closes (only read here, never committed: the
+      # daily close job owns history.json). It does not wait for a slow source: the routine is waiting for the file
       - run: node scripts/append-close.mjs
+        env:
+          CLOSE_PATIENCE_MS: 15000
         continue-on-error: true
       - name: Gather the articles
         run: |

@@ -28,7 +28,8 @@ test('liveStatus states', () => {
   assert.equal(liveStatus({ price: 3470, updatedAt: wed - 4 * 60e3, fetchedAt: wed - 4 * 60e3, now: wed }), 'recent');
   assert.equal(liveStatus({ price: 3470, updatedAt: wed - 20 * 60e3, fetchedAt: wed - 5e3, now: wed }), 'delayed');
   const sat = Date.parse('2026-11-28T12:00:00Z');
-  assert.equal(liveStatus({ price: 3470, updatedAt: sat - 54e6, fetchedAt: sat - 5e3, now: sat }), 'closed');
+  assert.equal(liveStatus({ price: 3470, updatedAt: Date.parse('2026-11-27T21:50:00Z'), fetchedAt: sat - 5e3, now: sat }), 'closed');
+  assert.equal(liveStatus({ price: 3470, updatedAt: Date.parse('2026-11-27T21:00:00Z'), fetchedAt: sat - 5e3, now: sat }), 'delayed', 'an hour before New York closed');
   // a price older than Friday's close is not "Friday evening's last price": it says its own time (TD1)
   assert.equal(liveStatus({ price: 3470, updatedAt: Date.parse('2026-11-25T14:00:00Z'), fetchedAt: null, now: sat }), 'delayed');
 });

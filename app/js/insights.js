@@ -1,6 +1,6 @@
 // Facts from gold's own history for the Outlook and My gold tabs (design 7.3). Pure functions, USD per ounce.
 import { muscatDate, priceSession } from './history.js';
-import { isMarketClosed, closedFriday, closedSince, AHEAD } from './time.js';
+import { isMarketClosed, closedDay, closedSince, closeTime, AHEAD } from './time.js';
 import { plausible } from './live.js';
 
 const DAY = 864e5;
@@ -72,7 +72,7 @@ const OLD_AFTER = 15 * 60e3;
 const GAP_DAYS = 5; // a weekend with a holiday on each side
 
 /**
- * The price to show: the saved live price, unless the last daily close (21:00 UTC on its day) is newer.
+ * The price to show: the saved live price, unless the last daily close (when New York closed that day) is newer.
  * While trading is shut it is the saved close of the last trading day, one steady figure for the whole weekend:
  * the feed answered 3650 and 3668.5 in turn on Sunday 29 Nov 2026 (owner, 2026-11-29). A saved price that is not
  * a believable gold price is never used. `old` says the price is more than 15 minutes old, or dated ahead of the
@@ -80,13 +80,13 @@ const GAP_DAYS = 5; // a weekend with a holiday on each side
  */
 export function bestPrice(price, daily, now = Date.now()) {
   const last = daily?.at(-1);
-  const closeAt = last ? Date.parse(`${last.d}T21:00:00Z`) : -Infinity;
+  const closeAt = last ? closeTime(last.d) : -Infinity;
   const real = Number.isFinite(price?.usd) && !(price.updatedAt - now > AHEAD) && plausible(price.usd, { close: last?.c ?? null, closeAt, now });
   const saved = real ? { usd: price.usd, at: Number.isFinite(price.updatedAt) ? price.updatedAt : -Infinity } : null;
-  // The Friday close stands while trading is shut, and after the reopening until a price from open trading
-  // arrives: the saved price may be the quote the phone kept during the weekend.
+  // The last close stands while trading is shut, at a weekend or on a holiday, and after the reopening until a
+  // price from open trading arrives: the saved price may be the quote the phone kept while it was shut.
   const weekendQuote = saved && Number.isFinite(saved.at) && saved.at >= closedSince(now) && isMarketClosed(new Date(saved.at));
-  const shut = Boolean(last) && last.d === closedFriday(now) && (isMarketClosed(new Date(now)) || weekendQuote);
+  const shut = Boolean(last) && last.d === closedDay(now) && (isMarketClosed(new Date(now)) || weekendQuote);
   const pick = saved && !shut && (saved.at >= closeAt || !last) ? saved : last ? { usd: last.c, at: closeAt } : null;
   return pick && { usd: pick.usd, at: pick.at, old: now - pick.at > OLD_AFTER || pick.at - now > AHEAD };
 }
@@ -143,7 +143,7 @@ export function moveSince(daily, priceUsd, day, days) {
  */
 export function priceDay(daily, bp) {
   const last = daily?.at(-1);
-  return last && bp.usd === last.c && bp.at === Date.parse(`${last.d}T21:00:00Z`) ? last.d : priceSession(bp.at);
+  return last && bp.usd === last.c && bp.at === closeTime(last.d) ? last.d : priceSession(bp.at);
 }
 
 // The annual range and the trading-day counts must use the same dates. A session can

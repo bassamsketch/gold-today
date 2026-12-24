@@ -54,7 +54,7 @@ export function lineDirection(en) {
 /**
  * Whether a day's line may stand under that day's change (in any unit): a line that says gold fell is not shown
  * under a day that ended higher. The app's line of 25 November 2026 did that (found 2026-12-04): reports measure
- * the day from another hour than the app's 21:00 UTC close, and a small move can change sign between the two.
+ * the day from another hour than the app's close, and a small move can change sign between the two.
  */
 export function lineAgrees(w, change) {
   const dir = lineDirection(w?.en);

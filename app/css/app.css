@@ -199,7 +199,7 @@
 .chart .base { stroke: var(--hair); stroke-width: 1; }
 .chart .pt { fill: var(--bg); stroke: var(--car); stroke-width: 2; }
 .chart .now { fill: var(--car); stroke: var(--bg); stroke-width: 2.5; }
-.chart text { font-family: var(--text); font-size: 13.5px; fill: var(--muted); }
+.chart text { font-family: var(--text); font-size: 15px; fill: var(--muted); }
 .chart .b { fill: var(--ink); font-weight: 700; }
 .chart .n { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .cmp-sec .note { margin-top: 10px; font-size: 15px; }
@@ -230,6 +230,9 @@
 .board-table td:first-child { font-weight: 600; font-size: 20px; }
 .board-table tr[data-row] { cursor: pointer; }
 .board-table tr.on td { background: var(--deep); color: var(--on-deep); font-weight: 600; border-top-color: transparent; }
+/* one pixel of overlap: at 2.6 to 2.8 pixels a point (most Android phones) a pale line showed between the cells */
+.board-table tr.on td:not(:last-child) { box-shadow: 1px 0 0 var(--deep); }
+[dir='rtl'] .board-table tr.on td:not(:last-child) { box-shadow: -1px 0 0 var(--deep); }
 .board-table tr.on td:first-child { color: var(--gold); border-radius: 10px 0 0 10px; }
 .board-table tr.on td:last-child { border-radius: 0 10px 10px 0; }
 [dir='rtl'] .board-table tr.on td:first-child { border-radius: 0 10px 10px 0; }
@@ -240,6 +243,7 @@
 /* ---------- My gold ---------- */
 .gold-cap { margin-top: 12px; }
 .big { font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: 1.15; margin-top: 2px; }
+#gold-range { flex: 1; min-width: 0; }
 .est { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 16px; color: var(--muted); }
 .gain { font-size: 16px; margin-top: 10px; }
 .empty { margin-top: 22px; padding: 6px 8px 4px; text-align: center; }
@@ -634,7 +638,6 @@
   .o-v { font-size: 23px; }
   .cmp { gap: 7px; }
   .cmp button { padding-inline: 6px; }
-  .cmp-w { font-size: 13.5px; }
   .big { font-size: 50px; }
   .board-table td { font-size: 17px; }
   .board-table td:first-child { font-size: 18px; }
@@ -733,3 +736,8 @@
 :lang(ar) .tabbar { grid-template-columns: 1fr 1fr 1.18fr 1.12fr; }
 .quote-time:has(button[hidden]) { margin-top: 6px; }
 .estimate-sum .num { margin-inline: 0.06em; }
+
+/* the first paint of Today: the card keeps its full height and the parts under it wait, so nothing jumps */
+.waiting .story { min-height: 358px; }
+.waiting .story-foot, .waiting .story-karats, .waiting .board, .waiting .world, .waiting .disclaimer { visibility: hidden; }
+#retry-price { margin-inline-start: -4px; }

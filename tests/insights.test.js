@@ -10,8 +10,8 @@ test('the worst 10 years name the month they started, not the peak', () => {
 test('bestPrice uses the newer of the saved price and the last close, and says when it is old', () => {
   const daily = [{ d: '2026-11-24', c: 3600 }, { d: '2026-11-25', c: 3574 }];
   const now = Date.parse('2026-11-26T10:00:00Z');
-  // a saved price from before the last close loses to the close (21:00 UTC that day)
-  assert.deepEqual(bestPrice({ usd: 3700, updatedAt: Date.parse('2026-11-25T08:00:00Z') }, daily, now), { usd: 3574, at: Date.parse('2026-11-25T21:00:00Z'), old: true });
+  // a saved price from before the last close loses to the close (when New York closed that day: 22:00 UTC in winter)
+  assert.deepEqual(bestPrice({ usd: 3700, updatedAt: Date.parse('2026-11-25T08:00:00Z') }, daily, now), { usd: 3574, at: Date.parse('2026-11-25T22:00:00Z'), old: true });
   // a fresh live price wins and is not old
   assert.deepEqual(bestPrice({ usd: 3580, updatedAt: now - 60e3 }, daily, now), { usd: 3580, at: now - 60e3, old: false });
   // no saved price at all: the close
@@ -95,7 +95,7 @@ test('moveSince compares with the close of the same day a week or a month before
 
 test('the day of the price shown is the last close\'s own day, or the trading day of a live price', () => {
   const daily = [{ d: '2026-12-02', c: 3661.95 }, { d: '2026-12-03', c: 3743.03 }];
-  assert.equal(priceDay(daily, { usd: 3743.03, at: Date.parse('2026-12-03T21:00:00Z') }), '2026-12-03');
+  assert.equal(priceDay(daily, { usd: 3743.03, at: Date.parse('2026-12-03T22:00:00Z') }), '2026-12-03');
   assert.equal(priceDay(daily, { usd: 3644.89, at: Date.parse('2026-12-04T06:35:00Z') }), '2026-12-04');
   assert.equal(priceDay(daily, { usd: 3650, at: Date.parse('2026-12-05T10:00:00Z') }), '2026-12-04', 'a weekend time belongs to Friday');
   // in summer 21:00 UTC is the New York close itself: the close still belongs to its own day
@@ -160,7 +160,7 @@ test('while the market is closed, every tab shows the saved close of the last tr
   // On Sunday 29 Nov 2026 the feed answered 3650 and 3668.5 in turn while trading was shut, so the price on every
   // tab moved by half a percent back and forth under the words "Friday's last price".
   const daily = [{ d: '2026-11-26', c: 3566.13 }, { d: '2026-11-27', c: 3653.94 }];
-  const sun = Date.parse('2026-11-29T12:00:00Z'), close = Date.parse('2026-11-27T21:00:00Z');
+  const sun = Date.parse('2026-11-29T12:00:00Z'), close = Date.parse('2026-11-27T22:00:00Z');
   for (const usd of [3650, 3668.5]) {
     assert.deepEqual(bestPrice({ usd, updatedAt: sun - 30e3 }, daily, sun), { usd: 3653.94, at: close, old: true });
   }
@@ -208,9 +208,9 @@ test('after the reopening the Friday close stays until a price from open trading
   assert.equal(bestPrice(held, daily, monday).usd, 3653.94);
   assert.equal(bestPrice(held, daily, monday).old, true);
   assert.equal(bestPrice({ usd: 3662, updatedAt: reopened - 5e3 }, daily, reopened).usd, 3662);
-  // a price from Friday's last hour of trading, after the 21:00 close was recorded, is a real one and stays
+  // a price from Friday's last hour of trading is older than the close, which is that day's last price
   const lastHour = { usd: 3655.5, updatedAt: Date.parse('2026-11-27T21:40:00Z') };
-  assert.equal(bestPrice(lastHour, daily, monday).usd, 3655.5);
+  assert.equal(bestPrice(lastHour, daily, monday).usd, 3653.94);
   // without the Friday close saved, the weekend quote is all there is
   assert.equal(bestPrice(held, daily.slice(0, 1), monday).usd, 3668.5);
 });

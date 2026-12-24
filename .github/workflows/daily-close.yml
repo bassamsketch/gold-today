@@ -2,11 +2,16 @@ name: Daily close
 
 on:
   schedule:
-    # gold's daily close is the price at 21:00 UTC, Monday to Friday (design D7). A run in the hour after it reads
-    # the live feed. GitHub has started these runs about six hours late every day since 2026-11-26, so the script
-    # reads a late run's missing closes from Dukascopy's minute bars instead.
-    - cron: '7 21 * * 1-5'
-    - cron: '37 21 * * 1-5'
+    # Gold's day ends when New York closes: 22:00 UTC in winter, 21:00 UTC in summer (design D7). A run in the hour
+    # after it reads the close from the live feed. The news routine starts this job then (scripts/gold-news.mjs), on
+    # time. GitHub starts its own runs three to twenty hours late, so it is asked several times: an evening run may
+    # land in that hour, and the night runs read a missing close from Dukascopy's minute bars.
+    - cron: '7 17-22 * * 1-5'
+    - cron: '37 0,4 * * 2-6'
+    # this one also raises the alarm for a close more than two days overdue, so it is raised once a night
+    - cron: '37 2 * * 2-6'
+    # the shops' posted gram rate changes through the day in Oman, and the first page shows it
+    - cron: '17 6,9,12 * * 1-6'
   workflow_dispatch:
   # a change to the close script runs it at once, so it is proven on GitHub's own machines. A new news line
   # (app/data/why.json, pushed by the news job) runs it too, so the line joins the archive before the next one
@@ -69,7 +74,7 @@ jobs:
       # the closes that could be read are committed above; a close more than two days overdue then fails the job,
       # so GitHub e-mails the owner
       - name: Fail when a close is overdue
-        if: steps.close.outputs.stuck != ''
+        if: steps.close.outputs.stuck != '' && github.event.schedule == '37 2 * * 2-6'
         run: |
           echo "No close could be read for ${{ steps.close.outputs.stuck }}"
           exit 1

@@ -1,5 +1,5 @@
 import { KARATS, TOLA_G } from '../config.js';
-import { liveStatus, isMarketClosed, closedFriday, AHEAD } from '../time.js';
+import { liveStatus, isMarketClosed, closedDay, reopenDay, closeTime, AHEAD } from '../time.js';
 import { muscatDate } from '../history.js';
 import { startLive, plausible, steadyPrice } from '../live.js';
 import { agoText, lastPriceText, closeDay, newsText, longDay, sinceDay, visitDay, weekdayName, dayMonth } from '../i18n.js';
@@ -116,9 +116,9 @@ export function mount(app) {
       // a saved close shown in place of the live price is named by its day; a late live price by its time
       ago = !fromFeed() && shownStory ? app.t('referenceDay', visitDay(lang, shownStory.day, Date.now())) : lastPriceText(lang, shownAt());
     } else if (st === 'closed' || st === 'loading') {
-      text = app.t(st);
+      text = app.t(st, st === 'closed' ? weekdayName(lang, reopenDay(Date.now())) : undefined);
       if (st === 'closed') {
-        const day = weekdayName(lang, closedFriday(Date.now()));
+        const day = weekdayName(lang, closedDay(Date.now()));
         const when = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM-u-nu-latn' : 'en-GB', {
           weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Muscat',
         }).format(shownAt());
@@ -206,7 +206,7 @@ export function mount(app) {
     el.cmpSec.hidden = !open.length;
     if (!open.length) return;
     const code = app.money.code;
-    $('cmp-title').textContent = app.t('compareWith', visitDay(app.state.lang, s.day, s.now));
+    $('cmp-title').textContent = app.t('compareWith', s.today ? app.t('dayToday') : visitDay(app.state.lang, s.day, s.now));
     $('cmp-ref').textContent = `${gramText(usd())} ${app.t('curPerGram', code)} · ${app.t('karatN', app.state.karat)}`;
     const drawn = open.includes(period) ? period : open.includes('month') ? 'month' : open[0];
     for (const b of el.cmp.children) {
@@ -332,6 +332,8 @@ export function mount(app) {
     el.world.textContent = has() ? app.t('world', usd()) : '';
     syncKarats(el.karats, app.state.karat, 'k');
     recordVisit();
+    // the first full picture is here (or the files have failed): show the rest of the page
+    if (s || app.dataReady) document.querySelector('[data-view=today]').classList.remove('waiting');
   }
 
   // The status line updates every 10 s, not every second (QA45).
@@ -379,7 +381,7 @@ export function mount(app) {
   const onPrice = (next) => {
     const now = Date.now(), last = app.data.history?.daily?.at(-1);
     // a price that cannot be a gold price is dropped: the last good one stays and ages into "delayed"
-    if (next.updatedAt - now > AHEAD || !plausible(next.usd, { close: last?.c ?? null, closeAt: last ? Date.parse(`${last.d}T21:00:00Z`) : null, now })) return;
+    if (next.updatedAt - now > AHEAD || !plausible(next.usd, { close: last?.c ?? null, closeAt: last ? closeTime(last.d) : null, now })) return;
     const p = steadyPrice(app.state.last, next, now); // one figure while trading is shut
     app.price = { ...p, fetchedAt: now };
     app.state.last = { usd: p.usd, updatedAt: p.updatedAt };

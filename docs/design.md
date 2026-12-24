@@ -141,7 +141,7 @@ Bottom tabs: Today, My gold, Future, Buy & sell (اليوم، ذهبي، الم�
 
 7.2 Price per gram. `usd_per_oz / 31.1034768 * 0.3845 * karat / 24`, shown with 3 decimals (baisa) for the hero, 3 on the board's 1-gram column, 2 elsewhere, 0 for totals.
 
-7.3 History. `data/history.json` holds daily closes (USD/oz) for the last 400 days and monthly closes back to 1971. Seeded once by hand at build time. A daily GitHub Action samples the live feed at 21:00 UTC and appends the close. The page appends today's live price in memory.
+7.3 History. `data/history.json` holds daily closes (USD/oz) for the last 400 days and monthly closes back to 1971. Seeded once by hand at build time. A daily GitHub Action saves the close: the price when New York stops trading (D7), read from the live feed in the hour after it, or later from Dukascopy's minute bars. The page appends today's live price in memory.
 
 7.4 "Compared with this year". Share of the last 365 daily closes below today's price:
 - under 10%: "cheaper than on almost any day this year"
@@ -152,7 +152,7 @@ Bottom tabs: Today, My gold, Future, Buy & sell (اليوم، ذهبي، الم�
 Hint lines: cheap tiers say buying is favourable and selling paid more earlier; the middle tier says it is an ordinary moment; expensive tiers say selling is favourable and buying costs more than usual. The dot sits at the same share along the track.
 
 7.5 Forecasts (`data/forecasts.json`).
-- 1 year: the median of named targets for about 12 months ahead published in the last 120 days, each with institution, target, horizon, publish date, reporting outlet and URL, marked "as reported" when not taken from the bank's own note.
+- 1 year: the median of named targets for about 12 months ahead published in the last 120 days, each with institution, target, horizon, publish date, reporting outlet and URL, marked "as reported" when not taken from the bank's own note. A figure the bank has since changed is replaced, or taken out when the new year-end figure is not known (2026-12-24; `CLAUDE.md` holds the steps).
 - 5 and 10 years: the 10th, 50th and 90th percentiles of annualised returns over all rolling 5 and 10-year windows since 1971, applied to today's price (low, middle, high). No named long-range forecasts (none credible were found).
 - Report card data: LBMA survey winners and the 2026 survey average (from 8). This year's average so far is computed from `history.json`.
 - The file stores its as-of date. Targets in $/oz are converted with the live formula.
@@ -209,7 +209,7 @@ Before launch: recheck forecasts and places, and replace "as reported" entries w
 - PWA: manifest (name ذهب اليوم, short name, theme colour white, carnelian icon with a gold mark), service worker caching the app shell, fonts, images and the last data files.
 - First-visit tip, in the right language, showing how to add it to the home screen on iPhone (Share, then Add to Home Screen) and on Android (menu, then Install app). Dismissable, shown once.
 - Hosting: a public GitHub repository with Pages enabled.
-- Updates: a GitHub Action (daily, 21:00 UTC) appends the daily close. A scheduled Claude routine runs daily at 21:30 UTC to write `data/why.json` (N11), following `docs/news-routine.md` and reading the day's articles gathered on GitHub by the workflow "Gold news sources", and monthly on the 1st to refresh `data/forecasts.json` (N13), committing to the repository. Each run only touches its own data file. If a run fails, the app hides stale "why" lines and keeps showing the forecast date.
+- Updates: a GitHub Action saves the daily close and the shops' rates. A scheduled Claude routine runs after each trading session to write `data/why.json` (N11); it also starts that Action on time, following `docs/news-routine.md` and reading the day's articles gathered on GitHub by the workflow "Gold news sources", and monthly on the 1st to refresh `data/forecasts.json` (N13), committing to the repository. Each run only touches its own data file. If a run fails, the app hides stale "why" lines and keeps showing the forecast date. The workflow "Data check" fails once a day when a feed has stopped, so GitHub e-mails the owner.
 - Sharing: one link sent by WhatsApp.
 
 ## 10. Accessibility and quality
@@ -227,12 +227,12 @@ Before launch: recheck forecasts and places, and replace "as reported" entries w
 
 ## 12. Decisions after the builder review (designer's calls, owner can override)
 
-- D1 History data. Only the last 365 days need daily closes. Seed them once, by hand, from a free source at build time; monthly closes since 1971 from an open long-run dataset, named in a small "Data sources" line on the Future tab. If the daily Action misses days, the change line hides when the latest close is more than 3 days old.
+- D1 History data. Only the last 365 days need daily closes. Seed them once, by hand, from a free source at build time; monthly closes since 1971 from an open long-run dataset, named in a small "Data sources" line on the Future tab. If the daily Action misses days, the change line hides when more than two trading days are missing (until 2026-12-24: when the latest close was more than 3 days old, which hid it on the Monday after a holiday Friday and on Tuesdays whose Monday close was late).
 - D2 Thin data. Ship with what can be sourced: 3 verified places and 1 or 2 named forecasts are acceptable if labelled. Never pad with unverified items. At launch `forecasts.json` and `why.json` are written by hand.
 - D3 Hosting paths. Repository name `gold-today`, served at `<user>.github.io/gold-today/`. All URLs relative so the manifest scope and service worker work at that base path and on any later custom domain. No custom domain at launch.
 - D4 Images. Download the three Unsplash photos once, resize to 600 and 1200 px WebP, and serve them from the repository (works offline). Credit the photographers in the Data sources line.
 - D5 Forecast maths. Bank targets in $/oz are converted with the same formula and peg as live prices. The 5 and 10-year values apply the percentile annual returns to today's price. The future line is drawn through today and the 1, 5 and 10-year points, straight on the log scale, dotted, inside the low to high band.
 - D6 Fonts. Self-hosted, subset WOFF2: Source Serif 4 (600 and 500, plus 600 italic for the English wordmark; Latin and digits only), Amiri (400 and 700, Arabic), Almarai (400, 700, 800, Arabic and basic Latin).
-- D7 Time. Daily close is the price at 21:00 UTC. The market-closed message shows from Friday 21:00 UTC to Sunday 22:00 UTC (Saturday 1:00 to Monday 2:00 in Muscat). "Yesterday" means the latest stored close before today's session.
+- D7 Time. The daily close is the price when New York stops trading, at 17:00 there: 21:00 UTC in summer, 22:00 UTC in winter (changed 2026-12-24; before, 21:00 UTC all year). The market is shut from Friday's close until 18:00 New York time on Sunday (Monday 2:00 or 3:00 in Muscat), and on New Year's Day, Good Friday and Christmas Day, from the close before them. While it is shut the page keeps the last close, says when trading resumes, and counts no new day. "Yesterday" means the latest stored close before today's session.
 - D8 My gold model. A list of up to 20 pieces, each with optional name, grams (0.1 to 5,000, decimals allowed), karat, optional bought price and optional bought month and year. The headline is the total sell estimate; the deduction range applies per piece and is summed.
 - D9 Wording. The builder drafts both languages using neutral Arabic forms (no gendered "you" verbs). The owner reviews the Arabic before the link is sent out.

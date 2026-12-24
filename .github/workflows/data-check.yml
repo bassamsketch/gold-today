@@ -1,0 +1,23 @@
+name: Data check
+
+# Once a day: fails when the news line, the bank forecasts, the shops' gram rates or the exchange rates have stopped
+# arriving, so GitHub e-mails the owner. The app itself keeps working: it hides or dates what is old. (The daily
+# close has its own alarm in daily-close.yml.)
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Is every feed still arriving?
+        run: node scripts/data-status.mjs --alarm

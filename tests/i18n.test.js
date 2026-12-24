@@ -220,8 +220,8 @@ test('days are named in full, a date takes its year only when it is not this yea
 });
 
 test('the weekend status does not call the souq closed', () => {
-  assert.ok(!t('ar', 'closed').includes('السوق'));
-  assert.ok(t('ar', 'closed').includes('الاثنين'));
+  assert.ok(!t('ar', 'closed', 'الاثنين').includes('السوق'));
+  assert.ok(t('ar', 'closed', 'الاثنين').includes('الاثنين'));
 });
 
 test('rials and pieces agree with their numbers in Arabic', () => {
@@ -419,8 +419,8 @@ test('no key is written twice in a language table', () => {
 test('wording corrections after the independent review (2026-11-29)', () => {
   const iso = new RegExp(`[${String.fromCharCode(0x2066, 0x2069)}]`, 'g'), plain = (s) => s.replace(iso, '');
   // The weekend price is identified separately by its actual source.
-  assert.equal(t('en', 'closed'), "Trading resumes early Monday in Muscat.");
-  assert.equal(t('ar', 'closed'), 'التداول العالمي متوقف حتى فجر الاثنين.');
+  assert.equal(t('en', 'closed', 'Monday'), 'Trading resumes early Monday in Muscat');
+  assert.equal(t('ar', 'closed', 'الاثنين'), 'التداول العالمي متوقف حتى فجر الاثنين');
   // gains rest on an estimate of what shops pay
   assert.equal(plain(t('en', 'gainUp', 3200, 'March 2019', 1190, 37)), 'Paid 3,200 rials in March 2019, now up about 1,190 rials (37%)');
   assert.equal(plain(t('en', 'totalDown', 120, 4)), 'Down about 120 rials (4%) since bought');
@@ -512,12 +512,12 @@ test('the price now is read for a buyer against the year, and for a seller again
   assert.equal(bare(t('ar', 'sellGap', '20.856', '28 يناير 2026', true)), 'سعر الجرام أقل بـ 20.856 ريال من أعلى سعر مسجّل في 28 يناير 2026.');
   assert.equal(t('en', 'tenGap', 209), 'About 209 rials less for 10 grams.');
   // the same on 10 grams, so a per-gram figure has the size of a piece
-  assert.equal(t('en', 'on10', 207, 207), 'On 10 grams, that is 207 rials.');
-  assert.equal(t('en', 'on10', 112, 186), 'On 10 grams, that is 112 to 186 rials.');
+  assert.equal(t('en', 'on10', 207, 207), 'On 10 grams, that is about 207 rials.');
+  assert.equal(t('en', 'on10', 112, 186), 'On 10 grams, that is about 112 to 186 rials.');
   assert.equal(t('en', 'on10', 0, 52), 'On 10 grams, that is up to 52 rials.');
-  assert.equal(t('en', 'on10', 1920, 1920, 'AED'), 'On 10 grams, that is 1,920 dirhams.');
-  assert.equal(t('ar', 'on10', 202, 202), 'أي 202 ريال لكل 10 جرامات.');
-  assert.equal(t('ar', 'on10', 115, 183), 'أي 115 إلى 183 ريالاً لكل 10 جرامات.');
+  assert.equal(t('en', 'on10', 1920, 1920, 'AED'), 'On 10 grams, that is about 1,920 dirhams.');
+  assert.equal(t('ar', 'on10', 202, 202), 'أي نحو 202 ريال لكل 10 جرامات.');
+  assert.equal(t('ar', 'on10', 115, 183), 'أي نحو 115 إلى 183 ريالاً لكل 10 جرامات.');
   assert.equal(t('ar', 'on10', 0, 52), 'أي حتى 52 ريالاً لكل 10 جرامات.');
   assert.equal(t('en', 'thenNow', '5.7', -1), '5.7 rials less today');
   assert.equal(t('en', 'thenNow', '23.7', 1), '23.7 rials more today');

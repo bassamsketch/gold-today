@@ -1,20 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendClose, closeDay, missingCloseDays, closeFromCandles, candleUrl, run, feedIsCurrent } from '../scripts/append-close.mjs';
+import { appendClose, closeDay, missingCloseDays, closeFromCandles, candleUrl, run, feedIsCurrent, middleOf } from '../scripts/append-close.mjs';
 
-// The live feed shows the close only in the hour after 21:00 UTC (design D7). GitHub sometimes starts a
-// scheduled run hours late: on 2026-11-26 it ran at 03:20 UTC and saved that morning's price as a close.
-test('a run in the hour after the 21:00 UTC close records that day', () => {
-  assert.equal(closeDay(new Date('2026-11-25T21:07:00Z')), '2026-11-25');
-  assert.equal(closeDay(new Date('2026-11-25T21:59:59Z')), '2026-11-25');
-  assert.equal(closeDay(new Date('2026-11-27T21:37:00Z')), '2026-11-27'); // Friday
+// Gold's day ends when New York closes (design D7): 21:00 UTC in summer, 22:00 UTC in winter. For an hour the price
+// then stands still, and the live feed shows the close. GitHub sometimes starts a scheduled run hours late: on
+// 2026-11-26 it ran at 03:20 UTC and saved that morning's price as a close.
+test('a run in the hour after New York closes records that day', () => {
+  assert.equal(closeDay(new Date('2026-11-25T22:00:00Z')), '2026-11-25');
+  assert.equal(closeDay(new Date('2026-11-25T22:06:00Z')), '2026-11-25');
+  assert.equal(closeDay(new Date('2026-11-27T22:59:59Z')), '2026-11-27'); // Friday
+  assert.equal(closeDay(new Date('2026-07-15T21:07:00Z')), '2026-07-15'); // summer
 });
 
-test('a late, early or weekend run records nothing', () => {
+test('a late, early, weekend or holiday run records nothing', () => {
   assert.equal(closeDay(new Date('2026-11-26T03:20:45Z')), null); // the run GitHub started six hours late
-  assert.equal(closeDay(new Date('2026-11-25T22:00:00Z')), null);
-  assert.equal(closeDay(new Date('2026-11-25T20:59:00Z')), null);
-  assert.equal(closeDay(new Date('2026-11-28T21:10:00Z')), null); // Saturday
+  assert.equal(closeDay(new Date('2026-11-25T21:30:00Z')), null, 'winter: an hour of trading is left');
+  assert.equal(closeDay(new Date('2026-11-25T23:00:00Z')), null, 'trading has started again');
+  assert.equal(closeDay(new Date('2026-07-15T22:06:00Z')), null, 'summer: New York closed an hour before');
+  assert.equal(closeDay(new Date('2026-11-28T22:10:00Z')), null); // Saturday
+  assert.equal(closeDay(new Date('2026-12-25T22:10:00Z')), null, 'Christmas Day has no close');
 });
 
 const base = () => ({
@@ -51,20 +55,20 @@ test('daily history never exceeds 400 entries', () => {
 });
 
 // GitHub has started every scheduled run about six hours late since 2026-11-26 (03:15-03:45 UTC), so no close was
-// saved after 25 Nov. Late runs now read the 21:00 UTC price from Dukascopy's minute bars for each missing day.
+// saved after 25 Nov. Late runs now read the close from Dukascopy's minute bars for each missing day.
 const WEEKDAYS = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25'];
 const hist = (days = WEEKDAYS) => ({ source: 's', daily: days.map((d) => ({ d, c: 3600 })), monthly: [{ d: '2026-11', c: 3600 }] });
 const without = (...days) => hist(WEEKDAYS.filter((d) => !days.includes(d)));
 
-test('a late run lists every missing weekday of the past week whose 21:00 UTC has passed', () => {
+test('a late run lists every missing trading day of the past week whose close has passed', () => {
   assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-28T03:15:23Z')), ['2026-11-26', '2026-11-27']);
   assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-30T03:20:00Z')), ['2026-11-26', '2026-11-27']); // the weekend adds none
-  assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-26T20:59:00Z')), []); // 26 Nov has not closed yet
-  assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-26T21:00:00Z')), ['2026-11-26']);
+  assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-26T21:59:00Z')), []); // 26 Nov has not closed yet
+  assert.deepEqual(missingCloseDays(hist(), new Date('2026-11-26T22:00:00Z')), ['2026-11-26']);
 });
 
 test('a gap before the last saved close is listed again, so one failed day is retried', () => {
-  assert.deepEqual(missingCloseDays(without('2026-11-24'), new Date('2026-11-26T21:07:00Z')), ['2026-11-24', '2026-11-26']);
+  assert.deepEqual(missingCloseDays(without('2026-11-24'), new Date('2026-11-26T22:07:00Z')), ['2026-11-24', '2026-11-26']);
 });
 
 test('missing days reach back one week at most', () => {
@@ -96,19 +100,20 @@ function bars(lastTraded, closeAt, count = 1440) {
 }
 const holiday = () => bars(-1, () => 3600);
 
-test('the close is the last traded minute before 21:00 UTC', () => {
-  assert.equal(closeFromCandles(bars(1439, (i) => 3500 + i / 100)), 3512.59); // the 20:59 bar
-  assert.equal(closeFromCandles(bars(1184, (i) => (i === 1184 ? 3653.935 : 3600))), 3653.935); // the early close at 19:44 on 27 Nov
+test('the close is the last traded minute before New York closes', () => {
+  assert.equal(closeFromCandles(bars(1439, (i) => 3500 + i / 100), 21), 3512.59); // summer: the 20:59 bar
+  assert.equal(closeFromCandles(bars(1439, (i) => 3500 + i / 100), 22), 3513.19); // winter: the 21:59 bar
+  assert.equal(closeFromCandles(bars(1184, (i) => (i === 1184 ? 3653.935 : 3600)), 22), 3653.935); // the early close at 19:44 on 27 Nov
 });
 
 test('a day without trading, or an empty file, gives no close', () => {
-  assert.equal(closeFromCandles(holiday()), null);
-  assert.equal(closeFromCandles(Buffer.alloc(0)), null);
+  assert.equal(closeFromCandles(holiday(), 22), null);
+  assert.equal(closeFromCandles(Buffer.alloc(0), 22), null);
 });
 
 test('a file that is not a whole day is refused, never read', () => {
-  assert.throws(() => closeFromCandles(bars(899, () => 3600, 900)), /not a whole day/); // bars up to 14:59 only
-  assert.throws(() => closeFromCandles(bars(1439, () => 3600).subarray(0, 1440 * 24 - 5)), /not a whole day/);
+  assert.throws(() => closeFromCandles(bars(899, () => 3600, 900), 22), /not a whole day/); // bars up to 14:59 only
+  assert.throws(() => closeFromCandles(bars(1439, () => 3600).subarray(0, 1440 * 24 - 5), 22), /not a whole day/);
 });
 
 test('a backfilled older day leaves the month on its latest close', () => {
@@ -143,7 +148,7 @@ test('an on-time run reads today from the live feed and an earlier gap from Duka
   const s = stub({ '2026-11-24': bars(1439, () => 3552.73) });
   const liveDays = [];
   const liveUsd = async (day) => { liveDays.push(day); return 3574; };
-  const r = await run({ history: without('2026-11-24', '2026-11-25'), now: new Date('2026-11-25T21:07:00Z'), fetchCandles: s.fetchCandles, liveUsd });
+  const r = await run({ history: without('2026-11-24', '2026-11-25'), now: new Date('2026-11-25T22:07:00Z'), fetchCandles: s.fetchCandles, liveUsd });
   assert.deepEqual(s.asked, ['2026-11-24']);
   assert.deepEqual(liveDays, ['2026-11-25']);
   assert.deepEqual(r.saved, ['2026-11-24', '2026-11-25']);
@@ -151,9 +156,10 @@ test('an on-time run reads today from the live feed and an earlier gap from Duka
 
 test('a late run before midnight UTC waits, because that day\'s file is not finished', async () => {
   const s = stub({});
-  const r = await run({ history: hist(), now: new Date('2026-11-26T22:30:00Z'), fetchCandles: s.fetchCandles, liveUsd: noLive });
+  const r = await run({ history: hist(), now: new Date('2026-11-26T23:30:00Z'), fetchCandles: s.fetchCandles, liveUsd: noLive });
   assert.deepEqual(s.asked, []);
   assert.deepEqual(r.saved, []);
+  assert.match(r.log.join(), /waiting for the UTC day to end/);
   assert.deepEqual(r.stuck, []);
 });
 
@@ -175,15 +181,15 @@ test('a close that is zero or far from the close before it is refused, and raise
   const zero = await run({ history: hist(), now: new Date('2026-11-27T03:15:00Z'), fetchCandles: stub({ '2026-11-26': bars(1100, () => 0) }).fetchCandles, liveUsd: noLive });
   assert.deepEqual([zero.saved, zero.stuck], [[], ['2026-11-26']]);
   // the live feed on an on-time run is held to the same rule
-  const live = await run({ history: hist(), now: new Date('2026-11-26T21:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 36500 });
+  const live = await run({ history: hist(), now: new Date('2026-11-26T22:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 36500 });
   assert.deepEqual([live.saved, live.stuck], [[], ['2026-11-26']]);
   // a real move of a few percent is saved
-  const moved = await run({ history: hist(), now: new Date('2026-11-26T21:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 3600 * 1.08 });
+  const moved = await run({ history: hist(), now: new Date('2026-11-26T22:07:00Z'), fetchCandles: stub({}).fetchCandles, liveUsd: async () => 3600 * 1.08 });
   assert.deepEqual(moved.saved, ['2026-11-26']);
 });
 
 test('the live feed counts as the close only when its own time is in the last half hour', () => {
-  const now = Date.parse('2026-11-26T21:07:00Z');
+  const now = Date.parse('2026-11-26T22:07:00Z');
   assert.equal(feedIsCurrent({ usd: 3566, updatedAt: now - 60e3 }, now), true);
   assert.equal(feedIsCurrent({ usd: 3566, updatedAt: Date.parse('2026-11-26T09:00:00Z') }, now), false); // stalled since the morning, same UTC day
   assert.equal(feedIsCurrent({ usd: 3566, updatedAt: now + 3600e3 }, now), false);
@@ -194,4 +200,9 @@ test('a missing, failed or partial file raises the alarm once the close is two d
   const r = await run({ history: without('2026-11-24', '2026-11-25'), now: new Date('2026-11-28T03:15:00Z'), fetchCandles: stub(files).fetchCandles, liveUsd: noLive });
   assert.deepEqual(r.saved, ['2026-11-27']);
   assert.deepEqual(r.stuck, ['2026-11-24', '2026-11-25']); // 26 Nov is only 30 hours overdue
+});
+
+test('one odd quote among three does not become the close', () => {
+  assert.equal(middleOf([3650, 3668.5, 3650.2]), 3650.2);
+  assert.equal(middleOf([3625.7, 3625.79, 3625.79]), 3625.79);
 });

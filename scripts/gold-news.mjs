@@ -17,40 +17,23 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { lineDirection } from '../app/js/news.js';
+import { easter, isHoliday as marketClosed, closeTime } from '../app/js/time.js';
 
 const DAY_MS = 864e5;
-const CLOSE_HOUR = 21; // gold's daily close is the price at 21:00 UTC (design D7)
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------------------------------------------- trading days
 
-/** Easter Sunday of a year (anonymous Gregorian algorithm), as YYYY-MM-DD. */
-export function easter(year) {
-  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
-  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-/**
- * The weekdays on which the world gold market is shut and there is no session to explain: New Year's Day,
- * Good Friday and Christmas Day. (On other holidays, such as Thanksgiving, gold still trades and the news covers it.)
- */
-export function marketClosed(day) {
-  const md = day.slice(5);
-  if (md === '01-01' || md === '12-25') return true;
-  return ymd(Date.parse(`${easter(Number(day.slice(0, 4)))}T00:00:00Z`) - 2 * DAY_MS) === day;
-}
-
 const weekday = (day) => { const w = new Date(`${day}T00:00:00Z`).getUTCDay(); return w !== 0 && w !== 6; };
 
-/** The last weekday whose 21:00 UTC close has passed by `now` (a holiday too: the routine then says so and stops). */
+/**
+ * The last weekday whose close has passed by `now` (a holiday too: the routine then says so and stops). Gold's day
+ * ends when New York closes: 21:00 UTC in summer, 22:00 UTC in winter (design D7).
+ */
 export function sessionDay(now) {
-  let t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CLOSE_HOUR);
-  if (t > +now) t -= DAY_MS;
-  while (!weekday(ymd(t))) t -= DAY_MS;
-  return ymd(t);
+  let day = ymd(+now);
+  while (!weekday(day) || closeTime(day) > +now) day = ymd(Date.parse(`${day}T00:00:00Z`) - DAY_MS);
+  return day;
 }
 
 /** The trading days before `day`, newest first, going back `count` of them (holidays skipped). */
@@ -75,6 +58,7 @@ export function plan(now, why, archive) {
   const action = marketClosed(day) ? 'closed' : why?.date === day ? 'done' : 'write';
   return { day, action, missed: action === 'write' ? missed : [] };
 }
+export { easter, marketClosed };
 const newest = (set) => [...set].filter(Boolean).sort().at(-1) ?? null;
 
 // ------------------------------------------------------------------------------------------------- the line's rules
@@ -220,8 +204,13 @@ export function parseRss(xml) {
   });
 }
 
-/** Whether an article is about gold's price (not, say, a gold-mining company's deal). */
-export const aboutGold = (a) => /\bgold\b/i.test(`${a.title} ${a.url}`);
+/**
+ * Whether an article is about gold's price (not, say, a gold-mining company's deal). Kitco's end-of-day report is some
+ * days headed "Precious metals ...": it counts when its text is about gold (2026-12-23: it was skipped, and no line
+ * was written).
+ */
+export const aboutGold = (a) => /\bgold\b/i.test(`${a.title} ${a.url}`)
+  || (/\bprecious[ -]metals\b/i.test(`${a.title} ${a.url}`) && /\bgold\b/i.test(`${a.description ?? ''} ${a.text ?? ''}`));
 
 // ------------------------------------------------------------------------------------------------------- fetching
 
@@ -242,19 +231,28 @@ async function get(url, tries = 3) {
   throw new Error(`${url}: ${err?.message ?? err}`);
 }
 
-/** One site's articles of `day` about gold, opened one by one (at most `max`). */
+const PM = /\bPM Report\b/i, AM = /\bAM Report\b/i;
+/**
+ * The articles the routine needs most, first: Kitco's end-of-day report, its morning report, then the latest ones.
+ * The gathering used to stop at the first eight it opened, and on 2026-12-17 the end-of-day report was not among them.
+ */
+export function mostUseful(articles, max = 8) {
+  const rank = (a) => (PM.test(a.title) ? 0 : AM.test(a.title) ? 1 : 2);
+  return [...articles].sort((a, b) => rank(a) - rank(b) || (Date.parse(b.published ?? 0) || 0) - (Date.parse(a.published ?? 0) || 0)).slice(0, max);
+}
+
+/** One site's articles of `day` about gold, opened one by one; the most useful `max` are kept. */
 async function siteArticles(site, listing, day, outlet, max = 8) {
-  const links = listingLinks(await get(listing), site, day).slice(0, 20);
+  const links = listingLinks(await get(listing), site, day).slice(0, 25);
   const out = [], skipped = [];
   for (const url of links) {
-    if (out.length >= max) break;
     try {
       const a = parseArticle(await get(url, 2), url);
       if (aboutGold(a)) out.push({ source: outlet, ...a });
       else skipped.push(`${url}: not about gold (${a.title || 'no title'})`);
     } catch (e) { skipped.push(`${url}: ${e.message}`); }
   }
-  return { links: links.length, articles: out, skipped };
+  return { links: links.length, articles: mostUseful(out, max), skipped };
 }
 
 const GOOGLE_OUTLETS = ['Reuters', 'Bloomberg', 'CNBC', 'Kitco NEWS', 'Kitco News', 'Financial Times', 'The Wall Street Journal', 'WSJ', 'Associated Press', 'AP News'];
@@ -265,6 +263,9 @@ async function googleHeadlines(day) {
   const items = parseRss(await get(`https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`));
   return items.filter((x) => x.published?.startsWith(day) && GOOGLE_OUTLETS.some((o) => x.source.toLowerCase() === o.toLowerCase()) && /\bgold\b/i.test(x.title));
 }
+
+/** When Kitco's end-of-day report is surely out: an hour and twenty minutes after the close. */
+export const reportDue = (day) => closeTime(day) + 80 * 60e3;
 
 /** Everything the routine needs for `day`, gathered on GitHub's machines. Never throws: each source reports its own error. */
 export async function gather(day, { history = null, live = null } = {}) {
@@ -285,6 +286,8 @@ export async function gather(day, { history = null, live = null } = {}) {
     feed.headlines = await googleHeadlines(day);
     feed.sources.google = { ok: true, headlines: feed.headlines.length };
   } catch (e) { feed.sources.google = { ok: false, error: e.message }; }
+  // whether Kitco's end-of-day report is here yet: it covers the whole session, and comes out between 21:50 and 23:15 UTC
+  feed.pmReport = feed.articles.some((a) => PM.test(a.title));
   // the day's close and the one before it, so the routine can check the direction without the price service
   if (history) feed.close = closePair(history.daily ?? [], day, live);
   return feed;
@@ -294,17 +297,16 @@ export async function gather(day, { history = null, live = null } = {}) {
  * The close of `day`, the saved close before it, and the live price the workflow saw. `consecutive` is false when
  * that earlier close is not the session just before `day` (its close is missing from history.json, as 2026-12-14's
  * was): the two closes then span more than one session and do not show the day's own move. `liveAtClose` is true
- * only when the live price was read in the hour after that day's 21:00 UTC close and `consecutive` holds, so it
- * stands in for a missing close; a price read later has moved on (2026-12-15's file held one from the next
- * morning, which made a day gold rose read as a fall).
+ * only when the live price was read in the hour after New York closed that day, when it stands still, and
+ * `consecutive` holds: it then stands in for a missing close. A price read later has moved on (2026-12-15's file held
+ * one from the next morning, which made a day gold rose read as a fall).
  */
 export function closePair(daily, day, live = null) {
   const close = daily.find((x) => x.d === day)?.c ?? null;
   const before = daily.filter((x) => x.d < day).at(-1) ?? null;
   const previousDay = before?.d ?? null;
   const consecutive = previousDay !== null && previousDay === daysBefore(day, 1)[0];
-  const at = Date.parse(live?.at ?? '');
-  const shut = Date.parse(`${day}T21:00:00Z`);
+  const at = Date.parse(live?.at ?? ''), shut = closeTime(day);
   const liveAtClose = consecutive && Number.isFinite(live?.usd) && at >= shut && at < shut + 3600e3;
   return { day, close, previousDay, previous: before?.c ?? null, consecutive, live, liveAtClose };
 }
@@ -336,7 +338,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const repo = process.env.GOLD_REPO || 'bassamsketch/gold-today';
     const sh = (bin, args) => spawnSync(bin, args, { encoding: 'utf8', cwd: new URL('..', import.meta.url).pathname });
     const started = Date.now();
-    const go = sh('gh', ['api', '-X', 'POST', `repos/${repo}/actions/workflows/gold-news-sources.yml/dispatches`, '-f', 'ref=main', '-f', `inputs[days]=${days.join(' ')}`]);
+    const start = (file, ...fields) => sh('gh', ['api', '-X', 'POST', `repos/${repo}/actions/workflows/${file}/dispatches`, '-f', 'ref=main', ...fields]);
+    // In the hour after New York closes, the closing price can be read from the live feed: start that job too, as
+    // GitHub's own schedule runs hours late. At other times it fills any close that is still missing.
+    if (start('daily-close.yml').status !== 0) console.error('could not start the daily close job; GitHub runs it later on its own');
+    const go = start('gold-news-sources.yml', '-f', `inputs[days]=${days.join(' ')}`);
     if (go.status !== 0) console.error(`could not start the workflow (${(go.stderr || go.stdout).trim()}); waiting for a file from an earlier run`);
     const fresh = {};
     for (let waited = 0; waited < 540e3 && days.some((d) => !fresh[d]); waited += 15e3) {
@@ -355,6 +361,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     for (const d of days) {
       if (!fresh[d]) { console.log(`${d}: no gathered articles (the workflow did not finish in 9 minutes, or could not be started)`); continue; }
       console.log(JSON.stringify(fresh[d], null, 2));
+      if (!fresh[d].pmReport && Date.now() < reportDue(d)) console.log(`${d}: Kitco's end-of-day report is not out yet. Wait ten minutes and run this command again, until it is here or it is past ${new Date(reportDue(d)).toISOString().slice(11, 16)} UTC.`);
     }
     if (days.some((d) => !fresh[d])) process.exit(1);
   } else if (cmd === 'check') {

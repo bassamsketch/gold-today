@@ -188,6 +188,20 @@ async function loadData() {
   await Promise.all(dataNames.map(loadFile));
   dataAt = Date.now();
 }
+/** The data files kept on the phone from the last visit (sw.js), shown at once while the network answers. */
+async function loadSaved() {
+  if (!('caches' in window)) return;
+  await Promise.all(dataNames.map(async (name) => {
+    try {
+      const file = await (await caches.match(`data/${name}.json`))?.json();
+      if (!file || app.data[name]) return;
+      if (name === 'history' && !(Array.isArray(file.daily) && Array.isArray(file.monthly))) return;
+      if (name === 'places' && !Array.isArray(file)) return;
+      app.data[name] = file;
+    } catch { /* the network copy follows */ }
+  }));
+  if (Object.values(app.data).some(Boolean)) app.emit('data');
+}
 app.retry = async (...names) => {
   await Promise.all(names.filter((name) => dataNames.includes(name)).map(loadFile));
   app.emit('data');
@@ -227,17 +241,17 @@ async function start() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // every tab opens at its top (TD7)
   applyLang();
   const data = loadData();
-  const mods = await Promise.all(VIEWS.map((path) => import(path).catch((err) => {
-    console.error(path, err);
-    return null;
-  })));
-  mods.forEach((mod, i) => {
+  // Today mounts as soon as its own code is here; the other tabs follow. One broken tab must not stop the others.
+  const mountOne = async (path) => {
     try {
-      mod?.mount?.(app);
+      (await import(path)).mount?.(app);
     } catch (err) {
-      console.error(VIEWS[i], err);
+      console.error(path, err);
     }
-  });
+  };
+  const saved = loadSaved();
+  await mountOne(VIEWS[0]);
+  await Promise.all([saved, ...VIEWS.slice(1).map(mountOne)]);
   await data;
   app.dataReady = true; // the data files have answered, or failed: a tab may now say what is missing
   app.emit('data');

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { easter, marketClosed, sessionDay, daysBefore, plan, lineFaults, listingLinks, parseArticle, parseRss, aboutGold, decode, closePair } from '../scripts/gold-news.mjs';
+import { easter, marketClosed, sessionDay, daysBefore, plan, lineFaults, listingLinks, parseArticle, parseRss, aboutGold, decode, closePair, mostUseful, reportDue } from '../scripts/gold-news.mjs';
 
 const at = (iso) => new Date(iso);
 const good = {
@@ -13,10 +13,11 @@ const good = {
   url: 'https://www.cnbc.com/2026/12/07/gold-prices.html',
 };
 
-test('the session to cover is the last weekday whose 21:00 UTC close has passed', () => {
+test('the session to cover is the last weekday on which New York has closed: 22:00 UTC in winter, 21:00 in summer', () => {
   assert.equal(sessionDay(at('2026-12-07T22:05:00Z')), '2026-12-07');
-  assert.equal(sessionDay(at('2026-12-07T21:00:00Z')), '2026-12-07');
-  assert.equal(sessionDay(at('2026-12-07T20:59:00Z')), '2026-12-04', 'before Monday\'s close: Friday');
+  assert.equal(sessionDay(at('2026-12-07T21:59:00Z')), '2026-12-04', 'before Monday\'s close: Friday');
+  assert.equal(sessionDay(at('2026-07-06T21:00:00Z')), '2026-07-06', 'summer');
+  assert.equal(sessionDay(at('2026-07-06T20:59:00Z')), '2026-07-03');
   assert.equal(sessionDay(at('2026-12-08T02:43:00Z')), '2026-12-07', 'a run late after midnight still covers Monday');
   assert.equal(sessionDay(at('2026-12-05T12:00:00Z')), '2026-12-04', 'Saturday: Friday');
   assert.equal(sessionDay(at('2026-12-06T23:00:00Z')), '2026-12-04', 'Sunday night: Friday');
@@ -34,11 +35,11 @@ test('the market holidays: New Year, Good Friday and Christmas', () => {
 
 test('the plan says whether to write, and which recent days were missed', () => {
   const why = { date: '2026-12-04' };
-  assert.deepEqual(plan(at('2026-12-07T21:35:00Z'), why, { lines: [] }), { day: '2026-12-07', action: 'write', missed: [] });
+  assert.deepEqual(plan(at('2026-12-07T22:05:00Z'), why, { lines: [] }), { day: '2026-12-07', action: 'write', missed: [] });
   assert.equal(plan(at('2026-12-07T23:00:00Z'), { date: '2026-12-07' }, null).action, 'done');
   assert.equal(plan(at('2026-12-25T22:00:00Z'), why, null).action, 'closed');
   // two days without a line: both are named, oldest first
-  assert.deepEqual(plan(at('2026-12-09T21:35:00Z'), why, { lines: [{ date: '2026-12-04' }] }).missed, ['2026-12-07', '2026-12-08']);
+  assert.deepEqual(plan(at('2026-12-09T22:05:00Z'), why, { lines: [{ date: '2026-12-04' }] }).missed, ['2026-12-07', '2026-12-08']);
 });
 
 test('a good line has no faults, and its file layout is checked', () => {
@@ -112,15 +113,39 @@ test('closePair says whether the saved close before a day is the session just be
   assert.deepEqual(closePair([], '2026-12-16'), { day: '2026-12-16', close: null, previousDay: null, previous: null, consecutive: false, live: null, liveAtClose: false });
 });
 
-test('closePair trusts the live price as the close only in the hour after 21:00 UTC, between consecutive sessions', () => {
+test('closePair trusts the live price as the close only in the hour after New York closes, between consecutive sessions', () => {
   const daily = [{ d: '2026-12-11', c: 3720.35 }, { d: '2026-12-15', c: 3702.82 }];
   const live = (iso) => ({ usd: 3660, at: iso });
-  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T21:20:00Z')).liveAtClose, true);
-  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T22:00:00Z')).liveAtClose, false, 'an hour late');
-  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T20:59:00Z')).liveAtClose, false, 'before the close');
+  assert.equal(closePair([{ d: '2026-07-14', c: 4100 }], '2026-07-15', live('2026-07-15T21:20:00Z')).liveAtClose, true, 'summer: New York closed at 21:00 UTC');
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T22:06:00Z')).liveAtClose, true, 'winter: New York closed at 22:00 UTC');
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T23:01:00Z')).liveAtClose, false, 'trading has started again');
+  assert.equal(closePair(daily, '2026-12-16', live('2026-12-16T21:59:00Z')).liveAtClose, false, 'before the close');
   assert.equal(closePair(daily, '2026-12-16', live('2026-12-17T01:49:06Z')).liveAtClose, false, 'next morning');
   // 2026-12-15's file: Friday's close against a price from the next morning
   assert.equal(closePair(daily, '2026-12-15', live('2026-12-16T09:33:05Z')).liveAtClose, false);
-  assert.equal(closePair(daily, '2026-12-15', live('2026-12-15T21:10:00Z')).liveAtClose, false, 'not consecutive');
-  assert.equal(closePair(daily, '2026-12-16', { usd: null, at: '2026-12-16T21:20:00Z' }).liveAtClose, false);
+  assert.equal(closePair(daily, '2026-12-15', live('2026-12-15T22:10:00Z')).liveAtClose, false, 'not consecutive');
+  assert.equal(closePair(daily, '2026-12-16', { usd: null, at: '2026-12-16T22:20:00Z' }).liveAtClose, false);
+});
+
+test('2026-12-23, 22:05 UTC: the live price confirms that gold rose, so that night\'s line could have been written', () => {
+  const daily = [{ d: '2026-12-22', c: 3599.94 }];
+  const pair = closePair(daily, '2026-12-23', { usd: 3625.790039, at: '2026-12-23T22:05:39Z' });
+  assert.equal(pair.liveAtClose, true);
+  assert.ok(pair.live.usd > pair.previous);
+});
+
+test("Kitco's end-of-day report is kept first, however many articles the day has", () => {
+  const a = (title, published) => ({ title, published, url: `https://x/${published}` });
+  const many = Array.from({ length: 12 }, (_, i) => a(`Gold story ${i}`, `2026-12-17T${String(6 + i).padStart(2, '0')}:00:00.000Z`));
+  const pm = a('Gold and silver rebound as dollar slips – Kitco PM Report', '2026-12-17T22:20:00.000Z'), am = a('Gold and silver recover – Kitco AM Report', '2026-12-17T14:13:00.000Z');
+  const kept = mostUseful([...many, pm, am]);
+  assert.equal(kept.length, 8);
+  assert.equal(kept[0], pm);
+  assert.equal(kept[1], am);
+  assert.equal(kept[2].title, 'Gold story 11', 'then the latest');
+});
+
+test('the end-of-day report is waited for until an hour and twenty minutes after the close', () => {
+  assert.equal(new Date(reportDue('2026-12-24')).toISOString(), '2026-12-24T23:20:00.000Z');
+  assert.equal(new Date(reportDue('2026-07-15')).toISOString(), '2026-07-15T22:20:00.000Z');
 });
