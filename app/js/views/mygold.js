@@ -1,5 +1,6 @@
 import { sellEstimate, pieceGain, totalGain, validatePiece, okPaid, okBoughtYm } from '../gold.js';
 import { parseNumber, ambiguousComma } from '../calc.js';
+import { MAX_PIECES } from '../config.js';
 import { formatNum } from '../price.js';
 import { monthYear, monthNames, dayMonthYear, lastPriceText } from '../i18n.js';
 import { yearRange, closeYearsAgo } from '../insights.js';
@@ -7,19 +8,29 @@ import { countUp } from '../ui/countup.js';
 import { syncKarats, setKaratText } from '../ui/karats.js';
 import { openSheet, closeOnBackdrop } from '../ui/sheet.js';
 import { shareTextOnly } from '../ui/share.js';
+import { isInstalled, isIos } from '../install.js';
 
 const $ = (id) => document.getElementById(id);
-const MAX_PIECES = 20;
 // a weight as it was typed, up to three decimals (MG8)
 const grams = (g) => formatNum(g, (String(Math.round(g * 1000) / 1000).split('.')[1] || '').length);
-const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const sepOf = (app) => (app.state.lang === 'ar' ? '، ' : ', ');
+// a name in the other language's letters is kept apart from the line around it, or its weight would jump to its far side
+const nameIn = (lang, name) => ((lang === 'ar' ? /[A-Za-z]/ : /[\u0590-\u08ff]/).test(name) ? `\u2068${name}\u2069` : name);
+
+/** A piece in one line, for the shared list and the backup: its name, weight and karat, and the price paid when asked. */
+export function pieceLine(app, p, includePaid) {
+  const parts = [app.t('gramsOf', grams(p.grams), p.grams), app.t('karatN', p.karat)];
+  if (p.karat === 24 && p.bar != null) parts.push(app.t(p.bar ? 'barOpt' : 'pieceOpt'));
+  if (includePaid && p.boughtPrice != null) parts.push(app.t('listPaid', p.boughtPrice, monthYear(app.state.lang, p.boughtYm)));
+  return `${p.name ? nameIn(app.state.lang, p.name) : app.t('unnamed')}: ${parts.join(sepOf(app))}`;
+}
 
 /** My gold tab: total sell estimate, pieces with bought-price gains, add/edit sheet (design 6, D8). */
 export function mount(app) {
   const el = {
     total: $('gold-total'), mid: $('gold-mid'), unit: $('gold-unit'), range: $('gold-range'), gain: $('gold-gain'), covers: $('gold-covers'),
     noPrice: $('gold-noprice'), empty: $('gold-empty'), list: $('pieces'), add: $('add-piece'), max: $('gold-max'),
-    keep: $('gold-keep'), storageNote: $('storage-note'), how: $('storage-how'), shareList: $('share-list'),
+    keep: $('gold-keep'), home: $('storage-home'), homeText: $('storage-home-text'), how: $('storage-how'), shareList: $('share-list'), restore: $('restore-open'),
     sheet: $('piece-sheet'), form: $('piece-form'), title: $('piece-title'), karats: $('piece-karats'),
     grams: $('piece-grams'), gramsErr: $('piece-grams-err'), name: $('piece-name'), chips: $('name-chips'),
     paid: $('piece-paid'), paidErr: $('piece-paid-err'), month: $('piece-month'), year: $('piece-year'),
@@ -32,7 +43,6 @@ export function mount(app) {
   const liveUsd = () => app.best()?.usd ?? null;
   // whether an amount shows as zero in the display currency, so a tiny gain or loss reads "no change" (MG12)
   const showsZero = (v) => Number(app.money.fmt(app.money.conv(Math.abs(v)), 'total').replace(/,/g, '')) === 0;
-  const sep = () => (app.state.lang === 'ar' ? '، ' : ', ');
   const rows = new Map(); // piece id -> its list item, updated in place (QA15)
   let editingId = null;
   let sheetKarat = 22, sheetBar = true, original = null, pending = false;
@@ -78,7 +88,7 @@ export function mount(app) {
     edit.textContent = app.t('edit');
     edit.setAttribute('aria-label', app.t('editNamed', name));
     const kind = p.karat !== 24 ? '' : ' · ' + app.t(p.bar == null ? 'legacyType' : p.bar ? 'barOpt' : 'pieceOpt');
-    setKaratText(li.querySelector('.piece-meta'), `${app.t('gramsOf', grams(p.grams), p.grams)}${sep()}${app.t('karatN', p.karat)}${kind}`, app.t('karatN', p.karat));
+    setKaratText(li.querySelector('.piece-meta'), `${app.t('gramsOf', grams(p.grams), p.grams)}${sepOf(app)}${app.t('karatN', p.karat)}${kind}`, app.t('karatN', p.karat));
     const e = sellEstimate([p], liveUsd());
     const value = li.querySelector('.piece-value');
     value.hidden = !e;
@@ -104,7 +114,9 @@ export function mount(app) {
     el.noPrice.hidden = n === 0 || has; // never a 100% "loss" while the price is missing (QA10)
     el.keep.hidden = n === 0;
     el.saveFailed.hidden = app.piecesSaved; // the phone refused the last save: the pieces live only in this open app
-    el.storageNote.parentElement.hidden = installed(); // home-screen apps keep their data
+    el.restore.hidden = n > 0; // with pieces it is inside the backup sheet
+    el.home.hidden = isInstalled(); // an app on the home screen keeps its data
+    el.homeText.textContent = app.t(isIos() ? 'storageHomeIos' : 'storageHome');
     el.add.disabled = n >= MAX_PIECES;
     el.max.hidden = n < MAX_PIECES;
     if (n && has) {
@@ -247,14 +259,7 @@ export function mount(app) {
   }
 
   function listText(includePaid) {
-    const lang = app.state.lang;
-    const lines = app.state.pieces.map((p) => {
-      const parts = [app.t('gramsOf', grams(p.grams), p.grams), app.t('karatN', p.karat)];
-      if (p.karat === 24 && p.bar != null) parts.push(app.t(p.bar ? 'barOpt' : 'pieceOpt'));
-      if (includePaid && p.boughtPrice != null) parts.push(app.t('listPaid', p.boughtPrice, monthYear(lang, p.boughtYm)));
-      return `• ${p.name || app.t('unnamed')}: ${parts.join(sep())}`;
-    });
-    return [app.t('listTitle'), ...lines].join('\n');
+    return [app.t('listTitle'), ...app.state.pieces.map((p) => `• ${pieceLine(app, p, includePaid)}`)].join('\n');
   }
 
   el.add.addEventListener('click', () => openEditor(null));

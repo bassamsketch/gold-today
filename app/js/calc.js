@@ -58,11 +58,12 @@ const barBand = (grams) => BAR_PREMIUMS.find(([under]) => grams < under).slice(1
  * price range (`fair`) and what a shop would pay back today (`back`). For jewellery the range is the gold plus
  * what shops add (their own gram rate above the world price and the making charge), plus 5% VAT on all of it:
  * with `shop` (the posted rate for this karat, from shoprates.js) that is the posted rate's gap plus a making
- * charge of `makingRange` rials a gram, and `shopMaking` then says what the price leaves for the making charge
- * alone. Without it the fixed range `typical` stands in. For a bar or coin it is the gold plus a premium that falls with size (`band`, percent),
- * with no VAT.
+ * charge of `makingRange` rials a gram. Without it the fixed range `typical` stands in. For a bar or coin it is the
+ * gold plus a premium that falls with size (`band`, percent), with no VAT.
  * With the shop's full price it also splits that price: the gold, the VAT inside it (jewellery), and the rest,
  * which is the making charge with the shop's profit (`making`, `perGram`; for a bar the shop's extra and `pct`).
+ * With `shop`, `atShop` splits it as the shop itself does at the counter: the gold at the posted gram rate, and the
+ * making charge, in all and a gram.
  * `position` places the price: 'under' the gold's cost, 'atcost' (the shop adds nothing), 'below', 'within' or
  * 'above' the normal range, or 'far' above it. `gap` is the distance in rials: to the range from outside it, or
  * down to its lowest price from inside, where `upper` says the price is in the upper half.
@@ -104,10 +105,13 @@ export function buyAdvice({ grams, karat, price = null, bar = false, shop = null
   const gap = { under: 0, atcost: fair[0] - paid, below: fair[0] - paid, within: paid - fair[0], above: paid - fair[1], far: paid - fair[1] }[position];
   // inside the range, which half: the lower half is nearer the lowest normal price
   const upper = position === 'within' && paid > (fair[0] + fair[1]) / 2;
-  // at the posted shop rate itself, what this price leaves for the making charge alone, in rials a gram: the
-  // page names that rate, so the sum uses it (the range above uses the shops' gap on today's world price)
-  const shopMaking = premium == null ? null : roundTo((paid - vat) / grams - shop.posted, 1);
-  return { ...guide, paid, vat, making, perGram: roundTo(making / grams, 1), shopMaking, pct: roundTo((making / gold) * 100, 1), position, upper, gap: r(gap) };
+  // The same price in the shop's own terms. The making charge is negative when the price is under the posted rate;
+  // with the VAT the parts add up to the price. The page names the posted rate, so the sum uses that rate itself,
+  // while the range above uses the shops' gap on today's world price
+  const shopGold = premium == null ? null : r(grams * shop.posted);
+  const shopMaking = premium == null ? null : r(paid - vat - shopGold);
+  const atShop = premium == null ? null : { gold: shopGold, making: shopMaking, perGram: roundTo(shopMaking / grams, 1) };
+  return { ...guide, paid, vat, making, perGram: roundTo(making / grams, 1), atShop, pct: roundTo((making / gold) * 100, 1), position, upper, gap: r(gap) };
 }
 
 /**

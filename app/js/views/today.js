@@ -5,6 +5,7 @@ import { startLive, plausible, steadyPrice } from '../live.js';
 import { agoText, lastPriceText, closeDay, newsText, longDay, sinceDay, visitDay, weekdayName, dayMonth } from '../i18n.js';
 import { dayStory, compareRefs, chartPoints, noteVisit, lastVisit } from '../story.js';
 import { newsByDay, lineAgrees } from '../news.js';
+import { shopFor } from '../shoprates.js';
 import { sellEstimate } from '../gold.js';
 import { odometer } from '../ui/odometer.js';
 import { syncKarats } from '../ui/karats.js';
@@ -23,14 +24,15 @@ const arrowOf = (dir) => (dir > 0 ? ARROW.up : dir < 0 ? ARROW.down : ARROW.flat
 
 /**
  * Today tab (owner, 2026-12-04): the day's story in one card (what gold did, the price, the karat, the change from
- * the close before, one line that stands out, the live status), the last five trading days with the reason for the
- * day chosen, the price against a week, a month and a year ago with one drawing, the reader's own two lines, and
- * the price board. The rules are in story.js.
+ * the close before, the shops' own rate, one line that stands out, the live status), the last five trading days with
+ * the reason for the day chosen, the price against a week, a month and a year ago with one drawing, the reader's own
+ * two lines, and the price board. The rules are in story.js.
  */
 export function mount(app) {
   const el = {
     date: $('story-date'), head: $('story-head'), price: $('price'), unit: $('price-unit'), skel: $('price-skel'), missing: $('price-missing'),
     karats: $('karats'), change: $('change'), changeArrow: $('change-arrow'), changeText: $('change-text'),
+    shop: $('shop-line'), shopLabel: $('shop-line-l'), shopValue: $('shop-line-v'), shopSource: $('shop-source'),
     foot: $('story-foot'), standout: $('standout'), standoutText: $('standout-text'),
     status: $('status'), statusText: $('status-text'), statusSep: $('status-sep'), statusGap: $('status-gap'), statusAgo: $('status-ago'),
     daysSec: $('days-sec'), days: $('days'), dayStory: $('day-story'), dayWhen: $('day-when'), dayPrice: $('day-price'), dayText: $('day-text'), daySrc: $('day-src'), daySrcName: $('day-src-name'),
@@ -57,7 +59,7 @@ export function mount(app) {
   const differ = (a, b) => { const text = fmtGram(Math.abs(a - b)); return { text, dir: toNum(text) === 0 ? 0 : Math.sign(a - b) }; };
 
   el.rows.innerHTML = KARATS.map((k) => `<tr data-row="${k}" tabindex="0"><td>${k}</td><td data-c="1"></td><td data-c="10"></td><td data-c="t"></td></tr>`).join('');
-  el.cmp.innerHTML = PERIODS.map((p) => `<button type="button" data-period="${p}" hidden><span class="cmp-v"><span class="cmp-a"></span><span class="cmp-n"></span></span><span class="cmp-w"></span></button>`).join('');
+  el.cmp.innerHTML = PERIODS.map((p) => `<button type="button" data-period="${p}" hidden><span class="cmp-v"><span class="cmp-a" aria-hidden="true"></span><span class="cmp-n"></span></span><span class="vh"></span><span class="cmp-w"></span></button>`).join('');
 
   let shownStory = null; // the story the page shows now, for the status line between price updates
   let pickedDay = null; // the day the reader tapped in the strip; until then the rule below chooses
@@ -142,6 +144,19 @@ export function mount(app) {
     el.changeText.textContent = dir === 0 ? app.t('same', day) : app.t(dir < 0 ? 'less' : 'more', text, day, app.money.code);
   }
 
+  // The gram rate Oman's shops posted for the karat, beside the world price above it: the number on their boards.
+  // While its file is on the way the line keeps its place, so the card does not grow under the reader's eyes.
+  function renderShop() {
+    const lang = app.state.lang, now = Date.now(), code = app.money.code;
+    const shop = shopFor(app.data.shoprates, app.state.karat, now);
+    const waiting = !app.data.shoprates && !app.dataReady;
+    el.shop.hidden = !shop && !waiting;
+    el.shopSource.hidden = !shop;
+    el.shopLabel.textContent = shop ? app.t('shopLine', shop.asOf === muscatDate(now) ? shop.slot ?? 'today' : null, visitDay(lang, shop.asOf, now)) : '';
+    el.shopValue.textContent = shop ? `${fmtGram(app.money.conv(shop.posted))} ${app.t('curUnit', code)}` : '\u00a0';
+    if (shop) el.shopSource.textContent = app.t('shopSource', shop.source, dayMonth(lang, shop.asOf));
+  }
+
   function renderStandout(s) {
     const st = s?.standout;
     el.standout.hidden = !st;
@@ -171,16 +186,18 @@ export function mount(app) {
     const key = `${tiles.map((x) => x.d).join()}`;
     if (el.days.dataset.key !== key) { // new days: new tiles; otherwise the tiles stay, so a tap is never lost
       el.days.dataset.key = key;
-      el.days.innerHTML = tiles.map((x) => `<button type="button" data-day="${x.d}"><span class="day-n"></span><span class="arrow" aria-hidden="true"></span><span class="day-v" aria-hidden="true"></span></button>`).join('');
+      el.days.innerHTML = tiles.map((x) => `<button type="button" data-day="${x.d}"><span class="vh"></span><span class="day-n" aria-hidden="true"></span><span class="arrow" aria-hidden="true"></span><span class="day-v" aria-hidden="true"></span></button>`).join('');
     }
     tiles.forEach((x, i) => {
       const b = el.days.children[i], on = x === chosen;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
-      b.setAttribute('aria-label', app.t('dayAria', x.d === today ? app.t('dayToday') : weekdayName(lang, x.d), x.text, x.dir, code));
-      b.children[0].textContent = x.d === today ? app.t('dayToday') : weekdayName(lang, x.d, true);
-      b.children[1].innerHTML = arrowOf(x.dir);
-      b.children[2].textContent = x.text;
+      // a screen reader hears the day's full name and which way the price went; the eye gets the short name and an arrow
+      const [heard, name, arrow, value] = b.children;
+      heard.textContent = app.t('dayAria', x.d === today ? app.t('dayToday') : weekdayName(lang, x.d), x.text, x.dir, code);
+      name.textContent = x.d === today ? app.t('dayToday') : weekdayName(lang, x.d, true);
+      arrow.innerHTML = arrowOf(x.dir);
+      value.textContent = x.text;
     });
     // the card above already shows the price of its own day: that day's panel appears with a line, or on a tap
     const own = chosen.d === s.day;
@@ -217,7 +234,7 @@ export function mount(app) {
       const word = app.t('cmpWord', p, dir);
       b.classList.toggle('on', p === drawn);
       b.setAttribute('aria-pressed', String(p === drawn));
-      b.setAttribute('aria-label', dir === 0 ? word : `${text} ${app.t('curUnit', code)} ${word}`);
+      b.querySelector('.vh').textContent = ` ${app.t('curUnit', code)} `; // heard, not shown: the line above the tiles names it
       b.querySelector('.cmp-v').classList.toggle('long', text.length > 6);
       b.querySelector('.cmp-a').innerHTML = arrowOf(dir);
       b.querySelector('.cmp-n').textContent = text;
@@ -323,6 +340,7 @@ export function mount(app) {
     renderHead(s);
     renderPrice(st);
     renderChange(s);
+    renderShop();
     renderStandout(s);
     renderStatus(st);
     renderDays(s);

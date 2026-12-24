@@ -53,7 +53,7 @@ export function mount(app) {
     offerBox: $('offer-box'), offerIcon: $('offer-icon'), offerNote: $('offer-note'), offerTip: $('offer-tip'),
     offerMore: $('offer-more'), offerBasis: $('offer-basis'),
     pcRows: $('pc-rows'), pcGuide: $('pc-guide'), pcGuideGold: $('pc-guide-gold'),
-    pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'), pcGuideShop: $('pc-guide-shop'), pcShop: $('pc-shop'),
+    pcGuideStale: $('pc-guide-stale'), offerGuideStale: $('offer-guide-stale'), pcGuideShop: $('pc-guide-shop'), pcShop: $('pc-shop'), pcWorld: $('pc-world'),
     offerRows: $('offer-rows'), offerGuide: $('offer-guide'), offerGuideValue: $('offer-guide-value'),
     conv: $('pc-conv'), places: $('places'),
     pcClear: $('pc-clear'), ocClear: $('oc-clear'),
@@ -183,14 +183,17 @@ export function mount(app) {
     el.pcBox.dataset.verdict = r.position;
     el.pcIcon.innerHTML = v.icon;
     el.verdict.textContent = app.t(v.head);
-    const rows = [row(app.t('baRowGold'), amount(r.gold, dp))];
-    if (r.making < 0) {
-      rows.push(row(app.t('baRowShort'), amount(r.making, dp))); // a minus amount, so the rows still add up to the price
-    } else {
-      // what the shop adds over the gold: for jewellery the making with its profit, a gram; for a bar its extra, in percent
-      const extra = r.making > 0 ? amount(r.making, dp) : app.t('baNone');
-      const sub = r.making > 0 ? (r.bar ? app.t('baPct', r.pct) : app.t('baPerGram', r.perGram)) : null;
-      rows.push(row(app.t(r.bar ? 'baRowExtra' : 'baRowMaking'), extra, sub));
+    // The receipt. For jewellery it is the shop's own: the gold at the posted gram rate, then the making charge, so
+    // each line can be checked against what the shop says. Without a posted rate, and for a bar, the gold stands at
+    // the world price, then what the shop adds: the making with its profit, a gram, or a bar's extra, in percent.
+    // An amount under that gold is a row with a minus, so the rows always add up to the price
+    const at = r.atShop, over = at || r;
+    const rows = [row(app.t(at ? 'baRowShopGold' : 'baRowGold'), amount(over.gold, dp), at && app.t('baAtRate', shop.posted))];
+    if (over.making < 0) rows.push(row(app.t(at ? 'baRowUnderShop' : 'baRowShort'), amount(over.making, dp)));
+    else {
+      const none = over.making === 0;
+      rows.push(row(app.t(at ? 'baRowShopMaking' : r.bar ? 'baRowExtra' : 'baRowMaking'), none ? app.t('baNone') : amount(over.making, dp),
+        none ? null : r.bar ? app.t('baPct', r.pct) : app.t('baPerGram', over.perGram)));
     }
     if (!r.bar) rows.push(row(app.t('baRowVat'), amount(r.vat, dp)));
     rows.push(row(app.t('baRowPrice'), amount(r.paid, dp), null, 'sum'));
@@ -201,13 +204,14 @@ export function mount(app) {
         : app.t({ below: 'baTipBelow', within: 'baTipWithin', above: 'baTipAbove' }[r.position], r.gap, dp, r.upper);
     // folded: how the making compares, where the range comes from, and what comes back on a sale
     el.why.hidden = r.bar;
-    el.pcShop.hidden = r.bar || r.shopMaking == null;
-    if (!r.bar && r.shopMaking != null) {
-      // with the posted rate: that rate, then what the price leaves for the making charge alone
+    el.pcShop.hidden = el.pcWorld.hidden = !at;
+    if (at) {
+      // with the posted rate: the usual making charge, that rate and its source, and the gold's own worth
+      el.why.textContent = app.t('baMakingUsual', r.makingRange[0], r.makingRange[1]);
       el.pcShop.textContent = shopLine;
-      el.why.textContent = r.shopMaking > 0 ? app.t('baWhyShop', r.shopMaking, r.makingRange[0], r.makingRange[1]) : app.t('baWhyShopNone', r.makingRange[0], r.makingRange[1]);
+      el.pcWorld.textContent = app.t('baWorldGold', r.gold, dp);
     } else if (!r.bar) el.why.textContent = r.making > 0 ? app.t('baWhy', r.perGram, r.typical[0], r.typical[1]) : app.t('baWhyNone', r.typical[0], r.typical[1]);
-    el.basis.textContent = r.bar ? app.t('baBarBasis', r.band[0], r.band[1]) : app.t('baBasis');
+    el.basis.textContent = r.bar ? app.t('baBarBasis', r.band[0], r.band[1]) : app.t(at ? 'baBasisShop' : 'baBasis');
     money(el.back, el.backU, r.back, dp);
     el.per100.textContent = app.t('pcPer100', Math.round((r.back / r.paid) * 100));
     // shopping stays in rials; one line shows the price in the display currency (design 9)

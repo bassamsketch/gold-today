@@ -5,10 +5,17 @@
  * offer as app.installOffer, because it can come before this module loads.
  */
 
-/** The tip's lines: the second tap, when the button can open the browser's box, or else each phone's menu steps. */
-export function tipLines({ ios, android, canPrompt }) {
+/** Whether the app runs from the home screen, and not in a browser's tab. */
+export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+/**
+ * The tip's lines: the second tap, when the button can open the browser's box, or else each phone's menu steps. The
+ * app on an iPhone's home screen keeps its own list, so when `pieces` are saved here one more line says how they move.
+ */
+export function tipLines({ ios, android, canPrompt, pieces = 0 }) {
   if (canPrompt) return ['installNext'];
-  if (ios) return ['installIos'];
+  if (ios) return pieces ? ['installIos', 'installIosList'] : ['installIos'];
   if (android) return ['installAndroid'];
   return ['installIos', 'installAndroid'];
 }
@@ -49,11 +56,10 @@ function watchForNewVersion() {
 
 export function mount(app) {
   if ('serviceWorker' in navigator) watchForNewVersion();
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = isInstalled(), ios = isIos();
   const android = /Android/.test(navigator.userAgent);
   const mountedAt = Date.now();
-  const env = () => ({ ios, android, standalone, canPrompt: Boolean(app.installOffer), tips: app.state.tips });
+  const env = () => ({ ios, android, standalone, canPrompt: Boolean(app.installOffer), tips: app.state.tips, pieces: app.state.pieces.length });
   let box = null;
   let kind = 'tip'; // 'done' once the app is installed
 

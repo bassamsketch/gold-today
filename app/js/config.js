@@ -6,6 +6,7 @@ export const PEGS = { USD: 1, OMR: OMR_PER_USD, AED: 3.6725 }; // per US dollar,
 export const TOLA_G = 11.6638;         // grams in one tola
 export const KARATS = [24, 22, 21, 18];
 export const DEFAULT_KARAT = 22;
+export const MAX_PIECES = 20;          // in My gold
 // The ranges below are estimates from what Oman's jewellers and price guides published in November 2026
 // (docs/research-oman-prices-2026-11-29.md). They are not rules, and shops differ.
 export const DEDUCTION = { low: 0.02, high: 0.06 }; // what shops keep when they buy 22 and 21 karat jewellery back

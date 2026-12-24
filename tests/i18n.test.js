@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { STRINGS, t, agoText, monthYear, lastPriceText, durationText, isolatePct, newsText, closeDay, longDay, sinceDay, visitDay, weekdayName } from '../app/js/i18n.js';
 
 const NB = String.fromCharCode(0xa0); // a space that does not break: "بـ" stays on the line of its number
@@ -171,16 +171,11 @@ test('the days, the comparisons and the two personal lines say which way in word
   assert.equal(t('ar', 'cmpWord', 'year', 0), 'نفس سعر العام الماضي');
   assert.equal(t('en', 'cmpAgo', 'month'), 'A month ago');
   assert.equal(t('ar', 'cmpAgo', 'year'), 'قبل سنة');
-  // a past day's price is named as its closing price, so it is not read as today's; today's own says "so far"
-  assert.equal(t('en', 'dayPrice', '42.415'), 'Closing price 42.415 rials per gram');
-  assert.equal(t('ar', 'dayPrice', '42.415'), 'سعر الإغلاق 42.415 ريال للجرام');
+  // today's own price says "so far"
   assert.equal(t('en', 'dayNow', '41.303'), '41.303 rials per gram so far');
   assert.equal(t('ar', 'dayNow', '41.303'), '41.303 ريال للجرام حتى الآن');
   assert.equal(t('en', 'dayYesterday', 'Thursday 3 December'), 'Yesterday, Thursday 3 December');
   assert.equal(t('ar', 'dayYesterday', 'الخميس 3 ديسمبر'), 'أمس، الخميس 3 ديسمبر');
-  // a close shown because the live price cannot be read names its day
-  assert.equal(t('en', 'closeOfDay', 'Thursday'), "Thursday's closing price");
-  assert.equal(t('ar', 'closeOfDay', 'الخميس'), 'سعر إغلاق يوم الخميس');
   assert.equal(t('en', 'dayAria', 'Thursday', '0.919', 1), 'Thursday: up 0.919 rials');
   assert.equal(t('en', 'dayAria', 'Today', '1.112', -1), 'Today: down 1.112 rials');
   assert.equal(t('en', 'dayAria', 'Monday', '0.000', 0), 'Monday: no change');
@@ -273,7 +268,6 @@ test('Arabic percentages keep the sign to the right of the number, everywhere', 
   assert.ok(t('ar', 'missBest', 12, true).includes(`${LRI}12%${PDI}`));
   assert.ok(t('ar', 'fallsT').includes(`${LRI}20%${PDI}`));
   assert.ok(t('ar', 'boardNote').includes(`${LRI}5%${PDI}`));
-  assert.ok(t('ar', 'pcWhy', 17).includes(`${LRI}17%${PDI}`));
   assert.ok(t('ar', 'g22').includes(`${LRI}91.6%${PDI}`));
   assert.ok(t('ar', 'totalUp', 41, '14').includes(`(${LRI}14%${PDI})`));
   // every Arabic string: no bare percentage left, and English is untouched
@@ -304,95 +298,26 @@ test('the news line shows only when the file holds text, so a bad file cannot st
   assert.equal(newsText({ ar: 'ارتفع 1.2%', en: 'Up 1.2%' }, 'ar'), `ارتفع ${LRI}1.2%${PDI}`);
 });
 
-test('each check names its moment in the title, and the offer result is said in rials (U2, U3, U4)', () => {
-  assert.equal(t('ar', 'pcTitle'), 'قبل الشراء: هل السعر معتاد؟');
-  assert.equal(t('ar', 'offerTitle'), 'قبل البيع: هل العرض معتاد؟');
-  assert.equal(t('en', 'pcTitle'), 'Before buying: is this a normal price?');
-  assert.equal(t('ar', 'offerMoney', 809.136, 29.3, 'below'), 'قيمة الذهب اليوم نحو 809 ريالات، والعرض أقل منها بـ 29 ريالاً.');
-  assert.equal(t('ar', 'offerMoney', 809.136, 4, 'above'), 'قيمة الذهب اليوم نحو 809 ريالات، والعرض أعلى منها بـ 4 ريالات.');
-  assert.equal(t('ar', 'offerMoney', 809.136, 0.2, 'same'), 'قيمة الذهب اليوم نحو 809 ريالات، والعرض يساويها تقريباً.');
-  assert.equal(t('en', 'offerMoney', 809.136, 29.3, 'below'), "Today's gold value is about 809 rials, and the offer is 29 rials below it.");
-  assert.equal(t('en', 'offerMoney', 809.136, 0.2, 'same'), "Today's gold value is about 809 rials, and the offer is about the same.");
-  // the percent line, the bar's label, the break-even line and the red lines above the titles are gone
-  for (const gone of ['gapBelow', 'gapAbove', 'offerValue', 'noExtra', 'pcTarget', 'pcWhen', 'ocWhen', 'jbWhen']) {
-    assert.equal(STRINGS.ar[gone], undefined, gone);
-    assert.equal(STRINGS.en[gone], undefined, gone);
-  }
-});
-
-test('the price check has one way to give the price: the rate-and-making route is gone (owner, 2026-11-26)', () => {
-  for (const gone of ['pcAlt', 'pcAltNote', 'making', 'perGramMode', 'percentMode', 'shopRate', 'shopRateHint', 'badMaking', 'badRate', 'vat24']) {
-    assert.equal(STRINGS.ar[gone], undefined, gone);
-    assert.equal(STRINGS.en[gone], undefined, gone);
-  }
-  assert.equal(t('ar', 'pcFullHint'), 'إذا ذكر المحل سعر الجرام والمصنعية فقط، يمكن طلب السعر الكامل مع الضريبة.');
-  assert.equal(t('en', 'pcFullHint'), 'If the shop gives only a rate per gram and a making charge, ask for the full price with VAT.');
-});
-
-test('the offer verdict names the deal, gives the money, the usual range for the piece and a tip (owner, 2026-11-26)', () => {
-  assert.equal(t('ar', 'offerHeadLow'), 'عرض منخفض');
-  assert.equal(t('ar', 'offerHeadClose'), 'عرض جيد');
-  assert.equal(t('en', 'offerHeadAbove'), 'An excellent offer');
-  assert.equal(t('ar', 'offerNoteLow', 34, 101), 'المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 34 إلى 101 ريال فقط.');
-  assert.equal(t('ar', 'offerNoteUsual', 34, 101), 'المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 34 إلى 101 ريال، وهذا العرض ضمن ذلك.');
-  assert.equal(t('en', 'offerNoteClose', 34, 101), 'Shops usually pay about 34 to 101 rials under the gold value, so this offer is closer to the full value.');
-  assert.equal(t('ar', 'offerNoteUsual', 1, 1), 'المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 1 ريال، وهذا العرض ضمن ذلك.');
-  assert.equal(t('ar', 'offerTipLow'), 'يُستحسن سؤال محل آخر قبل البيع.');
-  assert.equal(t('en', 'offerTipUsual'), 'Another shop may offer a little more.');
-  // the old one-line verdicts and the saving section are gone
-  for (const gone of ['verdictAbove', 'verdictClose', 'verdictUsual', 'verdictLow', 'jbTitle', 'jbIntro', 'jbBarRow', 'jbJewelRow', 'jbRange', 'jbDiff', 'jbOnlyMoney', 'jbFine']) {
-    assert.equal(STRINGS.ar[gone], undefined, gone);
-  }
-});
-
-test('an offer far above the gold value is named unusual, and the offer box says who pays (owner, 2026-11-29)', () => {
-  assert.equal(t('en', 'offerHeadOver'), 'An unusual offer');
-  assert.equal(t('ar', 'offerHeadOver'), 'عرض غير معتاد');
-  assert.equal(t('en', 'offerNoteOver'), "Shops pay less than the gold's value when they buy it, so an offer this far above it is unusual.");
-  assert.equal(t('ar', 'offerNoteOver'), 'المحلات تشتري الذهب بأقل من قيمته، ولذلك فإن عرضاً أعلى منها بهذا القدر غير معتاد.');
-  // a price for buying a piece is always above the gold value: the tip sends it to the buying check
+test('a price for buying a piece, typed as an offer, is sent to the buying check (owner, 2026-11-29)', () => {
   assert.ok(t('en', 'saTipOver').includes('choose Buy'));
   assert.ok(t('ar', 'saTipOver').includes('«الشراء»'));
-  assert.ok(t('en', 'pcTitle').startsWith('Before buying') && t('ar', 'pcTitle').startsWith('قبل الشراء'));
-  // "the shop's offer" could be read as a price the shop asks: the label and the intro now say the shop pays
-  assert.equal(t('en', 'offerAmount'), 'What the shop offers to pay for the gold, in rials');
-  assert.equal(t('ar', 'offerAmount'), 'المبلغ الذي يعرض المحل دفعه مقابل الذهب، بالريال');
-  assert.equal(t('en', 'ocIntro'), "For selling gold to a shop. Compares what the shop offers to pay with today's gold value.");
-  assert.equal(t('ar', 'ocIntro'), 'عند بيع الذهب لمحل: يقارن المبلغ الذي يعرض المحل دفعه بقيمة الذهب اليوم.');
 });
 
-test('the checks say a price under the VAT, small pieces to a tenth of a rial, and where the deduction comes from (review, 2026-11-29)', () => {
+test('the selling check says where its deduction comes from (review, 2026-11-29)', () => {
   const iso = new RegExp(`[${String.fromCharCode(0x2066, 0x2069)}]`, 'g'), plain = (s) => s.replace(iso, '');
-  assert.equal(t('en', 'pcNoteUnderVat', 41), 'The 5% VAT alone on this gold is about 41 rials, so a price this low is unusual.');
-  assert.equal(plain(t('ar', 'pcNoteUnderVat', 41)), 'ضريبة القيمة المضافة 5% وحدها على هذا الذهب نحو 41 ريالاً، ولذلك فإن سعراً بهذا الانخفاض غير معتاد.');
-  assert.equal(t('en', 'pcMoney', 3.39, -0.3, 1), 'The gold in this piece is worth about 3.4 rials, and the price is 0.3 rials below it.');
-  assert.equal(t('ar', 'pcMoney', 3.39, 0.5, 1), 'ثمن الذهب في القطعة نحو 3.4 ريال، والمحل يطلب فوقه 0.5 ريال.');
-  assert.equal(t('ar', 'offerMoney', 4.14, 0.4, 'below', 1), 'قيمة الذهب اليوم نحو 4.1 ريال، والعرض أقل منها بـ 0.4 ريال.');
-  assert.equal(t('en', 'offerNoteLow', 0.1, 0.2, 1), 'Shops usually pay only about 0.1 to 0.2 rials under the gold value.');
-  assert.equal(t('en', 'pcNote', false, 'within', 0.4, 0.7, 1), 'Shops usually ask about 0.4 to 0.7 rials on top of the gold for a plain piece in Muscat, and this price is within that.');
   assert.equal(t('en', 'offerBasis', 2, 6, false), 'An estimate: when shops buy jewellery, they usually take 2% to 6% off the gold value. Shops differ.');
   assert.equal(t('en', 'offerBasis', 0.5, 1.5, true), 'An estimate: when shops buy bars and coins, they usually take 0.5% to 1.5% off the gold value. Shops differ.');
   assert.equal(plain(t('ar', 'offerBasis', 2, 6, false)), 'تقدير: عند شراء المشغولات، تخصم المحلات عادةً من 2% إلى 6% من قيمة الذهب. الأسعار تختلف من محل إلى آخر.');
   assert.equal(plain(t('ar', 'offerBasis', 0.5, 1.5, true)), 'تقدير: عند شراء السبائك والعملات، تخصم المحلات عادةً من 0.5% إلى 1.5% من قيمة الذهب. الأسعار تختلف من محل إلى آخر.');
-  // the English headline matches the Arabic one and the section's own question ("is this a normal offer?")
-  assert.equal(t('en', 'offerHeadUsual'), 'A normal offer');
 });
 
-test('the price verdict names the price, gives the money, the usual extra for the piece and a tip (owner, 2026-11-26)', () => {
-  assert.equal(t('ar', 'pcHeadWithin'), 'سعر عادي');
-  assert.equal(t('ar', 'pcHeadAbove'), 'سعر مرتفع');
-  assert.equal(t('en', 'pcHeadBelow'), 'A good price');
-  assert.equal(t('en', 'pcHeadUnder'), 'An unusual price');
-  assert.equal(t('ar', 'pcMoney', 810, 140), 'ثمن الذهب في القطعة نحو 810 ريالات، والمحل يطلب فوقه 140 ريالاً.');
-  assert.equal(t('ar', 'pcMoney', 810, 0), 'ثمن الذهب في القطعة نحو 810 ريالات، والسعر يساويه تقريباً.');
-  assert.equal(t('ar', 'pcMoney', 810, -10), 'ثمن الذهب في القطعة نحو 810 ريالات، والسعر أقل منه بـ 10 ريالات.');
-  assert.equal(t('en', 'pcMoney', 810, 140), 'The gold in this piece is worth about 810 rials, and the shop asks 140 rials on top.');
-  assert.equal(t('ar', 'pcNote', false, 'within', 104, 167), 'المعتاد للقطع البسيطة في مسقط أن يطلب المحل فوق ثمن الذهب نحو 104 إلى 167 ريالاً، وهذا السعر ضمن ذلك.');
-  assert.equal(t('en', 'pcNote', true, 'above', 9, 64), 'Shops usually ask about 9 to 64 rials on top of the gold for a small bar or coin, and this price is higher.');
-  assert.equal(t('ar', 'pcTipAbove'), 'يُستحسن سؤال محل آخر قبل الشراء، إلا إن كانت القطعة بتصميم دقيق.');
-  for (const gone of ['pcWithin', 'pcBelow', 'pcAbove', 'pcBarWithin', 'pcBarBelow', 'pcBarAbove', 'pcUnder', 'pcRange', 'pcGold', 'pcExtra']) {
-    assert.equal(STRINGS.ar[gone], undefined, gone);
-  }
+// 54 texts of screens replaced in November stayed in the tables until the review of 2026-12-24
+test('every text is shown somewhere in the app', () => {
+  const app = new URL('../app/', import.meta.url);
+  const code = ['index.html', ...readdirSync(new URL('js/', app), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `js/${f.replaceAll('\\', '/')}`)]
+    .map((f) => readFileSync(new URL(f, app), 'utf8')).join('\n');
+  const unused = Object.keys(STRINGS.ar).filter((key) => !new RegExp(`['"\`]${key}['"\`]`).test(code));
+  assert.deepEqual(unused, []);
 });
 
 // The month picker in My gold read "Past month": a second monthLabel further down the table, the Outlook's,
@@ -428,15 +353,16 @@ test('wording corrections after the independent review (2026-11-29)', () => {
   assert.ok(plain(t('ar', 'totalUp', 1190, 37)).startsWith('الربح منذ الشراء نحو 1,190 ريالاً'));
   // the home screen does not protect the pieces from deleting the app
   assert.ok(!t('en', 'storageNote').includes('keeps them safe'));
-  assert.ok(t('en', 'storageNote').includes('Deleting the app deletes them'));
-  assert.ok(t('ar', 'storageNote').includes('حذف التطبيق يحذفها'));
+  // deleting the app deletes the pieces: the note names the way back, a backup
+  assert.ok(t('en', 'storageNote').includes('after the app is deleted'));
+  assert.ok(t('ar', 'storageNote').includes('حذف التطبيق'));
   assert.equal(t('en', 'covers', 2, 3), '(counts only the pieces with a price paid: 2 of 3)');
   assert.equal(t('en', 'range', 4.2, 4.4), 'About 4 rials, depending on the shop'); // read "Between 4 and 4 rials"
   assert.equal(t('ar', 'range', 4.2, 4.4), 'نحو 4 ريالات حسب المحل');
   assert.equal(t('en', 'range', 795, 828), 'Between 795 and 828 rials, depending on the shop');
-  assert.equal(t('en', 'pcPer100', 64), 'That is about 64 rials back for every 100 rials paid.');
-  assert.equal(t('ar', 'pcPer100', 64), 'أي يعود نحو 64 ريالاً من كل 100 ريال دُفعت.');
-  for (const key of ['pcTipFar', 'pcTipFarBar', 'badComma', 'saveFailed']) assert.ok(STRINGS.ar[key] && STRINGS.en[key], key);
+  assert.equal(t('en', 'pcPer100', 64), 'Selling it today would bring back about 64 rials of every 100 paid.');
+  assert.equal(t('ar', 'pcPer100', 64), 'عند البيع اليوم يعود نحو 64 ريالاً من كل 100 ريال دُفعت.');
+  for (const key of ['badComma', 'saveFailed']) assert.ok(STRINGS.ar[key] && STRINGS.en[key], key);
 });
 
 // ---- the Outlook's three screens (owner, 2026-12-04) ----

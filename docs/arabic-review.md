@@ -1,19 +1,55 @@
 # Arabic wording for review
 
-Every text the app shows, generated from the code by `node scripts/review-strings.mjs`. Templates are filled with sample numbers. Mark anything that reads oddly.
+Every text the app shows, generated from the code by `node scripts/review-strings.mjs`. Templates are filled with sample numbers, and a dot separates their forms. Mark anything that reads oddly.
 
 | Key | العربية | English |
 |---|---|---|
 | appName | ذهب اليوم | Gold Today |
 | otherLang | English | العربية |
 | share | مشاركة | Share |
+| weightShort | الوزن بالجرام | Weight (g) |
+| sessionQuote | سعر الجمعة · تحديث الجمعة 11:59 م | Friday price · Updated Fri 11:59 pm |
+| cashCheck | يُفضّل تأكيد صافي المبلغ مع الفرع قبل الزيارة. | Confirm the final amount with the branch before visiting. |
+| expiredForecasts | لا توجد توقعات سارية. آخر تحديث 24 ديسمبر 2026. | No current forecasts. Last updated 24 December 2026. |
+| q4 | الربع الأخير من 2027 | Q4 2027 |
+| lateYear | أواخر 2027 | Late 2027 |
+| periods | توقعات للربع الأخير ولنهاية العام | Q4 and year-end forecasts |
+| buyMode | الشراء | Buy |
+| sellMode | البيع | Sell |
+| shopJump | محلات مسقط | Muscat shops |
+| savedChoice | اختيار من ذهبي | Use my gold |
+| quoteTime | سعر 24 ديسمبر 2026 في 12:09 م بتوقيت مسقط | Rate at 24 December 2026 at 12:09 pm · Muscat |
+| updateQuote | تحديث السعر | Update price |
+| newQuote | يتوفر سعر أحدث | New rate available |
+| sellQuestion | كم يساوي ذهبي؟ | What could I get? |
+| buyQuestion | كم سعر القطعة؟ | What should I pay? |
+| sellField | عرض المحل بالريال | Shop offer in OMR |
+| buyField | سعر المحل كاملاً بالريال | The shop's full price in OMR |
+| optionalPrice | اختياري | Optional |
+| expectedSale | قيمة البيع التقديرية | Estimated resale |
+| expectedCost | السعر التقديري في المحلات | Estimated shop price |
+| deductNote | بحسب خصم المحل | After the shop’s deduction |
+| feesNote | شامل المصنعية والضريبة | Including making and VAT |
+| premiumNote | شامل هامش المحل | Including the shop premium |
+| quickStart | يكفي إدخال الوزن لمعرفة التقدير. | Enter the weight for an estimate. |
+| directoryMissing | تعذّر تحميل دليل المحلات. | Couldn’t load the shop list. |
+| callBranch | اتصال بفرع روي 2 | Call Ruwi II |
+| checkedOn | بيانات الفرع · 12 ديسمبر 2026 | Branch details · 12 December 2026 |
+| retry | إعادة المحاولة | Try again |
+| compareWith | مقارنة سعر اليوم · مقارنة سعر الجمعة | Today's price compared · Friday's price compared |
+| shopLine | سعر المحلات صباح اليوم · سعر المحلات بعد ظهر اليوم · سعر المحلات مساء اليوم · سعر المحلات اليوم · سعر المحلات يوم الأربعاء | Oman shops this morning · Oman shops this afternoon · Oman shops this evening · Oman shops today · Oman shops on Wednesday |
+| shopSource | سعر المحلات في البطاقة أعلاه كما نشرته Gulf News في 24 ديسمبر. | The shops' rate in the card above is as published by Gulf News on 24 December. |
+| referenceDay | آخر سعر ليوم الجمعة | Friday's last price |
+| snapshotPrice | 42.415 ريال للجرام | 42.415 rials per gram |
+| editConflict | تغيّرت القائمة في نافذة أخرى. يُرجى إغلاق النافذة ومراجعة القائمة. | The list changed in another tab. Close this editor and check the latest list. |
+| legacyType | التقدير لسبيكة. يمكن تغيير النوع من «تعديل». | Estimated as a bar. Edit to confirm the type. |
+| previewTitle | معاينة المشاركة | Preview before sharing |
+| includePaid | إرفاق سعر الشراء وتاريخه | Include purchase prices and dates |
 | tabsLabel | الأقسام | Sections |
 | tabToday | اليوم | Today |
 | tabGold | ذهبي | My gold |
 | tabFuture | التوقعات | Outlook |
 | tabBuySell | بيع وشراء | Buy & sell |
-| rial | ريال | rials |
-| rialPerGram | ريال للجرام | rials per gram |
 | karat | العيار | Karat |
 | karatN | عيار 22 | 22 karat |
 | note | دليل عام وليس نصيحة مالية | A general guide, not financial advice |
@@ -27,7 +63,7 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | loading | جارٍ جلب السعر | Getting the price |
 | live | مباشر | Live |
 | delayed | الأسعار متأخرة | Prices are delayed |
-| closed | تداول الذهب العالمي متوقف حتى فجر الاثنين. / هذا سعر إغلاق يوم الجمعة. | World gold trading is closed until early Monday (Muscat time). / This is Friday's closing price. |
+| closed | التداول العالمي متوقف حتى فجر الاثنين | Trading resumes early Monday in Muscat |
 | none | السعر غير متاح الآن، نحاول مرة أخرى | Price not available right now, trying again |
 | yesterday | أمس | yesterday |
 | onDay | يوم الجمعة | on Friday |
@@ -36,22 +72,18 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | storyPlain | سعر الذهب اليوم | Gold price today |
 | same | نفس سعر أمس | Same as yesterday |
 | priceAria | 39.144 ريال للجرام، عيار 22 | 39.144 rials per gram, 22 karat |
-| storyHead | هبط الذهب اليوم | Gold dropped today |
-| stLevel | أعلى سعر منذ 9 نوفمبر | The highest price since 9 November |
-| stRun | انخفاض لليوم الثالث على التوالي | Down for the third day in a row |
+| storyHead | هبط الذهب اليوم · انخفض الذهب اليوم · الذهب مستقر اليوم · ارتفع الذهب اليوم · قفز الذهب اليوم | Gold dropped today · Gold fell today · Gold is steady today · Gold rose today · Gold jumped today |
+| stLevel | أعلى سعر منذ 9 نوفمبر · أدنى سعر في 12 شهراً | The highest price since 9 November · The lowest price in 12 months |
+| stRun | انخفاض لليوم الثالث على التوالي · ارتفاع 12 يوماً على التوالي | Down for the third day in a row · Up 12 days in a row |
 | stBig | أكبر انخفاض في يوم واحد منذ 19 نوفمبر | The biggest one-day fall since 19 November |
-| daysTitle | يوماً بيوم | Day by day |
+| daysTitle | سعر كل يوم وأخباره | Daily prices & news |
 | daysCap | الفرق في سعر الجرام عن اليوم السابق | Change in the price of a gram from the day before |
 | dayToday | اليوم | Today |
-| dayAria | الخميس: ارتفاع 0.919 ريال | Thursday: up 0.919 rials |
-| dayPrice | سعر الإغلاق 42.415 ريال للجرام | Closing price 42.415 rials per gram |
+| dayAria | الخميس: ارتفاع 0.919 ريال · الخميس: دون تغيير | Thursday: up 0.919 rials · Thursday: no change |
 | dayNow | 41.303 ريال للجرام حتى الآن | 41.303 rials per gram so far |
 | dayYesterday | أمس، الخميس 3 ديسمبر | Yesterday, Thursday 3 December |
-| closeOfDay | سعر إغلاق يوم الخميس | Thursday's closing price |
-| cmpTitle | مقارنة السعر | Price comparison |
-| cmpCap | الفرق في سعر الجرام | Difference in the price of a gram |
-| cmpAgo | قبل شهر | A month ago |
-| cmpWord | أرخص من الشهر الماضي | cheaper than a month ago |
+| cmpAgo | قبل أسبوع · قبل شهر · قبل سنة | A week ago · A month ago · A year ago |
+| cmpWord | أغلى من الأسبوع الماضي · أرخص من الشهر الماضي · نفس سعر العام الماضي | more than a week ago · cheaper than a month ago · the same as a year ago |
 | chartHi | الأعلى | Highest |
 | chartLo | الأدنى | Lowest |
 | chartAria | رسم السعر خلال آخر شهر | Chart of the price over the past month |
@@ -61,18 +93,12 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | goldAbout | نحو 1,961 ريالاً لو بيع اليوم | About 1,961 rials if sold today |
 | goldMove | أقل من أمس بـ 53 ريالاً | 53 rials less than yesterday |
 | whySource | المصدر | Source |
-| mood0 | الذهب اليوم أرخص من كل أيام آخر 12 شهراً تقريباً. | Gold is cheaper today than on almost every day in the past 12 months. |
-| mood1 | الذهب اليوم أرخص من معظم أيام آخر 12 شهراً. | Gold is cheaper today than on most days in the past 12 months. |
-| mood2 | سعر الذهب اليوم قريب من متوسط آخر 12 شهراً. | Gold is close to its average for the past 12 months. |
-| mood3 | الذهب اليوم أغلى من معظم أيام آخر 12 شهراً. | Gold costs more today than on most days in the past 12 months. |
-| mood4 | الذهب اليوم أغلى من كل أيام آخر 12 شهراً تقريباً. | Gold costs more today than on almost every day in the past 12 months. |
 | boardTitle | لوحة الأسعار | Price board |
-| boardUnit | بالريال العماني | In Omani rials |
 | col1g | 1 جرام | 1 gram |
 | col10g | 10 جرامات | 10 grams |
 | listSep | ،  | ,  |
-| gramsOf | 50 جراماً | 50 grams |
-| gainSame | سعر الشراء 300 ريال (مارس 2019)، دون تغيير حتى الآن | Paid 300 rials in مارس 2019, no change so far |
+| gramsOf | 50 جراماً · 5 جرامات | 50 grams · 5 grams |
+| gainSame | سعر الشراء 300 ريال (مارس 2019)، دون تغيير حتى الآن | Paid 300 rials in March 2019, no change so far |
 | totalSame | دون تغيير منذ الشراء | No change since bought |
 | pastAtToday | المبالغ السابقة، مثل سعر الشراء، محسوبة بسعر صرف اليوم. | Past amounts, such as the price paid, use today's exchange rate. |
 | badWhen | يُرجى اختيار السنة مع الشهر، على ألا يكون بعد الشهر الحالي. | Please choose the year with the month, no later than this month. |
@@ -114,10 +140,36 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | removeAsk | حذف هذه القطعة؟ لا يمكن التراجع. | Remove this piece? This can't be undone. |
 | removeYes | نعم، احذف | Yes, remove |
 | removeNo | لا | No |
-| storageNote | القطع محفوظة على هذا الهاتف فقط. إضافة التطبيق إلى الشاشة الرئيسية تقلّل احتمال أن يمسحها الهاتف، وحذف التطبيق يحذفها. | Pieces are saved on this phone only. Adding the app to the home screen makes the phone less likely to erase them. Deleting the app deletes them. |
+| storageNote | القطع محفوظة على هذا الهاتف فقط. النسخة الاحتياطية تعيدها بعد تغيير الهاتف أو حذف التطبيق. | Pieces are saved on this phone only. A backup brings them back on a new phone, or after the app is deleted. |
+| storageHome | إضافة التطبيق إلى الشاشة الرئيسية تقلّل احتمال أن يمسحها الهاتف. | Adding the app to the home screen makes the phone less likely to erase them. |
+| storageHomeIos | قد يمسحها المتصفح بعد أسبوع دون زيارة، وتبقى في التطبيق المضاف إلى الشاشة الرئيسية. تبدأ القائمة هناك فارغة، والنسخة الاحتياطية تنقل القطع إليها. | The browser can erase them after a week without a visit. The app on the home screen keeps them: its list starts empty, and a backup moves the pieces there. |
 | saveFailed | تعذّر حفظ القطع على هذا الهاتف، فقد تختفي عند إغلاق التطبيق. قد تكون مساحة التخزين ممتلئة أو التصفح في الوضع الخاص. | The pieces could not be saved on this phone, so they may be gone when the app closes. The storage may be full, or the browser may be in private mode. |
 | storageHow | كيف؟ | How? |
 | shareList | مشاركة قائمتي | Share my list |
+| backup | نسخة احتياطية | Backup |
+| backupSave | حفظ | Save |
+| backupRestore | استعادة | Restore |
+| backupWhat | رسالة واحدة تحفظ القائمة كاملة مع أسعار الشراء. يمكن إرسالها إلى محادثة خاصة أو حفظها في الملاحظات، وفي آخرها رابط يعيد القائمة على أي هاتف. | One message that keeps the whole list, with the prices paid. It can go to a private chat or into Notes, and the link at its end brings the list back on any phone. |
+| backupPrivate | من تصله الرسالة يمكنه قراءة القائمة. | Anyone who gets the message can read the list. |
+| backupSend | إرسال الرسالة | Send the message |
+| backupCopy | نسخ الرسالة | Copy the message |
+| backupCopied | تم النسخ | Copied |
+| backupNoCopy | تعذّر النسخ | Could not copy |
+| backupHead | ذهبي: نسخة احتياطية بتاريخ 24 ديسمبر 2026 | My gold: backup of 24 December 2026 |
+| backupFoot | لاستعادة القائمة يُفتح هذا الرابط، أو تُلصق الرسالة كاملة في التطبيق: «ذهبي» ثم «نسخة احتياطية». | To bring the list back, open this link, or paste the whole message in the app: My gold, then Backup. |
+| restoreTitle | استعادة نسخة احتياطية | Restore a backup |
+| restoreLabel | رسالة النسخة الاحتياطية | The backup message |
+| restorePh | تُلصق الرسالة هنا كاملة | Paste the whole message here |
+| restorePaste | لصق | Paste |
+| restoreNone | لا توجد نسخة احتياطية في هذا النص. يُرجى نسخ الرسالة كاملة ثم لصقها هنا. | There is no backup in this text. Please copy the whole message and paste it here. |
+| restoreCut | الرسالة غير كاملة. يُرجى نسخها من أولها إلى آخرها ثم لصقها هنا. | The message is not complete. Please copy it from start to end and paste it here. |
+| restoreFound | في النسخة قطعة واحدة · في النسخة قطعتان · في النسخة 3 قطع | 1 piece in the backup · 2 pieces in the backup · 3 pieces in the backup |
+| restoreAll | كل ما في النسخة موجود في القائمة | Everything in the backup is already in the list |
+| restoreSame | الموجود منها في القائمة: قطعة واحدة، ولا يُضاف مرة أخرى. · الموجود منها في القائمة: قطعتان، ولا يُضاف مرة أخرى. · الموجود منها في القائمة: 3 قطع، ولا يُضاف مرة أخرى. | 1 of them is already in the list and will not be added again. · 2 of them are already in the list and will not be added again. · 3 of them are already in the list and will not be added again. |
+| restoreLeft | تتسع القائمة لـ 20 قطعة، ولا مكان فيها لقطعة واحدة من النسخة. · تتسع القائمة لـ 20 قطعة، ولا مكان فيها لقطعتين من النسخة. · تتسع القائمة لـ 20 قطعة، ولا مكان فيها لـ 3 قطع من النسخة. | The list holds 20 pieces, so 1 from the backup does not fit. · The list holds 20 pieces, so 2 from the backup do not fit. · The list holds 20 pieces, so 3 from the backup do not fit. |
+| restoreAdd | إضافة قطعة واحدة · إضافة قطعتين · إضافة 3 قطع · إضافة 11 قطعة | Add 1 piece · Add 2 pieces · Add 3 pieces · Add 11 pieces |
+| restored | أُضيفت قطعة واحدة من النسخة الاحتياطية. · أُضيفت قطعتان من النسخة الاحتياطية. · أُضيفت 3 قطع من النسخة الاحتياطية. · أُضيفت 11 قطعة من النسخة الاحتياطية. | 1 piece added from the backup. · 2 pieces added from the backup. · 3 pieces added from the backup. · 11 pieces added from the backup. |
+| restoreIos | للتطبيق على شاشة iPhone الرئيسية قائمة خاصة به. لاستعادة القطع هناك: تُنسخ الرسالة كاملة وتُلصق فيه من «ذهبي». | The app on an iPhone home screen has a list of its own. To bring the pieces back there, copy the whole message and paste it in its My gold. |
 | listTitle | قائمة ذهبي | My gold list |
 | listPaid | سعر الشراء 300 ريال (مارس 2019) | paid 300 rials in March 2019 |
 | outlook | توقعات سعر الذهب | Gold price outlook |
@@ -129,11 +181,21 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | whenSelling | عند البيع | When selling |
 | whenKeeping | عند البيع أو الاحتفاظ | When selling or keeping |
 | oChartAria | رسم السعر خلال آخر 5 سنوات | Chart of the price over the past 5 years |
-| yrLow | أدنى سعر في آخر 12 شهراً: 40.1 ريال للجرام في 20 نوفمبر، أقل من سعر اليوم بـ 1.1 ريال. | Lowest in 12 months: 40.1 rials a gram on 20 November, 1.1 rials below today's price. |
-| yrLowToday | سعر اليوم عند أدنى سعر في آخر 12 شهراً. | Today's price is at the lowest of the past 12 months. |
-| sellGap | سعر الجرام اليوم أقل بـ 20.2 ريال من أعلى سعر له، في 28 يناير 2026. | A gram is worth 20.2 rials less than at its highest, on 28 January 2026. |
-| sellTop | لم يكن الذهب أغلى من اليوم في أي وقت مضى. | Gold has never been worth more than today. |
-| on10 | أي 115 إلى 183 ريالاً لكل 10 جرامات. | On 10 grams, that is 115 to 183 rials. |
+| lastQuote | آخر سعر | Latest |
+| overLow | سعر الجرام أعلى بـ 2.389 ريال من أدنى سعر خلال 12 شهراً. | Gold is 2.389 rials per gram above its 12-month low. |
+| atLow | سعر الجرام يساوي أدنى سعر مسجّل خلال 12 شهراً. | The latest price matches the 12-month low. |
+| newLow | سعر الجرام هو الأدنى خلال 12 شهراً. | The latest price is a new 12-month low. |
+| lowOn | بلغ سعر الجرام 43.739 ريال في 20 نوفمبر 2026. | Gold traded at 43.739 rials per gram on 20 November 2026. |
+| cheaperDays | الأيام التي كان فيها سعر الجرام أقل من 46.128 ريال | Days when a gram cost less than 46.128 rials |
+| ofDays | 12 من أصل 257 يوم تداول | 12 of 257 trading days |
+| past30 | آخر 30 يوماً | Last 30 days |
+| past12 | آخر 12 شهراً | Last 12 months |
+| comparisonMethod | طريقة المقارنة | How we compare |
+| comparisonBasis | نقارن آخر سعر بأسعار العيار نفسه قبل رسوم المحلات. نحتسب سعراً واحداً لكل يوم تداول سابق في سجلاتنا. السعر المساوي لا يُعدّ أقل. آخر 30 يوماً جزء من فترة الـ12 شهراً. | We use one price per earlier trading day on file, for the same karat before shop fees. Equal prices don’t count as cheaper. The last 30 days are part of the 12 months. |
+| sellGap | سعر الجرام أقل بـ 20.2 ريال من أعلى سعر مسجّل في 28 يناير 2026. | A gram is worth 20.2 rials less than at the recorded high on 28 January 2026. |
+| sellTop | سعر الجرام عند أعلى مستوى في سجلاتنا. | This is the highest price in our records. |
+| tenGap | الفرق على 10 جرامات نحو 209 ريالات. | About 209 rials less for 10 grams. |
+| on10 | أي نحو 115 إلى 183 ريالاً لكل 10 جرامات. | On 10 grams, that is about 115 to 183 rials. |
 | boughtT | لمن اشترى الذهب من قبل | Gold bought earlier |
 | priceThen | السعر وقتها | Price then |
 | agoYears | قبل 5 سنوات | 5 years ago |
@@ -172,7 +234,7 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | tensOf | 6 من 10 مرات | 6 times in 10 |
 | worstLead | أسوأ 10 سنوات: | The worst 10 years: |
 | worst10 | من اشترى الذهب في يوليو 1980 وجد السعر أقل بـ 44% بعد 10 سنوات. | gold bought in July 1980 was 44% lower 10 years later. |
-| pastMethod | بأسعار نهاية كل شهر بالدولار منذ 1971، قبل احتساب التضخم. | Month-end prices in US dollars since 1971, before inflation. |
+| pastMethod | للأشهر المكتملة بالدولار قبل احتساب التضخم. متوسطات شهرية من 1971 حتى نوفمبر 2021، ثم أسعار نهاية الشهر. | Completed months in US dollars, before inflation. Monthly averages from 1971 through November 2021, then month-end prices. |
 | plTitle | حاسبة الربح | Profit calculator |
 | plOpenFrom | حاسبة الربح: عند البيع لاحقاً | Profit calculator: if sold later |
 | plPay | سعر الشراء | Purchase price |
@@ -204,7 +266,7 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | ago5 | قبل 5 سنوات | 5 years ago |
 | today | اليوم | Today |
 | sources | المصادر | Sources |
-| updatedOn | تم تحديث التوقعات في 25 نوفمبر 2026 | Forecasts updated on 25 November 2026 |
+| updatedOn | تم تحديث التوقعات في 24 ديسمبر 2026 | Forecasts updated on 24 December 2026 |
 | dataSources | مصادر البيانات | Data sources |
 | targetBy | نهاية 2027 | end of 2027 |
 | srcGram | ريال لجرام عيار 22 | rials per gram of 22 karat |
@@ -216,26 +278,25 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | curPerGram | مليون ليرة للجرام | million pounds per gram |
 | curPerGramFull | مليون ليرة لبنانية للجرام | million Lebanese pounds per gram |
 | boardIn | بملايين الليرات اللبنانية | In millions of Lebanese pounds |
-| curAria | عملة العرض: درهم إماراتي | undefined: display currency, درهم إماراتي |
+| curAria | عملة العرض: درهم إماراتي | AED: display currency, UAE dirham |
 | curTitle | العملة | Currency |
 | curCap | سعر جرام عيار 22 اليوم بكل عملة | Today's price per gram of 22 karat in each currency |
 | curShopping | الشراء والبيع والحاسبات بالريال العماني دائماً. | Buying, selling and the calculators always use Omani rials. |
-| curRatesA | الريال والدرهم مربوطان بالدولار. سعر اليورو والليرة بتاريخ 26 نوفمبر 2026 من | The rial and dirham are fixed to the dollar. Euro and pound rates of 26 نوفمبر 2026, from |
+| curRatesA | الريال والدرهم مربوطان بالدولار. سعر اليورو والليرة بتاريخ 26 نوفمبر 2026 من | The rial and dirham are fixed to the dollar. Euro and pound rates of 26 November 2026, from |
 | curRatesB | ، والأرقام السابقة بسعر صرف اليوم. | . Past figures use today's rate. |
 | curLbpNote | الليرة تُعرض بالملايين: 9.427 مليون تعني 9,427,000 ليرة. | Pounds show in millions: 9.427 million means 9,427,000 pounds. |
 | curUnavailable | غير متاح الآن | Not available right now |
 | pricesIn | الأسعار بالدرهم الإماراتي. | Prices in UAE dirhams. |
 | backToRials | العودة إلى الريال | Back to rials |
-| pcConverted | السعر المطلوب بالعملة المختارة: نحو 9,074 درهماً | The asked price in the chosen currency: about 9,074 درهماً |
-| belowRecord | أقل بـ 34% من أعلى سعر وصل إليه | 34% below its highest ever |
-| atRecord | عند أعلى سعر وصل إليه | At its highest ever |
-| nearRecord | قريب جداً من أعلى سعر وصل إليه | Very close to its highest ever |
+| pcConverted | السعر المطلوب بالعملة المختارة: نحو 9,074 درهماً | The asked price in the chosen currency: about 9,074 dirhams |
+| belowRecord | أقل بـ 34% من أعلى سعر مسجّل | 34% below the recorded high |
+| atRecord | عند أعلى سعر مسجّل | At the recorded high |
+| nearRecord | قريب جداً من أعلى سعر مسجّل | Very close to the recorded high |
 | noHistory | تعذّر تحميل أسعار السنوات الماضية الآن. تظهر هنا عند الاتصال بالإنترنت. | Past prices could not be loaded just now. They show here once the app is online. |
 | chartRecord | أعلى سعر | Highest |
-| recordRow | أعلى سعر | Highest ever |
+| recordRow | أعلى سعر مسجّل | Recorded high |
 | showDetails | عرض التفاصيل | Show details |
 | hideDetails | إخفاء التفاصيل | Hide details |
-| periodsCap | كل المدد منذ 1971: | Every period since 1971: |
 | beforeTitle | قيمة ذهبي من قبل | What my gold was worth before |
 | yearHigh | الأعلى في آخر 12 شهراً | Highest in the last 12 months |
 | yearLow | الأدنى في آخر 12 شهراً | Lowest in the last 12 months |
@@ -243,93 +304,56 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | beforeNote | القطع نفسها بأسعار تلك الأيام. | The same pieces at those days' prices. |
 | rialWord | ريالات | rials |
 | curWord | دراهم | dirhams |
-| pcTitle | قبل الشراء: هل السعر معتاد؟ | Before buying: is this a normal price? |
-| pcIntro | يبيّن كم من السعر ثمن الذهب نفسه، وكم يدفع المحل لو بيعت القطعة اليوم. | Shows how much of the price is the gold itself, and what a shop would pay if the piece were sold today. |
 | showExample | عرض مثال | Show an example |
 | clearFields | مسح | Clear |
 | pieceType | نوع القطعة | Type |
 | pieceOpt | مشغولات | Jewellery |
 | barOpt | سبيكة أو عملة | Bar or coin |
-| pcPrice | السعر الكامل الذي يطلبه المحل، مع الضريبة، بالريال | The full price the shop asks, with VAT, in rials |
-| pcFullHint | إذا ذكر المحل سعر الجرام والمصنعية فقط، يمكن طلب السعر الكامل مع الضريبة. | If the shop gives only a rate per gram and a making charge, ask for the full price with VAT. |
-| badShopPrice | يُرجى كتابة السعر بالأرقام، أكبر من صفر وحتى 1,000,000 ريال، مثل 950.500. | Please enter the price in numbers, above zero and up to 1,000,000 rials, for example 950.500. |
-| pcWhy | أي 17% فوق ثمن الذهب، مقابل المصنعية والضريبة وربح المحل. | That is 17% on top of the gold, for the making, the VAT and the shop's profit. |
-| pcWhyBar | أي 6% فوق ثمن الذهب. | That is 6% on top of the gold. |
-| pcBasis | تقدير من أجرة مصنعية 3 إلى 6 ريالات للجرام، وضريبة 5% على السعر كله كما ينص القانون. الأسعار تختلف من محل إلى آخر. | An estimate from making charges of 3 to 6 rials a gram, plus 5% VAT on the whole price as the law sets. Shops differ. |
-| pcBarBasis | علاوة السبائك الصغيرة عادةً من 2% إلى 9%، وتضاف ضريبة 5% إن احتسبها المحل. | Small-bar premiums are usually 2% to 9%, plus 5% VAT if the shop charges it. |
+| badShopPrice | يُرجى كتابة السعر بالأرقام، من 1 إلى 1,000,000 ريال، مثل 950.500. | Please enter the price in numbers, from 1 to 1,000,000 rials, for example 950.500. |
 | pcBack | لو بيعت اليوم، يدفع المحل نحو | If sold back today, a shop would pay about |
-| pcHeadBelow | سعر جيد | A good price |
-| pcHeadWithin | سعر عادي | A normal price |
-| pcHeadAbove | سعر مرتفع | A high price |
-| pcHeadUnder | سعر غير معتاد | An unusual price |
-| pcMoney | ثمن الذهب في القطعة نحو 810 ريالات، والمحل يطلب فوقه 140 ريالاً. | The gold in this piece is worth about 810 rials, and the shop asks 140 rials on top. |
-| pcNote | المعتاد للقطع البسيطة في مسقط أن يطلب المحل فوق ثمن الذهب نحو 104 إلى 167 ريالاً، وهذا السعر ضمن ذلك. | Shops usually ask about 104 to 167 rials on top of the gold for a plain piece in Muscat, and this price is within that. |
-| pcNoteUnder | السعر أقل من ثمن الذهب نفسه، وهذا غير معتاد. | The price is below the gold's own value, which is unusual. |
-| pcNoteUnderVat | ضريبة القيمة المضافة 5% وحدها على هذا الذهب نحو NaN ريال، ولذلك فإن سعراً بهذا الانخفاض غير معتاد. | The 5% VAT alone on this gold is about NaN rials, so a price this low is unusual. |
-| pcTipBelow | نادراً ما تبيع المحلات بأقل من هذا. | Shops rarely sell for less than this. |
-| pcTipWithin | قد يطلب محل آخر أقل بقليل. | Another shop may ask a little less. |
-| pcTipAbove | يُستحسن سؤال محل آخر قبل الشراء، إلا إن كانت القطعة بتصميم دقيق. | Worth asking another shop before buying, unless the piece is finely detailed. |
-| pcTipAboveBar | يُستحسن سؤال محل آخر قبل الشراء. | Worth asking another shop before buying. |
-| pcTipFar | السعر أكثر من ضعف ثمن الذهب. يُستحسن التأكد من الوزن والعيار والسعر، إلا إن كانت القطعة مرصّعة بأحجار كريمة. | The price is more than twice the gold value. Worth checking the weight, the karat and the price, unless the piece has precious stones. |
-| pcTipFarBar | السعر أكثر من ضعف ثمن الذهب. يُستحسن التأكد من الوزن والعيار والسعر. | The price is more than twice the gold value. Worth checking the weight, the karat and the price. |
-| pcTipUnder | يُستحسن التأكد من الوزن والعيار قبل الشراء. | Worth checking the weight and karat before buying. |
-| pcPer100 | أي يعود نحو 82 ريالاً من كل 100 ريال دُفعت. | That is about 82 rials back for every 100 rials paid. |
-| ocIntro | عند بيع الذهب لمحل: يقارن المبلغ الذي يعرض المحل دفعه بقيمة الذهب اليوم. | For selling gold to a shop. Compares what the shop offers to pay with today's gold value. |
+| pcPer100 | عند البيع اليوم يعود نحو 82 ريالاً من كل 100 ريال دُفعت. | Selling it today would bring back about 82 rials of every 100 paid. |
 | buySellTitle | بيع وشراء | Buy & sell |
-| offerTitle | قبل البيع: هل العرض معتاد؟ | Before selling: is this a normal offer? |
-| pcPrompt | بعد كتابة الوزن يظهر ثمن الذهب والسعر المعتاد، وبعد كتابة سعر المحل تظهر المقارنة. | Enter the weight to see what the gold costs and a normal price. Add the shop's price to compare it. |
-| offerAmount | المبلغ الذي يعرض المحل دفعه مقابل الذهب، بالريال | What the shop offers to pay for the gold, in rials |
-| offerMoney | قيمة الذهب اليوم نحو 809 ريالات، والعرض أقل منها بـ 29 ريالاً. | Today's gold value is about 809 rials, and the offer is 29 rials below it. |
-| staleUse | آخر سعر: الخميس 4:57 م. الأرقام هنا محسوبة به. | آخر سعر: الخميس 4:57 م. These figures use it. |
-| offerPrompt | بعد كتابة الوزن تظهر قيمة الذهب وما تدفعه المحلات عادةً، وبعد كتابة عرض المحل تظهر المقارنة. | Enter the weight to see the gold's value and what shops usually pay. Add the shop's offer to compare it. |
-| badOffer | يُرجى كتابة المبلغ بالأرقام، أكبر من صفر وحتى 1,000,000 ريال، مثل 780.000. | Please enter the offer in numbers, above zero and up to 1,000,000 rials, for example 780.000. |
-| offerHeadOver | عرض غير معتاد | An unusual offer |
-| offerNoteOver | المحلات تشتري الذهب بأقل من قيمته، ولذلك فإن عرضاً أعلى منها بهذا القدر غير معتاد. | Shops pay less than the gold's value when they buy it, so an offer this far above it is unusual. |
-| offerTipOver | يُستحسن التأكد من الوزن والعيار والمبلغ. أما سعر شراء قطعة من المحل فمكانه القسم الأعلى «قبل الشراء». | Worth checking the weight, the karat and the amount. A price for buying a piece from a shop belongs in the check above, "Before buying". |
-| offerHeadAbove | عرض ممتاز | An excellent offer |
-| offerHeadClose | عرض جيد | A good offer |
-| offerHeadUsual | عرض عادي | A normal offer |
-| offerHeadLow | عرض منخفض | A low offer |
-| offerNoteAbove | العرض أعلى من قيمة الذهب اليوم، وهذا نادر. | The offer is above today's gold value, which is rare. |
-| offerNoteClose | المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 34 إلى 101 ريال، وهذا العرض أقرب إلى القيمة الكاملة. | Shops usually pay about 34 to 101 rials under the gold value, so this offer is closer to the full value. |
-| offerNoteUsual | المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 34 إلى 101 ريال، وهذا العرض ضمن ذلك. | Shops usually pay about 34 to 101 rials under the gold value, and this offer is within that. |
-| offerNoteLow | المعتاد أن تدفع المحلات أقل من قيمة الذهب بنحو 34 إلى 101 ريال فقط. | Shops usually pay only about 34 to 101 rials under the gold value. |
-| offerBasis | تقدير: عند شراء المشغولات، تخصم المحلات عادةً من undefined% إلى undefined% من قيمة الذهب. الأسعار تختلف من محل إلى آخر. | An estimate: when shops buy jewellery, they usually take undefined% to undefined% off the gold value. Shops differ. |
-| baGuideGold | ثمن الذهب نفسه اليوم نحو NaN ريال. | The gold itself is worth about NaN rials today. |
-| baGuideFair | السعر المعتاد في المحلات، مع المصنعية والضريبة: نحو NaN ريال. | A normal shop price, with making and VAT: about NaN rials. |
-| baGuideNext | تظهر المقارنة بعد كتابة سعر المحل. | Enter the shop's price to compare it. |
+| staleUse | آخر سعر: الخميس 4:57 م. الأرقام هنا محسوبة به. | Last price: Thursday 4:57 pm. These figures use it. |
+| badOffer | يُرجى كتابة المبلغ بالأرقام، من 1 إلى 1,000,000 ريال، مثل 780.000. | Please enter the offer in numbers, from 1 to 1,000,000 rials, for example 780.000. |
+| offerBasis | تقدير: عند شراء المشغولات، تخصم المحلات عادةً من 2% إلى 6% من قيمة الذهب. الأسعار تختلف من محل إلى آخر. · تقدير: عند شراء السبائك والعملات، تخصم المحلات عادةً من 1% إلى 3% من قيمة الذهب. الأسعار تختلف من محل إلى آخر. | An estimate: when shops buy jewellery, they usually take 2% to 6% off the gold value. Shops differ. · An estimate: when shops buy bars and coins, they usually take 1% to 3% off the gold value. Shops differ. |
+| baGuideGold | ثمن الذهب نفسه اليوم نحو 810 ريالات. | The gold itself is worth about 810 rials today. |
+| baGuideFair | السعر المعتاد في المحلات، مع المصنعية والضريبة: من 955 إلى 1,081 ريالاً. · السعر المعتاد في المحلات لسبيكة أو عملة بهذا الوزن: من 1,768 إلى 1,819 ريالاً. | A normal shop price, with making and VAT: 955 to 1,081 rials. · A normal shop price for a bar or coin of this weight: 1,768 to 1,819 rials. |
 | baHeadUnder | أقل من ثمن الذهب | Less than the gold costs |
 | baHeadAtcost | بسعر الذهب نفسه | At the cost of the gold |
 | baRowShort | أقل من ثمن الذهب | Less than the gold's cost |
-| baTipAtcost | المحل لا يضيف شيئاً للمصنعية أو الربح، وهذا نادر. هذا السعر أقل من المعتاد بـ NaN ريال. | The shop adds nothing for making or profit, which is rare. This price is NaN rials below the normal range. |
+| baTipAtcost | المحل لا يضيف شيئاً للمصنعية أو الربح، وهذا نادر. هذا السعر أقل من المعتاد بـ 95 ريالاً. · المحل لا يضيف شيئاً فوق ثمن الذهب، وهذا نادر. هذا السعر أقل من المعتاد بـ 95 ريالاً. | The shop adds nothing for making or profit, which is rare. This price is 95 rials below the normal range. · The shop adds nothing over the gold's cost, which is rare. This price is 95 rials below the normal range. |
 | baHeadBelow | سعر جيد | A good price |
 | baHeadWithin | سعر عادي | A normal price |
 | baHeadAbove | سعر مرتفع | A high price |
 | baHeadFar | سعر مرتفع جداً | A very high price |
 | baRowGold | ثمن الذهب نفسه | The gold itself |
 | baRowMaking | المصنعية وربح المحل | Making and the shop's profit |
+| baRowShopGold | الذهب بسعر المحلات | Gold at the shops' rate |
+| baRowShopMaking | المصنعية | Making charge |
+| baRowUnderShop | أقل من سعر المحلات | Under the shops' rate |
+| baAtRate | 43.700 ريال للجرام | 43.700 rials a gram |
+| baMakingUsual | المصنعية عادةً من 2 إلى 8 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع، وتقبل المساومة. | Making charges usually run from 2 to 8 rials a gram, from plain pieces to fine work, and can be negotiated. |
+| baWorldGold | بالسعر العالمي يساوي الذهب وحده نحو 822 ريالاً. | At the world price, the gold alone is worth about 822 rials. |
+| baBasisShop | السعر المعتاد تقدير من الأسعار التي أعلنتها محلات الذهب الكبرى في عُمان ومن أدلة الأسعار في نوفمبر 2026. الضريبة 5% من السعر كله كما ينص القانون. الأسعار تختلف من محل إلى آخر. | The normal price is an estimate from the rates Oman's big jewellers posted and from price guides in November 2026. VAT is 5% of the whole price, as the law sets. Shops differ. |
 | baRowVat | ضريبة القيمة المضافة (5%) | VAT (5%) |
 | baRowExtra | ما يضيفه المحل | The shop's extra |
 | baRowPrice | سعر المحل | The shop's price |
-| baPerGram | NaN ريال للجرام | NaN rials a gram |
-| baPct | NaN% من ثمن الذهب | NaN% of the gold |
+| baPerGram | 6.3 ريال للجرام | 6.3 rials a gram |
+| baPct | 4.2% من ثمن الذهب | 4.2% of the gold |
 | baNone | لا شيء | none |
 | baTipUnder | المحلات لا تبيع عادةً بأقل من ثمن الذهب. يُستحسن التأكد من الوزن ومن ختم العيار على القطعة. | Shops cannot normally sell for less than the gold costs. Worth checking the weight and the karat stamp on the piece. |
-| baTipBelow | هذا السعر أقل من المعتاد بـ NaN ريال. | This price is NaN rials below the normal range. |
-| baTipWithin | هذا أقل سعر معتاد. | This is the lowest normal price. |
-| baTipAbove | هذا السعر أعلى من المعتاد بـ NaN ريال. | This price is NaN rials above the normal range. |
-| baTipFar | هذا السعر أعلى من المعتاد بـ NaN ريال، ولا يناسب إلا قطعة مرصّعة بأحجار كريمة أو دقيقة الصنع جداً. | This price is NaN rials above the normal range. That fits only precious stones or very fine work. |
-| baWhy | المعتاد أن تضيف المحلات فوق ثمن الذهب من undefined إلى undefined ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع. وهنا تبلغ المصنعية مع ربح المحل NaN ريال للجرام. | Shops usually add undefined to undefined rials a gram over the gold's cost, from plain pieces to fine work. Here the making and the shop's profit come to NaN rials a gram. |
-| baWhyNone | المعتاد أن تضيف المحلات فوق ثمن الذهب من undefined إلى undefined ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع. وهذا السعر لا يترك لذلك شيئاً. | Shops usually add undefined to undefined rials a gram over the gold's cost, from plain pieces to fine work. This price leaves nothing for that. |
-| baShopRate | أعلنت محلات عُمان NaN ريال للجرام لعيار undefined يوم undefined (undefined). | Oman shops posted NaN rials a gram for undefined karat on undefined (undefined). |
-| baWhyShop | بسعر الجرام المعلن، يتبقى من هذا السعر نحو NaN ريال للجرام للمصنعية. المصنعية عادةً من undefined إلى undefined ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع. | At that posted rate, this price leaves about NaN rials a gram for the making charge. Making charges usually run from undefined to undefined rials a gram, from plain pieces to fine work. |
-| baWhyShopNone | بسعر الجرام المعلن، لا يتبقى من هذا السعر شيء للمصنعية. المصنعية عادةً من undefined إلى undefined ريالات للجرام. | At that posted rate, this price leaves nothing for the making charge. Making charges usually run from undefined to undefined rials a gram. |
+| baTipBelow | هذا السعر أقل من المعتاد بـ 50 ريالاً. | This price is 50 rials below the normal range. |
+| baTipWithin | هذا السعر في النصف الأدنى من النطاق المعتاد، وأقل سعر معتاد ينقص عنه بـ 95 ريالاً. · هذا السعر في النصف الأعلى من النطاق المعتاد، وأقل سعر معتاد ينقص عنه بـ 95 ريالاً. · هذا أقل سعر معتاد. | This price is in the lower half of the normal range. The lowest normal price is 95 rials less. · This price is in the upper half of the normal range. The lowest normal price is 95 rials less. · This is the lowest normal price. |
+| baTipAbove | هذا السعر أعلى من المعتاد بـ 59 ريالاً. | This price is 59 rials above the normal range. |
+| baTipFar | هذا السعر أعلى من المعتاد بـ 400 ريال، ولا يناسب إلا قطعة مرصّعة بأحجار كريمة أو دقيقة الصنع جداً. · هذا السعر أعلى من المعتاد للسبائك والعملات بـ 400 ريال. | This price is 400 rials above the normal range. That fits only precious stones or very fine work. · This price is 400 rials above the normal range for a bar or coin. |
+| baWhy | المعتاد أن تضيف المحلات فوق ثمن الذهب من 4 إلى 10 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع. وهنا تبلغ المصنعية مع ربح المحل 5.1 ريال للجرام. | Shops usually add 4 to 10 rials a gram over the gold's cost, from plain pieces to fine work. Here the making and the shop's profit come to 5.1 rials a gram. |
+| baWhyNone | المعتاد أن تضيف المحلات فوق ثمن الذهب من 4 إلى 10 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع. وهذا السعر لا يترك لذلك شيئاً. | Shops usually add 4 to 10 rials a gram over the gold's cost, from plain pieces to fine work. This price leaves nothing for that. |
+| baShopRate | أعلنت محلات عُمان 43.700 ريال للجرام لعيار 22 يوم 24 ديسمبر (Gulf News). | Oman shops posted 43.700 rials a gram for 22 karat on 24 December (Gulf News). |
 | baBasis | تقدير من الأسعار التي أعلنتها محلات الذهب الكبرى في عُمان ومن أدلة الأسعار في نوفمبر 2026. المحلات تعلن سعر جرام خاصاً بها، أعلى من السعر العالمي بنحو 1.5% إلى 6%، ثم تضيف المصنعية، وهي أعلى في القطع الدقيقة الصنع وتقبل المساومة. ثمن الذهب هنا محسوب من السعر العالمي، فإذا خفّض المحل سعر الجرام ورفع المصنعية ظهر ذلك هنا كما هو. الضريبة 5% من السعر كله كما ينص القانون. الأسعار تختلف من محل إلى آخر. | An estimate from the rates Oman's big jewellers posted and from price guides in November 2026. Shops post their own gram rate, about 1.5% to 6% above the world price, then add a making charge, which is higher for fine work and can be negotiated. The gold's worth here comes from the world price, so a low gram rate with a high making charge shows up just the same. VAT is 5% of the whole price, as the law sets. Shops differ. |
-| baBarBasis | تقدير من أسعار السبائك المنشورة في عُمان في نوفمبر 2026: السبيكة أو العملة بهذا الوزن تُباع عادةً بأعلى من ثمن ذهبها بـ undefined% إلى undefined%. السبائك الصغيرة أغلى للجرام من الكبيرة. السبائك والعملات بنقاء 99% فأكثر لا تخضع لضريبة القيمة المضافة في عُمان. الأسعار تختلف من محل إلى آخر. | An estimate from bullion prices published in Oman in November 2026: a bar or coin of this weight usually costs undefined% to undefined% more than its gold. Small bars cost more a gram than large ones. Bars and coins of 99% purity or more carry no VAT in Oman. Shops differ. |
+| baBarBasis | تقدير من أسعار السبائك المنشورة في عُمان في نوفمبر 2026: السبيكة أو العملة بهذا الوزن تُباع عادةً بأعلى من ثمن ذهبها بـ 3% إلى 6%. السبائك الصغيرة أغلى للجرام من الكبيرة. السبائك والعملات بنقاء 99% فأكثر لا تخضع لضريبة القيمة المضافة في عُمان. الأسعار تختلف من محل إلى آخر. | An estimate from bullion prices published in Oman in November 2026: a bar or coin of this weight usually costs 3% to 6% more than its gold. Small bars cost more a gram than large ones. Bars and coins of 99% purity or more carry no VAT in Oman. Shops differ. |
 | saExchange | استبدال الذهب القديم بمشغولات جديدة من المحل نفسه يعطي في الغالب أكثر من بيعه نقداً. | Exchanging old gold for new jewellery at the same shop often gives more than selling it for cash. |
-| saGuideValue | قيمة الذهب اليوم نحو NaN ريال. | The gold is worth about NaN rials today. |
-| saGuideFair | المعتاد أن تدفع المحلات مقابله نحو NaN ريال. | Shops usually pay about NaN rials for it. |
-| saGuideNext | تظهر المقارنة بعد كتابة عرض المحل. | Enter the shop's offer to compare it. |
+| saGuideValue | قيمة الذهب اليوم نحو 822 ريالاً. | The gold is worth about 822 rials today. |
+| saGuideFair | المعتاد أن تدفع المحلات مقابله من 773 إلى 806 ريالات. | Shops usually pay 773 to 806 rials for it. |
 | saHeadOver | أكثر من قيمة الذهب | More than the gold is worth |
 | saHeadGood | عرض جيد | A good offer |
 | saHeadUsual | عرض عادي | A normal offer |
@@ -339,15 +363,11 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | saRowKeeps | ما يخصمه المحل | The shop keeps |
 | saRowAbove | فوق قيمة الذهب | Above the gold's value |
 | saRowOffer | عرض المحل | The shop's offer |
-| saPct | NaN% من القيمة | NaN% of the value |
-| saTipOver | المحلات تدفع أقل من قيمة الذهب، فقد يكون الوزن أو العيار أو المبلغ مختلفاً. أما سعر شراء قطعة من المحل فمكانه القسم الأعلى «قبل الشراء». | Shops pay less than the gold is worth, so the weight, the karat or the amount may be different. A price for buying a piece belongs in the check above, "Before buying". |
-| saTipGood | هذا أعلى عرض معتاد. | This is the highest usual offer. |
-| saTipUsual | هذا أعلى عرض معتاد. | This is the highest usual offer. |
-| saTipLow | هذا العرض أقل من المعتاد بـ NaN ريال. | This offer is NaN rials below the usual range. |
-| offerTipAbove | يُستحسن التأكد من الوزن والعيار المكتوبين قبل البيع. | Worth checking the weight and karat written down before selling. |
-| offerTipClose | نادراً ما تدفع المحلات أكثر من هذا. | Shops rarely pay more than this. |
-| offerTipUsual | قد يعرض محل آخر أكثر بقليل. | Another shop may offer a little more. |
-| offerTipLow | يُستحسن سؤال محل آخر قبل البيع. | Worth asking another shop before selling. |
+| saPct | 4.1% من القيمة | 4.1% of the value |
+| saTipOver | المحلات تدفع أقل من قيمة الذهب، فقد يكون الوزن أو العيار أو المبلغ مختلفاً. لسعر الشراء، يُرجى اختيار «الشراء». | Shops pay less than the gold is worth, so the weight, the karat or the amount may be different. For a purchase, choose Buy. |
+| saTipGood | هذا العرض أعلى من المعتاد بـ 12 ريالاً. · هذا أعلى عرض معتاد. | This offer is 12 rials above the usual range. · This is the highest usual offer. |
+| saTipUsual | هذا العرض ضمن المعتاد، وأعلى عرض معتاد يزيد عنه بـ 12 ريالاً. · هذا أعلى عرض معتاد. | This offer is in the usual range. The highest usual offer is 12 rials more. · This is the highest usual offer. |
+| saTipLow | هذا العرض أقل من المعتاد بـ 29 ريالاً. | This offer is 29 rials below the usual range. |
 | placesTitle | أماكن البيع والشراء في مسقط | Where to buy and sell in Muscat |
 | mapOf | خريطة ملابار للذهب والألماس، روي | Map of Malabar Gold & Diamonds, Ruwi |
 | guideTitle | دليل العيارات والأختام | Karat and hallmark guide |
@@ -362,7 +382,8 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | tip3 | المقارنة بين محلين قبل البيع قد ترفع العرض. | Comparing two shops before selling can raise the offer. |
 | tip4 | كتابة أي مبلغ يخصمه المحل على الفاتورة تمنع المفاجآت. | Having any deduction written on the receipt avoids surprises. |
 | installTitle | إضافة التطبيق إلى الشاشة الرئيسية | Add it to your home screen |
-| installIos | في سفاري: زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية». | In Safari: tap Share, then "Add to Home Screen". |
+| installIos | في سفاري: النقاط الثلاث •••، ثم «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية». في بعض الهواتف يظهر زر المشاركة مباشرة. | In Safari: tap the three dots •••, then Share, then "Add to Home Screen". On some iPhones the Share button shows directly. |
+| installIosList | تبدأ قائمة «ذهبي» فارغة في التطبيق المضاف، والنسخة الاحتياطية في «ذهبي» تنقل القطع إليه. | My gold starts empty in the added app. The backup in My gold moves the pieces there. |
 | installAndroid | في كروم: النقاط الثلاث ⋮ بجانب شريط العنوان، ثم الخيار الذي فيه كلمة «تثبيت» أو «الشاشة الرئيسية». | In Chrome: tap the three dots ⋮ beside the address bar, then the option with "Install" or "Home screen" in its name. |
 | installNow | تثبيت التطبيق | Install the app |
 | installNext | بعد الضغط على الزر أدناه تظهر نافذة صغيرة، والضغط فيها على «تثبيت» يُكمل الإضافة. | After you tap the button below, a small window opens. Tap "Install" there to finish. |
@@ -377,21 +398,23 @@ Every text the app shows, generated from the code by `node scripts/review-string
 | Place | العربية | English |
 |---|---|---|
 | muttrah | سوق الذهب في مطرح: صفوف من محلات الذهب قرب الكورنيش، أغلبها عيار 22. يمكن المقارنة بين عدة محلات في مكان واحد. (الخريطة) | Muttrah Gold Souq: Rows of gold shops by the Corniche, mostly 22 karat. Easy to compare several shops in one place. (Map) |
-| malabar | ملابار للذهب والألماس: سلسلة محلات كبيرة لها عدة فروع في مسقط. (روي، سيتي سنتر مسقط، مول عُمان) | Malabar Gold & Diamonds: A large chain with several branches in Muscat. (Ruwi, Muscat City Centre, Mall of Oman) |
+| malabar | ملابار للذهب والألماس: سلسلة محلات كبيرة لها عدة فروع في مسقط. (روي 2، سيتي سنتر مسقط، مول عُمان) | Malabar Gold & Diamonds: A large chain with several branches in Muscat. (Ruwi II, Muscat City Centre, Mall of Oman) |
 | kalyan | كاليان للمجوهرات: داخل لولو سوق على شارع روي العام. (الخريطة) | Kalyan Jewellers: Inside Lulu Souq on Ruwi High Street. (Map) |
 | tanishq | تانيشك: علامة مجوهرات هندية معروفة، داخل عُمان أفنيوز مول. (الخريطة) | Tanishq: A well-known Indian jewellery brand, inside The Oman Avenues Mall. (Map) |
 
-## Latest gold news (app/data/why.json, 2026-12-02)
+## Latest gold news (app/data/why.json, 2026-12-23)
 
 | | العربية | English |
 |---|---|---|
-| text | ارتفع الذهب مقتربًا من 3700 دولار بعد أن أظهرت بيانات التوظيف في القطاع الخاص الأمريكي ضعفًا. | Gold rose toward $3,700 after US private-sector hiring data came in weak. |
+| text | ارتفع الذهب مع تراجع حاد في أسعار النفط وضعف بيانات الإسكان وطلبيات المصانع الأمريكية وعودة المشترين. | Gold rose as oil prices fell sharply, US housing and factory orders came in weak, and buyers returned. |
 
 ## Bank names (app/data/forecasts.json)
 
 | العربية | English |
 |---|---|
+| كومرتس بنك | Commerzbank |
+| آي إن جي | ING |
+| جي بي مورغان | J.P. Morgan |
 | غولدمان ساكس | Goldman Sachs |
-| مورغان ستانلي | Morgan Stanley |
 | يو بي إس | UBS |
 | سوسيتيه جنرال | Société Générale |

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tipLines, opensItself } from '../app/js/install.js';
 import { reloadsForNewVersion } from '../app/js/install.js';
+import { STRINGS } from '../app/js/i18n.js';
 
 test('the tip shows one line about the browser\'s box when the button can open it', () => {
   assert.deepEqual(tipLines({ ios: false, android: true, canPrompt: true }), ['installNext']);
@@ -12,6 +13,13 @@ test('without the browser\'s box, each phone gets its own menu steps', () => {
   assert.deepEqual(tipLines({ ios: true, android: false, canPrompt: false }), ['installIos']);
   assert.deepEqual(tipLines({ ios: false, android: true, canPrompt: false }), ['installAndroid']);
   assert.deepEqual(tipLines({ ios: false, android: false, canPrompt: false }), ['installIos', 'installAndroid']);
+});
+
+test('an iPhone with saved pieces also reads that the app on the home screen starts with an empty list', () => {
+  assert.deepEqual(tipLines({ ios: true, android: false, canPrompt: false, pieces: 3 }), ['installIos', 'installIosList']);
+  assert.deepEqual(tipLines({ ios: true, android: false, canPrompt: false, pieces: 0 }), ['installIos']);
+  assert.deepEqual(tipLines({ ios: false, android: true, canPrompt: false, pieces: 3 }), ['installAndroid']); // Chrome keeps one list for both
+  for (const lang of ['ar', 'en']) assert.ok(STRINGS[lang].installIosList, lang);
 });
 
 test('Android opens the tip on its own only once the browser offers its install box', () => {

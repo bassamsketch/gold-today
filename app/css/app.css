@@ -141,6 +141,10 @@
 .karats.pills button:not(.on):active { background-color: oklch(1 0 0 / 0.14); }
 .story-move { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 19px; font-weight: 700; line-height: 1.3; color: var(--gold); }
 .story-move #change-text { text-wrap: balance; }
+/* the rate on the shops' own boards, under the world price */
+.shop-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--gold-line); font-size: 16px; line-height: 1.5; }
+.shop-line b { font-size: 18px; font-weight: 700; }
+.shop-line + .story-foot { margin-top: 12px; }
 /* an arrow in a ring: the hero's change and each day of the strip */
 .arrow { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
 .arrow svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -260,6 +264,10 @@
 .piece-edit { grid-row: 1 / span 3; grid-column: 2; align-self: center; min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: var(--radius); font-size: 16px; font-weight: 700; color: var(--car-d); box-shadow: inset 0 0 0 1.5px var(--hair); }
 .max-note { text-align: center; margin-top: 8px; }
 .keep { margin-top: 22px; padding-top: 4px; border-top: 1px solid var(--hair); }
+.keep-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.4em, 1fr)); gap: 10px; margin-top: 10px; }
+.keep-row .btn-quiet.wide { margin-top: 0; padding: 0 8px; }
+.restore-link { display: flex; margin: 8px auto 0; }
+#gold-restored { margin: 12px 0 16px; }
 /* what the same pieces fetched before (design 8) */
 .then { margin-top: 20px; padding-top: 6px; border-top: 1px solid var(--hair); }
 .then-t { font-size: 16px; font-weight: 700; padding-top: 10px; }
@@ -387,9 +395,6 @@
 .o-dots i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--field); }
 .o-dots i.on { background: var(--car); box-shadow: none; }
 .o-odds + .o-more { margin-top: 16px; }
-/* the oxblood box of the price check and the offer check */
-.verdict-box { margin-top: 10px; padding: 16px 18px; border-radius: var(--radius); background: radial-gradient(130% 120% at 0% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); box-shadow: inset 0 0 0 1px var(--gold-line); color: var(--on-deep); }
-[dir='rtl'] .verdict-box { background: radial-gradient(130% 120% at 100% 0%, var(--deep-hi), var(--deep) 55%, var(--deep-lo)); }
 /* details folded under a quiet link */
 .more-info { margin-top: 8px; }
 .more-info > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; list-style: none; cursor: pointer; font-size: 16px; font-weight: 700; color: var(--car-d); border-radius: 8px; }
@@ -404,7 +409,6 @@
 .calc:first-of-type { border-top: 0; padding-top: 0; }
 .field { display: block; margin-top: 18px; }
 .field > label, .field > .label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-.hint-text { font-size: 16px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
 .err { font-size: 16px; font-weight: 700; color: var(--car-d); margin-top: 6px; line-height: 1.5; }
 .input {
   width: 100%; height: 54px; padding: 0 14px; border-radius: var(--radius); font-size: 19px;
@@ -430,7 +434,6 @@
 /* the bangles photo shows only half its height here: frame it so the tops of the bangles sit inside the band,
    with equal dark space above and below them (owner, 2026-11-28: the centred crop cut them off) */
 .band.slim img { object-position: 50% 35%; }
-.intro { font-size: 16px; line-height: 1.6; margin-top: 6px; }
 .try { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; padding: 0 16px; border-radius: var(--radius); box-shadow: inset 0 0 0 1.5px var(--hair); font-size: 16px; font-weight: 700; color: var(--car-d); }
 /* Clear stands beside the example once a box holds a number (owner, 2026-11-26) */
 .try-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
@@ -442,7 +445,7 @@
 .step { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 8px; border-radius: 50%; background: var(--car-soft); color: var(--car-d); font-family: var(--serif); font-size: 15px; font-weight: 600; vertical-align: 1px; }
 .type-seg { margin-top: 10px; margin-bottom: 0; }
 .pc { margin-top: 20px; padding: 18px 16px 16px; border-radius: var(--radius); background: var(--surface); }
-#pc-result .pc { margin-top: 12px; } /* what a shop pays back and the reasons, under the verdict box */
+#pc-result .pc { margin-top: 12px; } /* what a shop pays back and the reasons, under the verdict */
 .pc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
 .pc-row > span { font-size: 16px; }
 .pc-row b { font-family: var(--serif); font-weight: 600; font-size: 22px; white-space: nowrap; }
@@ -450,14 +453,11 @@
 .pc-why { font-size: 16px; color: var(--muted); line-height: 1.6; }
 .pc-more { margin-top: 4px; }
 .pc-more > p { margin-top: 6px; }
-.verdict-sub { font-size: 16px; color: var(--muted); margin-top: 4px; }
-/* the offer's verdict: the deal named with an icon, the money, what shops usually take off, a tip (owner, 2026-11-26) */
-.verdict-box { margin-top: 16px; padding: 18px; }
+/* the verdict: the deal named with an icon, then how far it is from the usual (owner, 2026-11-26) */
 .verdict-head { display: flex; align-items: center; gap: 12px; font-family: var(--display-ar); font-weight: 700; font-size: 26px; line-height: 1.3; }
 :lang(en) .verdict-head { font-family: var(--serif); font-weight: 600; font-size: 25px; }
 .verdict-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
 .verdict-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-.verdict-money { font-size: 17px; line-height: 1.6; margin-top: 12px; }
 /* the price laid out like a receipt: the gold, what the shop adds, the VAT, and the total (owner, 2026-11-29) */
 .verdict-rows { margin-top: 14px; }
 .verdict-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; font-size: 17px; line-height: 1.45; }
@@ -465,12 +465,7 @@
 .verdict-rows dd { flex: none; font-weight: 700; white-space: nowrap; }
 .verdict-rows dd .num { font-size: 19px; font-weight: 600; }
 .verdict-rows > .sum { margin-top: 5px; padding-top: 11px; border-top: 1px solid var(--gold-line); font-weight: 700; }
-/* before the shop's price is typed: what the gold costs and what a normal price is */
-.guide-box { margin-top: 16px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--gold-line); }
-.guide-main { font-size: 17px; line-height: 1.6; font-weight: 700; }
-.guide-main + .guide-main { margin-top: 8px; }
 .guide-next { margin-top: 10px; font-size: 16px; color: var(--muted); }
-.verdict-note { font-size: 16px; line-height: 1.6; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
 .verdict-tip { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--gold); }
 .verdict-tip svg { flex: none; width: 20px; height: 20px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .places { list-style: none; margin-top: 8px; }
@@ -702,6 +697,19 @@
 .list-choice { display: flex; gap: 9px; align-items: center; padding-block: 12px; margin-top: 12px; }
 #list-sheet .sheet-actions { margin-top: 8px; }
 #list-heading:focus { outline: 0; }
+/* the backup of My gold: saving it, and bringing it back */
+#backup-title:focus { outline: none; }
+#backup-panes { margin: 6px 0 0; }
+.bk { padding-top: 14px; }
+.bk > p { font-size: 17px; line-height: 1.65; }
+.bk > .sub { margin-top: 8px; font-size: 16px; }
+.bk .field { margin-top: 0; }
+.bk textarea { display: block; height: auto; min-height: 92px; padding: 12px 14px; line-height: 1.5; resize: none; }
+.bk-count { font-size: 17px; font-weight: 700; }
+#restore-box:not([hidden]) + #restore-found { margin-top: 18px; }
+.bk-list { list-style: none; margin: 8px 0 10px; border-block: 1px solid var(--hair); }
+.bk-list li { padding: 11px 0; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.bk-list li + li { border-top: 1px solid var(--hair); }
 .bar { flex-wrap: wrap; row-gap: 0; }
 .bar-actions { margin-inline-start: auto; }
 @media (max-width: 365px) {
@@ -738,6 +746,6 @@
 .estimate-sum .num { margin-inline: 0.06em; }
 
 /* the first paint of Today: the card keeps its full height and the parts under it wait, so nothing jumps */
-.waiting .story { min-height: 358px; }
-.waiting .story-foot, .waiting .story-karats, .waiting .board, .waiting .world, .waiting .disclaimer { visibility: hidden; }
+.waiting .story { min-height: 410px; }
+.waiting .story-foot, .waiting .shop-line, .waiting .story-karats, .waiting .board, .waiting .world, .waiting .disclaimer { visibility: hidden; }
 #retry-price { margin-inline-start: -4px; }

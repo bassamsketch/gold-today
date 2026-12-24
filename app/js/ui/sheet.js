@@ -27,8 +27,10 @@ export function openSheet(dialog) {
     const opener = document.activeElement;
     const onClose = () => {
       dialog.removeEventListener('close', onClose);
-      current = null;
-      if (history.state?.sheet) history.back(); // drop the entry the sheet added
+      if (current === dialog) { // a backup link can open its own sheet in place of this one
+        current = null;
+        if (history.state?.sheet) history.back(); // drop the entry the sheet added
+      }
       if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
       resolve(dialog.returnValue);
     };

@@ -2,6 +2,27 @@
 
 Date: 2026-11-25. Branch: main. Tests: 68 passing (npm test). Code 41 KB compressed (limit 150 KB), fonts 225 KB (limit 350 KB).
 
+## A review of the whole app, and two releases (2026-12-24)
+Tests: 293 passing. The owner asked for a review of everything in several rounds, read its report, and asked for all of it to be fixed and enhanced. The first release fixed what the page said on some days, the second added what was missing.
+
+**First release: days without a story, and figures that had gone old**
+- **Market holidays:** the page knew weekends only. On 25 December, 1 January and Good Friday it would have said "Live" and "Gold rose today" over a closed market, and on the Monday after it would have lost its headline, its change line and its five days. Those three days are now known (`app/js/time.js`), and the page keeps the last trading day's story until trading resumes.
+- **The close is New York's:** 17:00 there, 21:00 UTC in summer and 22:00 in winter. It was 21:00 UTC all year, an hour early since 1 November. The daily job waits longer for the exact close, and falls back to the middle of three readings of the price feed.
+- **A late close no longer empties the page:** a replay of 14 weekdays at noon showed no headline on 6 of them and nothing at all on 3. The page now hides its comparisons only when more than two trading days are missing.
+- **Bank forecasts:** checked again bank by bank. One had been cut two weeks before and was taken out, two were added. `CLAUDE.md` now says how to refresh them.
+- **The news line:** the gathering on GitHub now looks for Kitco's end-of-day report, and says when to wait for it. A check runs once a day and fails, so that GitHub writes an e-mail, when a feed has stopped.
+- **Speed:** on a slow connection the price shows after 2.1 seconds, not 3.4, and the page moves about a fifth as much while it loads. With a saved copy it opens at once even when the network hangs.
+
+**Second release**
+- **The shops' own rate on the first page,** under the change line, and **the receipt in Buy in the shop's own terms:** gold at the posted rate, making charge, VAT, price. Before, the receipt stood on the world price, which no shop in Oman names.
+- **Backup and restore for My gold,** by a link or by pasting the message. The list was on one phone only, and the app on an iPhone's home screen opened with an empty one.
+- **A picture beside the link** when the app is sent by WhatsApp.
+- **For screen readers and voice control:** the names of the day tiles and the comparison tiles now match what is shown. The scan (axe, WCAG 2.2 AA) finds nothing in either language on any screen or sheet.
+- **For English readers:** the page faces left to right from its first paint. It used to open mirrored for a moment.
+- **Tidied:** 54 texts and 8 styles of screens replaced in November were still in the files, and the wording sheet (`arabic-review.md`) had not been written since 12 December because its script stopped on a new text. Three tests now keep the texts and the sheet from falling behind again.
+- **Checked:** every screen and sheet at 360, 390 and 430 px in both languages for overflow, small text and small buttons; about 11,000 random taps; the back button from every sheet; offline and on a hanging network; 25 to 28 December and 4 January with the clock set; backups restored by link, by paste, in part and from a cut message.
+- **Not verified:** a real iPhone or Android phone, and the longer wait for the close on a real night.
+
 ## The profit calculator on one screen (2026-12-04, late evening)
 Tests: 248 passing. The owner rejected the step-by-step calculator hours after it shipped. They circled its answer and the card under it: "this is abit confusing and can confuse the user, improve and enhance this so its clear and doesnt require overthinking or misleading or misunderstanding. the whole process of the profit calculator is abit weird. i dont like 'see the answer' like its a test or something. you are over complicating all this". It is now a plain calculator. The three steps, the questions in the first person, the "See the answer" button and the sentences on the answer are gone. The sums are unchanged (`app/js/plan.js`), the screen is `app/js/views/plan.js`.
 - **One screen, no steps, no button:** four entries (weight, karat, purchase price, selling price per gram) and one result card that follows them as they change. It opens already answered for 20 grams of 22 karat at today's prices.

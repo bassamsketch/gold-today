@@ -20,10 +20,11 @@ const DAY = 864e5;
 const round = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp;
 
 /**
- * The posted rates from the page's "Oman Gold Rates (OMR/g)" table: { asOf: 'YYYY-MM-DD', perGram: { 24, 22, 21, 18 } }.
- * Each karat has a Morning, Afternoon and Evening rate and yesterday's. The latest one posted today is taken.
- * Before the first rate of the day, yesterday's is taken and dated yesterday. Null when the table, its date or
- * any karat cannot be read, or when the rates do not fall with the karat.
+ * The posted rates from the page's "Oman Gold Rates (OMR/g)" table: { asOf: 'YYYY-MM-DD', slot, perGram: { 24, 22, 21, 18 } }.
+ * Each karat has a Morning, Afternoon and Evening rate and yesterday's. The latest one posted today is taken, and
+ * `slot` says which it is, as the first page names it ("this morning"). Before the first rate of the day, yesterday's
+ * is taken, dated yesterday and without a slot. Null when the table, its date or any karat cannot be read, or when
+ * the rates do not fall with the karat.
  */
 export function parseShopRates(html) {
   const at = String(html ?? '').indexOf('Oman Gold Rates');
@@ -50,7 +51,7 @@ export function parseShopRates(html) {
   const perGram = Object.fromEntries(KARATS.map((k) => [k, rows[k][col]]));
   if (!KARATS.every((k) => Number.isFinite(perGram[k]) && perGram[k] > 0)) return null;
   if (!(perGram[24] > perGram[22] && perGram[22] > perGram[21] && perGram[21] > perGram[18])) return null;
-  return { asOf: new Date(useToday ? day : day - DAY).toISOString().slice(0, 10), perGram };
+  return { asOf: new Date(useToday ? day : day - DAY).toISOString().slice(0, 10), slot: ['morning', 'afternoon', 'evening'][col] ?? null, perGram };
 }
 
 /**
@@ -75,7 +76,7 @@ export function shopRatesFile(parsed, usd, prev, now = Date.now()) {
     const usable = Number.isFinite(kept) && kept >= SHOP_RATIO[0] && kept <= SHOP_RATIO[1]; // a bad kept figure must not poison the new one
     ratio[k] = round(usable ? (kept + raw) / 2 : raw, 4);
   }
-  return { asOf: parsed.asOf, source: 'Gulf News', url: SHOP_RATES_URL, usd, perGram: parsed.perGram, ratio };
+  return { asOf: parsed.asOf, slot: parsed.slot ?? null, source: 'Gulf News', url: SHOP_RATES_URL, usd, perGram: parsed.perGram, ratio };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -104,7 +105,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.log('no usable shop rates; shoprates.json left as it was');
     process.exit(1); // seen as a failed step; the workflow continues
   }
-  if (prev && prev.asOf === next.asOf && JSON.stringify(prev.perGram) === JSON.stringify(next.perGram)) console.log(`shop rates of ${next.asOf} already saved`);
+  if (prev && prev.asOf === next.asOf && prev.slot === next.slot && JSON.stringify(prev.perGram) === JSON.stringify(next.perGram)) console.log(`shop rates of ${next.asOf} already saved`);
   else {
     writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
     console.log(`shop rates ${next.asOf}: ${KARATS.map((k) => `${k}k ${next.perGram[k]} (x${next.ratio[k]})`).join(', ')}`);

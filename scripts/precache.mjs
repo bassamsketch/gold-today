@@ -27,7 +27,8 @@ export function releaseVersion(dir = app) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const files = under(app, ['css', 'js', 'fonts', 'img', 'icons', 'data'])
-    .filter((f) => !/-600\.webp$/.test(f)) // phones show the 1200 photos; the small set loads only when asked for (QA35)
+    // phones show the 1200 photos; the small set loads only when asked for (QA35), and the picture for links never
+    .filter((f) => !/-600\.webp$|^img\/preview\.jpg$/.test(f))
     .sort();
   const list = ['./', 'index.html', 'manifest.webmanifest', ...files].map((f) => `  '${f}',`).join('\n');
   const sw = join(app, 'sw.js');

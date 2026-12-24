@@ -17,7 +17,7 @@ const today = [[24, '46.75', '46.75', '46.75', '46.60'], [22, '43.85', '43.85', 
 const USD = 3653.94;
 
 test('the posted rates of the day are read for all four karats, with their date', () => {
-  assert.deepEqual(parseShopRates(page('29th Nov 2026', today)), { asOf: '2026-11-29', perGram: { 24: 46.75, 22: 43.85, 21: 40.1, 18: 34.85 } });
+  assert.deepEqual(parseShopRates(page('29th Nov 2026', today)), { asOf: '2026-11-29', slot: 'evening', perGram: { 24: 46.75, 22: 43.85, 21: 40.1, 18: 34.85 } });
   assert.equal(parseShopRates(page('1st Dec 2026', today)).asOf, '2026-12-01');
   assert.equal(parseShopRates(page('3rd Jan 2027', today)).asOf, '2027-01-03');
 });
@@ -29,9 +29,10 @@ test('the latest rate of the day is taken, and yesterday\'s when today has none 
   assert.equal(noon.perGram[22], 44);
   assert.equal(noon.perGram[24], 46.9);
   assert.equal(noon.asOf, '2026-11-29');
+  assert.equal(noon.slot, 'afternoon');
   // early morning, nothing posted yet today: yesterday's rate, dated yesterday
   const early = parseShopRates(page('30th Nov 2026', rows(([, , , y]) => ['-', '-', '', y])));
-  assert.deepEqual(early, { asOf: '2026-11-29', perGram: { 24: 46.6, 22: 43.7, 21: 39.95, 18: 34.7 } });
+  assert.deepEqual(early, { asOf: '2026-11-29', slot: null, perGram: { 24: 46.6, 22: 43.7, 21: 39.95, 18: 34.7 } });
   // the first day of a month falls back to the last day of the month before
   assert.equal(parseShopRates(page('1st Dec 2026', rows(([, , , y]) => ['-', '-', '-', y]))).asOf, '2026-11-30');
 });
@@ -51,6 +52,7 @@ test('the file keeps the posted rates and how far each sits above the world pric
   const f = shopRatesFile(parseShopRates(page('29th Nov 2026', today)), USD, null, now);
   assert.equal(f.asOf, '2026-11-29');
   assert.equal(f.source, 'Gulf News');
+  assert.equal(f.slot, 'evening');
   assert.ok(f.url.startsWith('https://gulfnews.com/'));
   assert.deepEqual(f.perGram, { 24: 46.75, 22: 43.85, 21: 40.1, 18: 34.85 });
   // 43.85 against 41.41 from the world price: 5.9% above; 21 karat 1.5%
@@ -85,7 +87,9 @@ test('the gap above the world price is smoothed from day to day', () => {
 test('the app uses the posted rates only while they are recent and believable', () => {
   const now = Date.parse('2026-11-30T08:00:00Z');
   const file = { asOf: '2026-11-29', source: 'Gulf News', url: 'https://gulfnews.com/gold-forex/oman-gold-prices', usd: USD, perGram: { 24: 46.75, 22: 43.85, 21: 40.1, 18: 34.85 }, ratio: { 24: 1.035, 22: 1.059, 21: 1.0146, 18: 1.0287 } };
-  assert.deepEqual(shopFor(file, 22, now), { ratio: 1.059, posted: 43.85, asOf: '2026-11-29', source: 'Gulf News' });
+  assert.deepEqual(shopFor(file, 22, now), { ratio: 1.059, posted: 43.85, asOf: '2026-11-29', slot: null, source: 'Gulf News' });
+  assert.equal(shopFor({ ...file, slot: 'morning' }, 22, now).slot, 'morning');
+  assert.equal(shopFor({ ...file, slot: 'midnight' }, 22, now).slot, null); // a word the page cannot say
   assert.equal(shopFor(file, 21, now).ratio, 1.0146);
   assert.equal(shopFor(file, 22, Date.parse('2026-12-08T08:00:00Z')), null); // nine days old: the fixed range stands in
   assert.equal(shopFor({ ...file, asOf: '2026-12-25' }, 22, now), null); // dated ahead
@@ -107,10 +111,21 @@ test('with the posted rate, the normal price is that rate plus a making charge o
   const r = buyAdvice({ grams: 38, karat: 22, shop, price: (43.85 + 5) * 38 * 1.05 }, USD);
   assert.equal(r.position, 'within');
   assert.equal(r.perGram, 7.4); // over the world price
-  assert.equal(r.shopMaking, 5); // at the posted rate itself: the price before VAT a gram, less 43.85
-  // the sentence names the posted rate, so the sum uses it and not today's estimate of the shops' board
+  // the shop's own receipt: 38 g at the posted 43.85, then the making charge, 5 rials a gram
+  assert.deepEqual(r.atShop, { gold: 1666, making: 190, perGram: 5 });
+  // the page names the posted rate, so the sum uses it and not today's estimate of the shops' board
   const moved = buyAdvice({ grams: 38, karat: 22, shop: { ...shop, posted: 44.85 }, price: (43.85 + 5) * 38 * 1.05 }, USD);
-  assert.equal(moved.shopMaking, 4);
+  assert.equal(moved.atShop.perGram, 4);
+  // a price under the posted rate leaves a minus amount, and the parts still add up to the price
+  for (const price of [1700, 1749.5, 1949, 2400, 9000]) {
+    for (const grams of [38, 1.7]) {
+      const q = buyAdvice({ grams, karat: 22, shop, price }, USD);
+      const cents = (x) => Math.round(x * 10);
+      assert.equal(cents(q.atShop.gold) + cents(q.atShop.making) + cents(q.vat), cents(q.paid), `${grams} g at ${price}`);
+      assert.equal(cents(q.gold) + cents(q.making) + cents(q.vat), cents(q.paid), `${grams} g at ${price}, world price`);
+    }
+  }
+  assert.ok(buyAdvice({ grams: 38, karat: 22, shop, price: 1700 }, USD).atShop.making < 0);
   // 21 karat sits only 1.5% above the world price, so the same making charges give a lower normal range
   const k21 = { ratio: 1.0146, posted: 40.1, asOf: '2026-11-29', source: 'Gulf News' };
   for (const making of [2, 3, 5, 8]) {
@@ -119,8 +134,9 @@ test('with the posted rate, the normal price is that rate plus a making charge o
   assert.equal(buyAdvice({ grams: 20, karat: 21, shop: k21, price: (40.10 + 10) * 20 * 1.05 }, USD).position, 'above');
   // without posted rates the fixed range stands in: 4 to 10 rials a gram over the world price
   assert.deepEqual(buyAdvice({ grams: 38, karat: 22 }, USD).fair, [1812, 2051]);
-  assert.equal(buyAdvice({ grams: 38, karat: 22, price: 1949 }, USD).shopMaking, null);
-  // a bar's range does not use the jewellery rate
+  assert.equal(buyAdvice({ grams: 38, karat: 22, price: 1949 }, USD).atShop, null);
+  // a bar's range does not use the jewellery rate, and its receipt stays at the world price
+  assert.equal(buyAdvice({ grams: 38, karat: 24, bar: true, price: 1800, shop: { ratio: 1.035, posted: 46.75, asOf: '2026-11-29', source: 'Gulf News' } }, USD).atShop, null);
   assert.deepEqual(buyAdvice({ grams: 38, karat: 24, bar: true, shop: { ratio: 1.035, posted: 46.75, asOf: '2026-11-29', source: 'Gulf News' } }, USD).fair, [1768, 1819]);
 });
 

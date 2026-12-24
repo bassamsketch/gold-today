@@ -107,6 +107,7 @@ Bottom tabs: Today, My gold, Future, Buy & sell (اليوم، ذهبي، الم�
 - Why gold moved today (N11): one plain sentence with the date and source name, for example "Gold fell as traders expect US interest rates to rise (Reuters, 25 Nov)". Hidden when older than 3 days.
 - Compared with this year: one sentence, a hairline track with a carnelian dot between "cheapest this year" and "highest this year", and one hint line about buying and selling.
 - Price board (N1), set like a shop board: rows 24K, 22K, 21K, 18K; columns 1 gram, 10 grams, 1 tola. Tapping a row selects that karat above. Under it: "Shops sell jewellery for more than this: making charges and 5% VAT are added."
+- The shops' own rate (since 2026-12-24): under the change line, the gram rate Oman's shops posted for the karat chosen, with the part of the day it was posted in ("Oman shops this morning 43.700 rials"), or its day when it is not today's. It is the number on the boards of the shops, beside the world price above it. From `app/data/shoprates.json`; left out when that file is over a week old. Its source and date stand under the price board.
 - Button: "Share today's prices" (N5).
 - Small: world price in dollars per ounce. Footer: "A general guide, not financial advice".
 
@@ -117,6 +118,7 @@ Bottom tabs: Today, My gold, Future, Buy & sell (اليوم، ذهبي، الم�
 - "Add a piece" opens a sheet: name, grams (decimals allowed), karat, bought price (optional), bought month and year (optional). Each row can be edited or removed.
 - First visit: an empty state that invites them to add their first piece, with a one-line example.
 - Note: shops usually pay a little under the gold value and each sets its final price. Making charges and VAT are normally not paid back.
+- Backup (since 2026-12-24): one button opens a sheet with Save and Restore. Saving gives one message to send or copy: the list in words, and a link that holds the whole list after its `#`, a part no server receives (`app/js/backup.js`). Restoring opens that link on any phone, or reads the message pasted into the sheet. It shows what the backup holds and adds only the pieces the list does not have yet, after a tap; it never replaces or removes one. A link that lost a part is refused, not guessed. This is also the way from Safari to the app on an iPhone's home screen, which keeps a list of its own that starts empty: the note under the list and the install tip say so there.
 
 **Future** (with N12)
 - Title "What experts expect", subtitle for the selected karat.
@@ -130,6 +132,7 @@ Bottom tabs: Today, My gold, Future, Buy & sell (اليوم، ذهبي، الم�
 **Buy & sell** (replaces Shops; with N2, N3, N10)
 - Photo band, title.
 - What should this piece cost? (N2): weight, karat, making charge (rials per gram or percent), and the shop's gold rate per gram (prefilled with today's market rate, editable to match the shop's board). Shows gold value, making charge, VAT 5% and the total. Note: "Making charges and VAT are normally not paid back when you sell."
+- The receipt (since 2026-12-24): for jewellery, when the shops' posted rate is known, the price is laid out as the shop says it at the counter: the gold at the posted gram rate, the making charge (in all and a gram, or a minus row when the price is under the posted rate), the VAT and the price. The rows add up. The verdict and the normal range are unchanged. The gold's worth at the world price is one line under it. Without a posted rate, and for bars, the receipt starts from the world price as before.
 - Is this offer fair? (N3): weight, karat and the shop's offer. Shows today's gold value and how far below it the offer is, with plain guidance (see 7.10).
 - Places in Muscat: the verified list (7.12), each with name, area, one line, and a Map link (Google Maps search URL).
 - Karat and hallmark guide (N10): 24K = 999 or 999.9 (pure), 22K = 916 (91.6%), 21K = 875 (87.5%), 18K = 750 (75%); where to find the stamp; why 22K and 21K are common for jewellery.
@@ -179,7 +182,7 @@ Seeb Souq and a "Ruwi gold market" from the mockup were not confirmed and are re
 
 7.13 Share card (N5). Draw a 1080 x 1350 image on a canvas in the Maison style: title, Muscat, date and time, the four karats per gram, the world price, and the app link. Share it with the Web Share API (image plus text). If image sharing is not supported, open WhatsApp with the same text.
 
-7.14 Storage. localStorage keys: language, selected karat, pieces, last price, dismissed tips. Nothing leaves the phone.
+7.14 Storage. localStorage keys: language, selected karat, pieces, last price, dismissed tips. Nothing leaves the phone unless the reader sends it: prices, the list, or a backup of it (section 6).
 
 ## 8. Research results (2026-11-25)
 
@@ -210,7 +213,7 @@ Before launch: recheck forecasts and places, and replace "as reported" entries w
 - First-visit tip, in the right language, showing how to add it to the home screen on iPhone (Share, then Add to Home Screen) and on Android (menu, then Install app). Dismissable, shown once.
 - Hosting: a public GitHub repository with Pages enabled.
 - Updates: a GitHub Action saves the daily close and the shops' rates. A scheduled Claude routine runs after each trading session to write `data/why.json` (N11); it also starts that Action on time, following `docs/news-routine.md` and reading the day's articles gathered on GitHub by the workflow "Gold news sources", and monthly on the 1st to refresh `data/forecasts.json` (N13), committing to the repository. Each run only touches its own data file. If a run fails, the app hides stale "why" lines and keeps showing the forecast date. The workflow "Data check" fails once a day when a feed has stopped, so GitHub e-mails the owner.
-- Sharing: one link sent by WhatsApp.
+- Sharing: one link sent by WhatsApp. The link shows a picture and the app's name in both languages (`og:` tags in `app/index.html`; the picture is drawn by `scripts/make-preview.py`, holds no price, and is not kept offline).
 
 ## 10. Accessibility and quality
 

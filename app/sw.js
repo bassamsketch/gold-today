@@ -1,7 +1,7 @@
 // Offline support (design section 9). The page, its code and its styles are served from this version's own cache,
 // filled in one go, so one release never mixes with another. VERSION and PRECACHE are written by
 // scripts/precache.mjs, which must run before every release: a test fails when VERSION is not the app's fingerprint.
-const VERSION = 'gold-today-45e094edb2ab';
+const VERSION = 'gold-today-790db2b2d671';
 const PRECACHE = [
   './',
   'index.html',
@@ -29,6 +29,7 @@ const PRECACHE = [
   'img/bangles-1200.webp',
   'img/gold-1200.webp',
   'img/hero-1200.webp',
+  'js/backup.js',
   'js/calc.js',
   'js/config.js',
   'js/forecast.js',
@@ -55,6 +56,7 @@ const PRECACHE = [
   'js/ui/odometer.js',
   'js/ui/share.js',
   'js/ui/sheet.js',
+  'js/views/backup.js',
   'js/views/buysell.js',
   'js/views/future.js',
   'js/views/mygold.js',

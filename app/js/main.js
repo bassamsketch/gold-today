@@ -1,4 +1,4 @@
-import { load, save, PIECES, changePiece } from './store.js';
+import { load, save, PIECES, changePiece, addPieces } from './store.js';
 import { t } from './i18n.js';
 import { syncKarats } from './ui/karats.js';
 import { closeOpenSheet } from './ui/sheet.js';
@@ -40,25 +40,10 @@ export const app = {
   t: (key, ...args) => t(state.lang, key, ...args),
   saved: true, // false when the last save did not reach the phone's storage
   piecesSaved: true,
-  async writePiece(original, next) {
-    const update = () => {
-      const result = changePiece(app.piecesSaved ? storage : null, state.pieces, original, next);
-      state.pieces = result.pieces;
-      if (!result.conflict) {
-        app.piecesSaved = result.saved;
-        if (result.saved) app.persist(); // retire the legacy copy
-      }
-      app.emit('pieces');
-      return !result.conflict;
-    };
-    if (!navigator.locks?.request) return update();
-    try {
-      return await navigator.locks.request(PIECES, update);
-    } catch (error) {
-      if (error.name !== 'SecurityError') throw error;
-      return update();
-    }
-  },
+  /** Add, edit or remove one piece; false when another tab changed it meanwhile. */
+  writePiece: async (original, next) => !(await changeList((phone, list) => changePiece(phone, list, original, next))).conflict,
+  /** Add the pieces of a backup; how many were new and had room. */
+  addPieces: async (incoming) => (await changeList((phone, list) => addPieces(phone, list, incoming))).added,
   persist() {
     const ok = save(state, storage);
     if (ok !== app.saved) {
@@ -93,7 +78,29 @@ export const app = {
   },
   setView,
   installOffer: null, // the browser's own install box, kept for the install tip's button
+  link: '', // the backup link the app was opened with
 };
+
+// One change to the saved list, made on its latest copy while no other tab changes it.
+async function changeList(change) {
+  const update = () => {
+    const result = change(app.piecesSaved ? storage : null, state.pieces);
+    state.pieces = result.pieces;
+    if (!result.conflict) {
+      app.piecesSaved = result.saved;
+      if (result.saved) app.persist(); // retire the legacy copy
+    }
+    app.emit('pieces');
+    return result;
+  };
+  if (!navigator.locks?.request) return update();
+  try {
+    return await navigator.locks.request(PIECES, update);
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error;
+    return update();
+  }
+}
 
 window.addEventListener('storage', (event) => {
   if ((event.key === PIECES || event.key == null) && app.piecesSaved) {
@@ -233,11 +240,13 @@ document.addEventListener('visibilitychange', async () => {
   app.emit('data');
 });
 
-const VIEWS = ['./views/today.js', './views/mygold.js', './views/future.js', './views/buysell.js', './views/plan.js', './ui/share.js', './ui/currency.js', './install.js'];
+const VIEWS = ['./views/today.js', './views/mygold.js', './views/future.js', './views/buysell.js', './views/plan.js', './views/backup.js', './ui/share.js', './ui/currency.js', './install.js'];
 
 // The data and every module load at once (QA35); one broken tab must not stop the others.
 async function start() {
-  history.replaceState({ view: 'today' }, '');
+  // a backup link (views/backup.js) is taken out of the address first, so the list never stays in it
+  app.link = location.hash.startsWith('#list=') ? location.hash : '';
+  history.replaceState({ view: 'today' }, '', location.pathname + location.search);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // every tab opens at its top (TD7)
   applyLang();
   const data = loadData();

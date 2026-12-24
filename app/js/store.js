@@ -1,9 +1,9 @@
 import { validatePiece } from './gold.js';
-import { KARATS, DEFAULT_KARAT, CURRENCIES, USD_RANGE } from './config.js';
+import { KARATS, DEFAULT_KARAT, CURRENCIES, USD_RANGE, MAX_PIECES } from './config.js';
 
 const KEY = 'goldToday';
 export const PIECES = 'goldToday.pieces.v2';
-const clean = (list) => Array.isArray(list) ? list.map(validatePiece).filter(Boolean).slice(0, 20) : [];
+const clean = (list) => Array.isArray(list) ? list.map(validatePiece).filter(Boolean).slice(0, MAX_PIECES) : [];
 
 function readPieces(storage) {
   const data = storage.getItem(PIECES);
@@ -65,11 +65,25 @@ export function save(state, storage) {
   }
 }
 
+// The latest saved list, which another tab may have changed since; without a storage that can be read, the list in
+// memory, and nothing is then written over the unreadable one.
+function latest(storage, current) {
+  try { return { list: readPieces(storage) ?? current, storage }; }
+  catch { return { list: current, storage: null }; }
+}
+
+function write(storage, pieces) {
+  try {
+    storage.setItem(PIECES, JSON.stringify(pieces));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Merge just the requested change into the latest list, comparing an edit with the row as opened.
-export function changePiece(storage, current, original, next) {
-  let list;
-  try { list = readPieces(storage) ?? current; }
-  catch { storage = null; list = current; }
+export function changePiece(phone, current, original, next) {
+  const { list, storage } = latest(phone, current);
   const pieces = list.slice();
   const i = pieces.findIndex((p) => p.id === (original || next).id);
   if (original) {
@@ -77,13 +91,37 @@ export function changePiece(storage, current, original, next) {
     if (next) pieces[i] = next;
     else pieces.splice(i, 1);
   } else {
-    if (i >= 0 || pieces.length >= 20) return { pieces, conflict: true };
+    if (i >= 0 || pieces.length >= MAX_PIECES) return { pieces, conflict: true };
     pieces.push(next);
   }
-  try {
-    storage.setItem(PIECES, JSON.stringify(pieces));
-    return { pieces, saved: true };
-  } catch {
-    return { pieces, saved: false };
-  }
+  return { pieces, saved: write(storage, pieces) };
+}
+
+const FIELDS = ['name', 'grams', 'karat', 'bar', 'boughtPrice', 'boughtYm'];
+const same = (a, b) => FIELDS.every((k) => (a[k] ?? null) === (b[k] ?? null));
+
+/**
+ * What a backup adds to a list. `add`: its pieces the list does not hold yet, as many as there is room for. `same`: how
+ * many the list holds already. `left`: how many find no room. A piece is known by its id, also when it was edited after
+ * the backup: the list's own version stays. Else by everything about it, when it was typed again on a new phone. A piece
+ * in the list stands for one piece of the backup, so two equal bangles stay two.
+ */
+export function addedBy(list, incoming) {
+  const held = list.slice();
+  const missing = (matches) => (p) => {
+    const i = held.findIndex((x) => matches(x, p));
+    if (i >= 0) held.splice(i, 1);
+    return i < 0;
+  };
+  const fresh = incoming.filter(missing((x, p) => x.id === p.id)).filter(missing(same));
+  const add = fresh.slice(0, Math.max(0, MAX_PIECES - list.length));
+  return { add, same: incoming.length - fresh.length, left: fresh.length - add.length };
+}
+
+/** Add a backup's pieces to the latest list; `added` is how many were new and had room. */
+export function addPieces(phone, current, incoming) {
+  const { list, storage } = latest(phone, current);
+  const { add } = addedBy(list, incoming);
+  const pieces = [...list, ...add];
+  return { pieces, saved: write(storage, pieces), added: add.length };
 }

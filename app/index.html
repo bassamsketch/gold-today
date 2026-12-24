@@ -14,6 +14,20 @@
 <link rel="icon" href="icons/gold-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/gold-180.png">
 <title>ذهب اليوم</title>
+<!-- what WhatsApp and other apps show beside a link to the app; the picture is drawn by scripts/make-preview.py -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="ذهب اليوم | Gold Today">
+<meta property="og:description" content="أسعار الذهب في عُمان مباشرة | Live gold prices in Oman">
+<meta property="og:url" content="https://bassamsketch.github.io/gold-today/">
+<meta property="og:image" content="https://bassamsketch.github.io/gold-today/img/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// the page faces the right way from its first paint for someone who reads it in English; main.js does the rest
+try { if (JSON.parse(localStorage.getItem('goldToday')).lang === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; } } catch (e) { /* a first visit, or no storage */ }
+</script>
 <link rel="preload" href="fonts/SourceSerif4-normal-500_600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Almarai-normal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic-normal-600_700-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,6 +47,7 @@
 <link rel="modulepreload" href="js/live.js">
 <link rel="modulepreload" href="js/story.js">
 <link rel="modulepreload" href="js/news.js">
+<link rel="modulepreload" href="js/shoprates.js">
 <link rel="modulepreload" href="js/views/today.js">
 <link rel="modulepreload" href="js/ui/karats.js">
 <link rel="modulepreload" href="js/ui/sheet.js">
@@ -87,6 +102,8 @@
           <div class="karats pills" id="karats" role="radiogroup" aria-labelledby="karat-label"><button type="button" role="radio" data-k="24">24</button><button type="button" role="radio" data-k="22">22</button><button type="button" role="radio" data-k="21">21</button><button type="button" role="radio" data-k="18">18</button></div>
         </div>
         <p class="story-move" id="change" hidden><span class="arrow" id="change-arrow" aria-hidden="true"></span><span id="change-text"></span></p>
+        <!-- the gram rate Oman's shops posted: the number on their boards, beside the world price above -->
+        <p class="shop-line" id="shop-line" hidden><span id="shop-line-l"></span> <b id="shop-line-v"></b></p>
         <div class="story-foot" id="story-foot">
           <p class="story-note" id="standout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 6.3 6.2 2.2-6.2 2.2L12 19.5l-2.3-6.3L3.5 11l6.2-2.2z"/></svg><span id="standout-text"></span></p>
           <p class="status" id="status"><i class="live-dot" aria-hidden="true"></i><span class="status-tx"><span id="status-text"></span><span class="sep" id="status-sep" aria-hidden="true">·</span><span class="vh" id="status-gap" data-t="listSep"></span><span id="status-ago"></span></span></p>
@@ -124,6 +141,7 @@
           <tbody id="board-rows"></tbody>
         </table>
         <p class="note" data-t="boardNote"></p>
+        <p class="note shop-source" id="shop-source" hidden></p>
         <button class="btn-outline" type="button" id="share-today" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span data-t="shareToday"></span></button>
       </section>
       <p class="world" id="world"></p>
@@ -135,6 +153,7 @@
       <figure class="band"><img src="img/gold-600.webp" srcset="img/gold-600.webp 600w, img/gold-1200.webp 1200w" sizes="(max-width: 440px) 100vw, 440px" width="600" height="338" alt="" loading="lazy"></figure>
       <div class="pad">
         <h1 class="h" data-t="myGold"></h1>
+        <p class="notice" id="gold-restored" role="status" hidden></p>
         <div id="gold-total" hidden>
           <p class="cap gold-cap" data-t="ifSold"></p>
           <p class="big"><span class="num" id="gold-mid"></span> <span class="unit" id="gold-unit"></span></p>
@@ -162,9 +181,13 @@
         <ul class="pieces" id="pieces" hidden></ul>
         <button class="btn" type="button" id="add-piece" aria-describedby="gold-max"><span aria-hidden="true">+</span><span data-t="addPiece"></span></button>
         <p class="sub max-note" id="gold-max" data-t="maxPieces" hidden></p>
+        <button class="link-btn restore-link" type="button" id="restore-open" data-t="restoreTitle" hidden></button>
         <div class="keep" id="gold-keep" hidden>
-          <p class="note"><span id="storage-note" data-t="storageNote"></span> <button class="link-btn" type="button" id="storage-how" data-t="storageHow"></button></p>
-          <button class="btn-quiet wide" type="button" id="share-list"><span data-t="shareList"></span></button>
+          <p class="note"><span data-t="storageNote"></span> <span id="storage-home"><span id="storage-home-text"></span> <button class="link-btn" type="button" id="storage-how" data-t="storageHow"></button></span></p>
+          <div class="keep-row">
+            <button class="btn-quiet wide" type="button" id="backup-open" data-t="backup"></button>
+            <button class="btn-quiet wide" type="button" id="share-list" data-t="shareList"></button>
+          </div>
         </div>
         <p class="note" data-t="payLessNote"></p>
       </div>
@@ -361,10 +384,11 @@
               <details class="more-info pc-more" id="pc-more">
                 <summary data-t="showDetails"></summary>
                 <dl class="verdict-rows" id="pc-rows"></dl>
-                <p class="pc-why" id="pc-shop" hidden></p>
                 <p class="pc-why" id="pc-why"></p>
-                <p class="pc-why" id="pc-basis"></p>
+                <p class="pc-why" id="pc-shop" hidden></p>
+                <p class="pc-why" id="pc-world" hidden></p>
                 <p class="pc-why" id="pc-per100"></p>
+                <p class="pc-why" id="pc-basis"></p>
               </details>
             </div>
             <!-- the same piece, sold later: the profit calculator opens with this weight, karat and price -->
@@ -478,6 +502,34 @@
     <div class="sheet-actions">
       <button class="btn" type="button" id="list-confirm" data-t="share"></button>
       <button class="btn-quiet" type="button" id="list-cancel" data-t="cancel"></button>
+    </div>
+  </dialog>
+
+  <!-- My gold in one message, and the way back from it (views/backup.js) -->
+  <dialog class="sheet" id="backup-sheet" aria-labelledby="backup-title">
+    <div class="sheet-head sticky"><h2 class="sec-title" id="backup-title" tabindex="-1" autofocus></h2><button class="btn-quiet" type="button" id="backup-close" data-t="close"></button></div>
+    <div class="o-seg counter-switch" id="backup-panes" role="group" aria-labelledby="backup-title"><button type="button" aria-pressed="true" aria-controls="backup-save" data-pane="backup-save" data-t="backupSave"></button><button type="button" aria-pressed="false" aria-controls="backup-restore" data-pane="backup-restore" data-t="backupRestore"></button></div>
+    <div class="bk" id="backup-save">
+      <p data-t="backupWhat"></p>
+      <p class="sub" data-t="backupPrivate"></p>
+      <button class="btn" type="button" id="backup-send" data-t="backupSend"></button>
+      <button class="btn-quiet wide" type="button" id="backup-copy" aria-live="polite"></button>
+    </div>
+    <div class="bk" id="backup-restore" hidden>
+      <div class="field" id="restore-box">
+        <label for="restore-text" data-t="restoreLabel"></label>
+        <textarea class="input text" id="restore-text" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph="restorePh" aria-describedby="restore-err"></textarea>
+        <button class="btn-quiet wide" type="button" id="restore-paste" data-t="restorePaste"></button>
+        <p class="err" id="restore-err" role="alert" hidden></p>
+      </div>
+      <div id="restore-found" hidden>
+        <p class="bk-count" id="restore-count" role="status"></p>
+        <ul class="bk-list" id="restore-list"></ul>
+        <p class="sub" id="restore-same" hidden></p>
+        <p class="sub" id="restore-left" hidden></p>
+        <button class="btn" type="button" id="restore-add"></button>
+      </div>
+      <p class="sub" id="restore-ios" data-t="restoreIos" hidden></p>
     </div>
   </dialog>
 

@@ -27,7 +27,7 @@ test('every buying verdict has a headline and an icon, and each has its line of 
     assert.ok(v && v.icon, pos);
     assert.ok(STRINGS.ar[v.head] && STRINGS.en[v.head], `${pos}: ${v.head}`);
   }
-  for (const key of ['baTipUnder', 'baTipBelow', 'baTipWithin', 'baTipAbove', 'baTipFar', 'baGuideGold', 'baGuideFair', 'saGuideValue', 'saGuideFair', 'baRowGold', 'baRowMaking', 'baRowVat', 'baRowExtra', 'baRowPrice', 'saRowValue', 'saRowKeeps', 'saRowAbove', 'saRowOffer', 'baWhy', 'baWhyNone', 'baBasis', 'baBarBasis']) {
+  for (const key of ['baTipUnder', 'baTipBelow', 'baTipWithin', 'baTipAbove', 'baTipFar', 'baGuideGold', 'baGuideFair', 'saGuideValue', 'saGuideFair', 'baRowGold', 'baRowMaking', 'baRowVat', 'baRowExtra', 'baRowPrice', 'saRowValue', 'saRowKeeps', 'saRowAbove', 'saRowOffer', 'baWhy', 'baWhyNone', 'baBasis', 'baBarBasis', 'baRowShopGold', 'baRowShopMaking', 'baRowUnderShop', 'baBasisShop']) {
     assert.ok(STRINGS.ar[key] && STRINGS.en[key], key);
   }
 });
@@ -84,12 +84,15 @@ test('the folded lines give the researched ranges and say where they come from',
   assert.ok(STRINGS.ar.saExchange && STRINGS.en.saExchange);
 });
 
-test('the posted shop rate and the making charge it leaves are said in both languages (owner, 2026-11-29)', () => {
+test('the shop\'s own receipt names the posted rate, the making charge and the gold\'s own worth, in both languages', () => {
   assert.equal(t('en', 'baShopRate', 43.85, 22, '29 November', 'Gulf News'), 'Oman shops posted 43.850 rials a gram for 22 karat on 29 November (Gulf News).');
   assert.equal(t('ar', 'baShopRate', 43.85, 22, '29 نوفمبر', 'Gulf News'), 'أعلنت محلات عُمان 43.850 ريال للجرام لعيار 22 يوم 29 نوفمبر (Gulf News).');
-  assert.equal(t('en', 'baWhyShop', 5, 2, 8), 'At that posted rate, this price leaves about 5.0 rials a gram for the making charge. Making charges usually run from 2 to 8 rials a gram, from plain pieces to fine work.');
-  assert.equal(t('ar', 'baWhyShop', 5, 2, 8), 'بسعر الجرام المعلن، يتبقى من هذا السعر نحو 5.0 ريال للجرام للمصنعية. المصنعية عادةً من 2 إلى 8 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع.');
-  assert.equal(t('ar', 'baWhyShopNone', 2, 8), 'بسعر الجرام المعلن، لا يتبقى من هذا السعر شيء للمصنعية. المصنعية عادةً من 2 إلى 8 ريالات للجرام.');
-  assert.ok(t('en', 'baWhyShopNone', 2, 8).startsWith('At that posted rate, this price leaves nothing for the making charge.'));
-  assert.ok(STRINGS.ar.baWhyShopNone);
+  assert.equal(t('en', 'baAtRate', 43.85), '43.850 rials a gram');
+  assert.equal(t('ar', 'baAtRate', 43.85), '43.850 ريال للجرام');
+  assert.equal(t('en', 'baMakingUsual', 2, 8), 'Making charges usually run from 2 to 8 rials a gram, from plain pieces to fine work, and can be negotiated.');
+  assert.equal(t('ar', 'baMakingUsual', 2, 8), 'المصنعية عادةً من 2 إلى 8 ريالات للجرام، من القطع البسيطة إلى الدقيقة الصنع، وتقبل المساومة.');
+  assert.equal(t('en', 'baWorldGold', 829), 'At the world price, the gold alone is worth about 829 rials.');
+  assert.equal(t('ar', 'baWorldGold', 829), 'بالسعر العالمي يساوي الذهب وحده نحو 829 ريالاً.');
+  // the figures above are at the shops' own rate, so this text does not speak of a gap over the world price
+  assert.ok(!t('en', 'baBasisShop').includes('world price') && !t('ar', 'baBasisShop').includes('العالمي'));
 });
