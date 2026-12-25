@@ -1,6 +1,6 @@
 {
   "asOf": "2026-12-25",
-  "slot": "morning",
+  "slot": "afternoon",
   "source": "Gulf News",
   "url": "https://gulfnews.com/gold-forex/oman-gold-prices",
   "usd": 3635.72,
@@ -11,9 +11,9 @@
     "24": 46.5
   },
   "ratio": {
-    "18": 1.0292,
-    "21": 1.0149,
-    "22": 1.0592,
-    "24": 1.0349
+    "18": 1.0293,
+    "21": 1.0147,
+    "22": 1.0593,
+    "24": 1.0348
   }
 }
