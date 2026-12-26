@@ -1,0 +1,44 @@
+{
+  "day": "2026-12-25",
+  "fetchedAt": "2026-12-26T03:14:29.409Z",
+  "sources": {
+    "cnbc": {
+      "ok": true,
+      "links": 2,
+      "articles": 0,
+      "skipped": [
+        "https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html: not about gold (AI is accelerating cyberattacks. The playbook looks familiar)",
+        "https://www.cnbc.com/2026/12/25/finland-says-object-it-shot-down-earlier-this-week-was-likely-a-russian-cruise-missile.html: not about gold (Finland says object it shot down earlier this week was likely a Russian cruise missile)"
+      ]
+    },
+    "kitco": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "kitco-gold": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "google": {
+      "ok": true,
+      "headlines": 0
+    }
+  },
+  "articles": [],
+  "headlines": [],
+  "pmReport": false,
+  "close": {
+    "day": "2026-12-25",
+    "close": null,
+    "previousDay": "2026-12-24",
+    "previous": 3635.72,
+    "consecutive": true,
+    "live": {
+      "usd": 3636.98999,
+      "at": "2026-12-26T03:14:13Z"
+    },
+    "liveAtClose": false
+  }
+}
