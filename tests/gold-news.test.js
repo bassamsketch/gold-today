@@ -85,11 +85,11 @@ test('an article is read from its JSON-LD, or from its meta tags', () => {
   assert.equal(a.published, '2026-12-07T19:30:00.000Z');
   assert.equal(a.text, 'Gold prices fell on Monday as the dollar rose.');
   const plain = '<meta property="og:title" content="Gold climbs"><meta property="article:published_time" content="2026-12-07T15:00:00Z"><p>Gold climbed on Monday as Treasury yields eased after weaker economic data from the US.</p>';
-  const b = parseArticle(plain, 'https://www.kitco.com/news/article/2026-12-07/x');
+  const b = parseArticle(plain, 'https://www.cnbc.com/2026/12/07/x.html');
   assert.equal(b.title, 'Gold climbs');
   assert.match(b.text, /Treasury yields eased/);
   assert.equal(aboutGold(b), true);
-  const menu = parseArticle('<meta property="og:title" content="Gold climbs"><p>Markets Quotes Gold Silver Platinum Palladium Copper News Mining About Gold climbs By Kitco NewsWire. Gold climbed on Monday as yields eased.</p>', 'https://www.kitco.com/x');
+  const menu = parseArticle('<meta property="og:title" content="Gold climbs"><p>Markets Quotes Gold Silver Platinum Palladium Copper News Mining About Gold climbs By Kitco NewsWire. Gold climbed on Monday as yields eased.</p>', 'https://www.cnbc.com/x');
   assert.match(menu.text, /^By Kitco NewsWire/, 'the menus before the headline are dropped');
   assert.equal(aboutGold({ title: 'Oil rises', url: 'https://x/oil' }), false);
   assert.equal(decode('&#8217;&#x2019;&quot;'), '’’"');
@@ -148,4 +148,20 @@ test("Kitco's end-of-day report is kept first, however many articles the day has
 test('the end-of-day report is waited for until an hour and twenty minutes after the close', () => {
   assert.equal(new Date(reportDue('2026-12-24')).toISOString(), '2026-12-24T23:20:00.000Z');
   assert.equal(new Date(reportDue('2026-07-15')).toISOString(), '2026-07-15T22:20:00.000Z');
+});
+
+test('a Kitco page gives the story, not the menus around its icons', () => {
+  const url = 'https://www.kitco.com/news/article/2026-12-24/gold-gains';
+  const menu = '<header><svg viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg><div>Buy Gold &amp; Silver Great Deals Cool and Collectible Gold Coins Gold Bars Silver Coins</div></header>';
+  const lead = '(Kitco NewsWire) - Spot gold and silver prices are higher in afternoon U.S. trading Thursday.';
+  const head = '<meta property="og:title" content="Gold and silver gain"><meta property="og:description" content="(Kitco NewsWire) – Spot gold and silver prices are higher in afternoon">';
+  const a = parseArticle(`${head}${menu}<p class="by">By Kitco NewsWire, whose articles are drafted by software and reviewed by editors.</p><p>${lead}</p>`, url);
+  assert.equal(a.text, lead);
+  assert.equal(a.textMissing, undefined);
+  // a <path> outside an <svg>, or a <param>, is not a paragraph either
+  assert.equal(parseArticle(`${head}<path d="M0"><div>Menu</div><param name="x"><p>${lead}</p>`, url).text, lead);
+  // no story to be found: nothing, and said so, rather than the page's other words
+  const none = parseArticle(`${head}<p>Buy Gold &amp; Silver Great Deals Cool and Collectible Gold Coins Gold Bars Silver Coins</p>`, url);
+  assert.equal(none.text, '');
+  assert.equal(none.textMissing, true);
 });
