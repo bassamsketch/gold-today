@@ -1,0 +1,96 @@
+{
+  "day": "2026-12-28",
+  "fetchedAt": "2026-12-28T22:50:07.370Z",
+  "sources": {
+    "cnbc": {
+      "ok": true,
+      "links": 4,
+      "articles": 0,
+      "skipped": [
+        "https://www.cnbc.com/2026/12/28/the-housing-market-is-still-struggling-but-prices-keep-rising-heres-why.html: not about gold (The housing market is still struggling, but prices keep rising. Here's why)",
+        "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html: not about gold (Trump says Cuba posed ‘direct threat to our homeland’ after U.S. attacks island)",
+        "https://www.cnbc.com/2026/12/28/nvidia-may-be-a-coiled-spring-heres-how-mike-khouw-is-trading-it.html: not about gold (Nvidia may be a coiled spring. Here's how Mike Khouw is trading it)",
+        "https://www.cnbc.com/2026/12/28/were-starting-positions-in-what-jim-cramer-calls-two-generational-stocks.html: https://www.cnbc.com/2026/12/28/were-starting-positions-in-what-jim-cramer-calls-two-generational-stocks.html: HTTP 404"
+      ]
+    },
+    "kitco": {
+      "ok": true,
+      "links": 6,
+      "articles": 4,
+      "skipped": [
+        "https://www.kitco.com/news/article/2026-12-28/cuba-attack-unlikely-roil-markets-could-impact-trade-deals-and-spur-dem: not about gold (Cuba attack unlikely to roil markets, but could impact trade deals and spur Dem probes – Natixis)",
+        "https://www.kitco.com/news/article/2026-12-28/money-will-flow-metals-us-economy-and-dollar-weaken-silver-poised-biggest: not about gold (Money will flow to metals as US economy and dollar weaken, with silver poised for biggest gains in 2027 – Barchart’s Newsom)"
+      ]
+    },
+    "kitco-gold": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "google": {
+      "ok": true,
+      "headlines": 2
+    }
+  },
+  "articles": [
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-28/gold-hold-below-3600-silver-loses-nearly-2-usd-strengthens-following",
+      "title": "Gold hold below $3,600, silver loses nearly 2% as USD strengthens following strikes on Cuba – Kitco PM Report",
+      "published": "2026-12-28T22:09:02.000Z",
+      "description": "(Kitco NewsWire) - Spot gold and silver prices are sharply lower in late-afternoon U.S. trading Monday, surrendering their Christmas Eve gains as the U.S. dollar strengthens following American military strikes on Cuba and expectations for further Federal Reserve interest rate increases continue to weigh on precious metals.",
+      "text": "Buy Gold & Silver Great Deals Cool and Collectible Gold Gold Gold Coins Gold Bars Silver Silver Coins Silver Rounds Silver Bars Platinum Platinum Coins Platinum Rounds OtherMetals Palladium Rhodium Extras Bullion Mints Kitco Pool Sell Gold & Silver Coins and Bars Rhodium Products Kitco Pool Refining and Scrap Storage Programs Kitco Allocated Storage Programs IRA/RSP VaultChain™ GOLD SILVER Refining Services Jeweler Resources Reference Tables Refining and Scrap Customer Service Contact Us Shipping and Insurance Payments and Cancellations Business Hours Retail Store Location Feedback FAQs My Kitco Account Log in Open an Account Activate Account Check Transaction Status Reset Password Promotion Email Sign up Precious Metals All Metal Quotes All Market Prices All Metal Quotes Base Metals Cryptocurrencies Kitco Fixes Shanghai Benchmark Text Quotes What’s really moving prices? Gold Silver Platinum Palladium Rhodium Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Copper Aluminum Zinc Nickel Lead US Dollar — USD All Market Prices Precious Metals Gold Silver Platinum Palladium Gold price EUR Gold price GBP Gold price AUD Gold price JPY Gold price CHF Gold price CNY Gold price HKD Gold price INR Gold price BRL Gold price MXN Gold price ZAR Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website Calculate precious metals value right here What moves gold and silver? Prices Prices All Market Prices Live prices for all commodities All Metal Quotes Live prices for all precious metals Base Metals Cryptocurrencies Fix Prices Kitco Fixes Shanghai Benchmark Text Quotes Fix Prices & Text Quotes Kitco Global Index (KGX) What’s really moving prices? Separate market movement from U.S. dollar impact. Live Charts Live Charts Gold Silver Platinum Palladium Rhodium Historical Charts & Data NEW Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Precious metals charts and data, by date and unit. Base Metals Copper Aluminum Zinc Nickel Lead Prices by Currency Prices by Currency US Dollar — USD Canadian Dollar — CAD All Market Prices Precious Metals Gold · Silver · Platinum · Palladium All currencies — gold · silver · platinum · palladium EUR GBP AUD JPY CHF CNY HKD INR BRL MXN ZAR Base Metals Copper Aluminum Zinc Nickel Lead Tools Tools Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website ScrapIt! Pro Calculate precious metals value right here Real-time precious metals value calculator. Kitco Research NEW What moves gold and silver? Explore prices since 1971 alongside US elections, inflation and global events. Cryptos Charts & Prices Bitcoin Ethereum Litecoin Binance Coin Ripple Tether Cardano Polkadot Dogecoin More Cryptos Crypto Prices in CAD Base Metals Charts & Prices Copper Nickel Aluminum Zinc Lead Base Metals Prices in CAD Markets Markets Overview Forex Kitco Global Index Mining Mining Equities Mining News Press Releases Advertise on Kitco Mining News Latest News Commodities Cryptocurrencies "
+    },
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-28/gold-falls-below-3590-silver-sheds-over-2-us-dollar-strengthens-following",
+      "title": "Gold falls below $3,590, silver sheds over 2% as U.S. dollar strengthens following strikes on Cuba – Kitco AM Report",
+      "published": "2026-12-28T13:49:33.000Z",
+      "description": "(Kitco NewsWire) - Spot gold and silver prices are sharply lower in early U.S. trading Monday, surrendering their Christmas Eve gains as the U.S. dollar strengthens following American military strikes on Cuba and expectations for further Federal Reserve interest rate increases continue to weigh on precious metals.",
+      "text": "Gold could hit new record highs in 2027 as the Fed runs out of room to tighten – GraniteShares’ Will Rhind Retail traders see gold as top metal in 2027, Wall Street experts see potential for silver, with platinum and copper under pressure Gold down but not out: Standard Chartered sees prices averaging $4,500 in Q1 2027 Money will flow to metals as US economy and dollar weaken, with silver poised for biggest gains in 2027 – Barchart’s Newsom Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+    },
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-28/gold-down-not-out-standard-chartered-sees-prices-averaging-4500-q1-2027",
+      "title": "Gold down but not out: Standard Chartered sees prices averaging $4,500 in Q1 2027",
+      "published": "2026-12-28T17:47:38.000Z",
+      "description": "(Kitco News) - With a nearly 17% annual decline, the gold market is on track to end 2026 with its worst performance in more than a decade, but one international bank remains optimistic that the precious metal can regain some of its lost ground in 2027, even as the Federal Reserve is expected to continue raising interest rates.",
+      "text": "Money will flow to metals as US economy and dollar weaken, with silver poised for biggest gains in 2027 – Barchart’s Newsom Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+    },
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-28/gold-could-hit-new-record-highs-2027-fed-runs-out-room-tighten",
+      "title": "Gold could hit new record highs in 2027 as the Fed runs out of room to tighten – GraniteShares’ Will Rhind",
+      "published": "2026-12-28T16:29:38.000Z",
+      "description": "(Kitco News) - The gold market faces a challenging start to 2027, consolidating below $3,600 an ounce, as the Federal Reserve maintains its tightening bias.",
+      "text": "Money will flow to metals as US economy and dollar weaken, with silver poised for biggest gains in 2027 – Barchart’s Newsom Gold down but not out: Standard Chartered sees prices averaging $4,500 in Q1 2027 Retail traders see gold as top metal in 2027, Wall Street experts see potential for silver, with platinum and copper under pressure Advertisement KITCO All Metal Quotes Cryptocurrencies Markets News Commentaries Mining"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Gold slides over 1% as strong dollar, Fed hike bets weigh - Reuters",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOYkdWMmhTeWFpN0YyUVVyTVBZd1BZbUhSVGxRNUVaN0pHemVLQ1JjY1FpamZCTVVLd2FDZkxMYWpVeU43QVFGSlJJQXhZc0NVdHZiZGFUNi1Vck4yd3ZCVWFyQlVQRGJXa0pFQmt2YUI2X3ktQXFodnpydDZtcWhIMnZUV20wRzE0MF8zTHprMFFQMkJuY2hGQ2dodw?oc=5",
+      "published": "2026-12-28T19:45:46.000Z",
+      "source": "Reuters"
+    },
+    {
+      "title": "Gold slides over 1% as strong dollar, Fed hike bets weigh - CNBC",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQY2g1cFRtVXdPblNudTZQMWVfQVc4RjNneF91MVBHRVYwajZZeXJfYzlJRHA1NlZkZ3ZDOGJ1elFnX2xJVllvVGhEaFFPc3puWld2S3FCdHg5eWhhR2NrRW12WVdTNEo3OGticHdNZDlka01QRkNzVlVBS3RtM2dIcy130gGHAUFVX3lxTE9jczhSd3QwX2dQN2JqN3ZsTjBSOEtDaFRKT2VoWk9PdUkyM1hseWFTVjc5VjhxM0IyNnNyVEh2Qm9HTlphSGpudjN5RjhMdV9ZVUNlZS1hQnpNV0M3RXNWMVRFemc1M1daYkppVWVRalQtV2kwSjh5MXdNcWxielpNZG1SeEZ6RQ?oc=5",
+      "published": "2026-12-28T05:55:35.000Z",
+      "source": "CNBC"
+    }
+  ],
+  "pmReport": true,
+  "close": {
+    "day": "2026-12-28",
+    "close": 3594.42,
+    "previousDay": "2026-12-24",
+    "previous": 3635.72,
+    "consecutive": true,
+    "live": {
+      "usd": 3594.419922,
+      "at": "2026-12-28T22:49:52Z"
+    },
+    "liveAtClose": true
+  }
+}
