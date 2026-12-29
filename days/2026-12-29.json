@@ -1,6 +1,6 @@
 {
   "day": "2026-12-29",
-  "fetchedAt": "2026-12-29T22:46:53.637Z",
+  "fetchedAt": "2026-12-29T22:57:12.936Z",
   "sources": {
     "cnbc": {
       "ok": true,
@@ -15,11 +15,11 @@
     },
     "kitco": {
       "ok": true,
-      "links": 8,
-      "articles": 6,
+      "links": 9,
+      "articles": 7,
       "skipped": [
-        "https://www.kitco.com/news/article/2026-12-29/2027-copper-market-outlook: not about gold (2027 copper market outlook)",
-        "https://www.kitco.com/news/article/2026-12-29/truckloads-retirement-silver-were-melted-great-meltdown-and-selling-has: not about gold (Truckloads of retirement silver were melted in 'the great meltdown,' and the selling has stopped – Scottsdale Mint's Josh Phair)"
+        "https://www.kitco.com/news/article/2026-12-29/truckloads-retirement-silver-were-melted-great-meltdown-and-selling-has: not about gold (Truckloads of retirement silver were melted in 'the great meltdown,' and the selling has stopped – Scottsdale Mint's Josh Phair)",
+        "https://www.kitco.com/news/article/2026-12-29/2027-copper-market-outlook: not about gold (2027 copper market outlook)"
       ]
     },
     "kitco-gold": {
@@ -29,10 +29,18 @@
     },
     "google": {
       "ok": true,
-      "headlines": 3
+      "headlines": 2
     }
   },
   "articles": [
+    {
+      "source": "Kitco News",
+      "url": "https://www.kitco.com/news/article/2026-12-29/gold-falls-toward-3540-silver-surrenders-gains-us-dollar-strengthens",
+      "title": "Gold falls toward $3,540, silver surrenders gains as U.S. dollar strengthens, Treasury yields climb – Kitco PM Report",
+      "published": "2026-12-29T22:37:55.000Z",
+      "description": "(Kitco NewsWire) - Spot gold and silver prices are sharply lower in late-afternoon U.S. trading Tuesday, reversing their morning gains as the U.S. dollar strengthens to its highest levels of the year and the yield on the benchmark 10-year U.S. Treasury note remains above 5%.",
+      "text": "Buy Gold & Silver Great Deals Cool and Collectible Gold Gold Gold Coins Gold Bars Silver Silver Coins Silver Rounds Silver Bars Platinum Platinum Coins Platinum Rounds OtherMetals Palladium Rhodium Extras Bullion Mints Kitco Pool Sell Gold & Silver Coins and Bars Rhodium Products Kitco Pool Refining and Scrap Storage Programs Kitco Allocated Storage Programs IRA/RSP VaultChain™ GOLD SILVER Refining Services Jeweler Resources Reference Tables Refining and Scrap Customer Service Contact Us Shipping and Insurance Payments and Cancellations Business Hours Retail Store Location Feedback FAQs My Kitco Account Log in Open an Account Activate Account Check Transaction Status Reset Password Promotion Email Sign up Precious Metals All Metal Quotes All Market Prices All Metal Quotes Base Metals Cryptocurrencies Kitco Fixes Shanghai Benchmark Text Quotes What’s really moving prices? Gold Silver Platinum Palladium Rhodium Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Copper Aluminum Zinc Nickel Lead US Dollar — USD All Market Prices Precious Metals Gold Silver Platinum Palladium Gold price EUR Gold price GBP Gold price AUD Gold price JPY Gold price CHF Gold price CNY Gold price HKD Gold price INR Gold price BRL Gold price MXN Gold price ZAR Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website Calculate precious metals value right here What moves gold and silver? Prices Prices All Market Prices Live prices for all commodities All Metal Quotes Live prices for all precious metals Base Metals Cryptocurrencies Fix Prices Kitco Fixes Shanghai Benchmark Text Quotes Fix Prices & Text Quotes Kitco Global Index (KGX) What’s really moving prices? Separate market movement from U.S. dollar impact. Live Charts Live Charts Gold Silver Platinum Palladium Rhodium Historical Charts & Data NEW Gold Silver Platinum Palladium Rhodium Gold/Silver Ratio Precious metals charts and data, by date and unit. Base Metals Copper Aluminum Zinc Nickel Lead Prices by Currency Prices by Currency US Dollar — USD Canadian Dollar — CAD All Market Prices Precious Metals Gold · Silver · Platinum · Palladium All currencies — gold · silver · platinum · palladium EUR GBP AUD JPY CHF CNY HKD INR BRL MXN ZAR Base Metals Copper Aluminum Zinc Nickel Lead Tools Tools Jeweler Resources Reference Tables Free Web Quote Banners Free Charts on Your Website ScrapIt! Pro Calculate precious metals value right here Real-time precious metals value calculator. Kitco Research NEW What moves gold and silver? Explore prices since 1971 alongside US elections, inflation and global events. Cryptos Charts & Prices Bitcoin Ethereum Litecoin Binance Coin Ripple Tether Cardano Polkadot Dogecoin More Cryptos Crypto Prices in CAD Base Metals Charts & Prices Copper Nickel Aluminum Zinc Lead Base Metals Prices in CAD Markets Markets Overview Forex Kitco Global Index Mining Mining Equities Mining News Press Releases Advertise on Kitco Mining News Latest News Commodities Cryptocurrencies "
+    },
     {
       "source": "Kitco News",
       "url": "https://www.kitco.com/news/article/2026-12-29/gold-and-silver-recover-bargain-hunters-return-despite-10-year-yield",
@@ -90,19 +98,13 @@
       "source": "Reuters"
     },
     {
-      "title": "The price of gold today, Dec. 29, 2026 — and the best places to buy - CNBC",
-      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1nSndZWUdhbHozYnhkc05EcVBiS3BsZll6eXNwbEtua1hkdDhuSy1TQkJhSU9rQVkxNmllUHFqNnE5S05TMEZ6SWtXYjFwNUtSWlNBaklDVDFYN3IwU3REZ3F1cVVVcE5tdmhkcXNmS0tvZ9IBd0FVX3lxTE5KeThLclF0VzYxNzM0MG5DMXBpR1o2TjdybnFvWWw4RC1feDhUQVJ2cFhMaC1zRFJmb0tsZ2hLWmU2ajNKMXJsVmVDM1ZMYllUMm5GTURWSlRCc3phZy1rcXBBS0JiSjdtSjVlb1I3NEM2LXVzT1dn?oc=5",
-      "published": "2026-12-29T14:36:28.000Z",
-      "source": "CNBC"
-    },
-    {
       "title": "Gold falls as dollar firms, traders eye Fed minutes - CNBC",
       "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOREtQU3M2Y0pvSzBRekoyRk5KclBkOVdDejI2cjN5OFhCUkZvSml6ck5mSFpGTDQza2ViM2gtZUpEMXlpOXo5WUQ2MzBnOWlzbUNxTzJEdHA5b0dFYmE3NV8wU3lTa3JoOTlRZWlOS1dsZ3k5bVg5WXlGSXhlbTdFSU9R0gGHAUFVX3lxTE16TnYzV3luRVB2aWtyQ2hLMnF4UGEwWVZ5Rjd2MTZvelQ4eDFBVGR2Q0R6VE1YT3hLQm9jZDVveDUzSGduNnN5MUFhS3ZkN2kwRVlMa0RfbVI3VjVYMWUtcjZvOVptVTN1bVQ4ZVFselVyeEY4cUplT1NfOVotdUlGWUZQUFdJSQ?oc=5",
       "published": "2026-12-29T04:06:00.000Z",
       "source": "CNBC"
     }
   ],
-  "pmReport": false,
+  "pmReport": true,
   "close": {
     "day": "2026-12-29",
     "close": 3542.93,
@@ -111,7 +113,7 @@
     "consecutive": true,
     "live": {
       "usd": 3542.929932,
-      "at": "2026-12-29T22:46:24Z"
+      "at": "2026-12-29T22:56:54Z"
     },
     "liveAtClose": true
   }
