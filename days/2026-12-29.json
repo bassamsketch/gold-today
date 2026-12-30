@@ -1,6 +1,6 @@
 {
   "day": "2026-12-29",
-  "fetchedAt": "2026-12-29T22:57:12.936Z",
+  "fetchedAt": "2026-12-30T03:37:06.398Z",
   "sources": {
     "cnbc": {
       "ok": true,
@@ -8,9 +8,9 @@
       "articles": 0,
       "skipped": [
         "https://www.cnbc.com/2026/12/29/trump-cuba-china-taiwan.html: not about gold (What Trump’s Cuba strike could mean for China’s Taiwan plans)",
-        "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html: not about gold (Google says attacker stole code of Gemini AI models in cyber breach)",
+        "https://www.cnbc.com/2026/12/29/trump-briefed-israeli-intelligence-cuba-drone-threat.html: not about gold (Trump was briefed on Israeli intelligence asserting a Cuba drone threat: Reuters)",
         "https://www.cnbc.com/2026/12/29/china-reportedly-scoops-up-us-soybeans-nears-25-million-ton-purchase-target.html: not about gold (China reportedly scoops up U.S. soybeans, nears 25-million-ton purchase target)",
-        "https://www.cnbc.com/2026/12/29/amazon-shares-are-doing-something-unusual.html: not about gold (Amazon shares are doing something unusual)"
+        "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html: not about gold (Google says attacker stole code of Gemini AI models in cyber breach)"
       ]
     },
     "kitco": {
@@ -94,7 +94,7 @@
     {
       "title": "Gold falls as dollar firms, traders eye Fed minutes - Reuters",
       "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOMzlOR0lBbU9PZ1ppODd2R3BRalNsU0VkRUtUNDNPYzNFSWhRREVuVlA4YklzZ3l5UEtDQzRCREcta0dmTUhoR21WMlBPSUpKSFo1UHJsTGlQNlJkRW5TRENJT2pKbWljSjltSzBTVnRZcXc5Q3B6Z0tabXdjQlJ6SnY0cVpncjNlQ1d5LVVuVkpleV8xOVhjaDFNTWZXVjBxT3A2cW8wSVU?oc=5",
-      "published": "2026-12-29T19:42:48.000Z",
+      "published": "2026-12-29T00:42:00.000Z",
       "source": "Reuters"
     },
     {
@@ -112,9 +112,9 @@
     "previous": 3594.42,
     "consecutive": true,
     "live": {
-      "usd": 3542.929932,
-      "at": "2026-12-29T22:56:54Z"
+      "usd": 3549.23999,
+      "at": "2026-12-30T03:36:55Z"
     },
-    "liveAtClose": true
+    "liveAtClose": false
   }
 }
