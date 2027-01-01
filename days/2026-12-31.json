@@ -1,6 +1,6 @@
 {
   "day": "2026-12-31",
-  "fetchedAt": "2026-12-31T22:46:51.180Z",
+  "fetchedAt": "2027-01-01T03:54:52.945Z",
   "sources": {
     "cnbc": {
       "ok": true,
@@ -8,9 +8,9 @@
       "articles": 0,
       "skipped": [
         "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html: not about gold (Trump hikes Canada auto tariffs to 35%)",
-        "https://www.cnbc.com/2026/12/31/china-taiwan-military-us-pentagon-report.html: not about gold (China rehearsed keeping U.S. forces out of a Taiwan conflict, Pentagon says)",
         "https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html: not about gold (Oil prices post biggest annual gain in 5 years as Trump weighs renewed Iran strikes)",
-        "https://www.cnbc.com/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html: https://www.cnbc.com/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html: HTTP 404"
+        "https://www.cnbc.com/2026/12/31/china-taiwan-military-us-pentagon-report.html: not about gold (China rehearsed keeping U.S. forces out of a Taiwan conflict, Pentagon says)",
+        "https://www.cnbc.com/2026/12/31/planning-commission-approves-trumps-dc-golf-course-despite-opposition.html: not about gold (Planning commission approves Trump's DC golf course project despite overwhelming public opposition)"
       ]
     },
     "kitco": {
@@ -91,8 +91,8 @@
     "consecutive": true,
     "live": {
       "usd": 3577.629883,
-      "at": "2026-12-31T22:46:28Z"
+      "at": "2027-01-01T03:54:28Z"
     },
-    "liveAtClose": true
+    "liveAtClose": false
   }
 }
