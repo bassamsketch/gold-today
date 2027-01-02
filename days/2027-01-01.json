@@ -1,0 +1,47 @@
+{
+  "day": "2027-01-01",
+  "fetchedAt": "2027-01-02T03:36:08.062Z",
+  "sources": {
+    "cnbc": {
+      "ok": true,
+      "links": 5,
+      "articles": 0,
+      "skipped": [
+        "https://www.cnbc.com/2027/01/01/us-launches-airstrikes-against-iran.html: not about gold (Trump says the U.S. has launched airstrikes against Iran)",
+        "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html: not about gold (OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1)",
+        "https://www.cnbc.com/2027/01/01/jetblue-flight-lands-in-florida-with-nose-gear-up-us-faa-says.html: not about gold (JetBlue flight lands in Florida with nose gear up)",
+        "https://www.cnbc.com/2027/01/01/iran-war-uk-embassy-trump-strait-hormuz-oil.html: not about gold (UK withdraws embassy staff from Iran as Trump weighs major military strikes)",
+        "https://www.cnbc.com/2027/01/01/cuba-nicaragua-depending-on-china-for-drone-systems-us-intelligence-says.html: not about gold (Cuba, Nicaragua depending on China for drone systems, US intelligence says)"
+      ]
+    },
+    "kitco": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "kitco-gold": {
+      "ok": true,
+      "links": 0,
+      "articles": 0
+    },
+    "google": {
+      "ok": true,
+      "headlines": 0
+    }
+  },
+  "articles": [],
+  "headlines": [],
+  "pmReport": false,
+  "close": {
+    "day": "2027-01-01",
+    "close": null,
+    "previousDay": "2026-12-31",
+    "previous": 3577.63,
+    "consecutive": true,
+    "live": {
+      "usd": 3577.629883,
+      "at": "2027-01-02T03:36:00Z"
+    },
+    "liveAtClose": false
+  }
+}
