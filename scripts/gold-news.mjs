@@ -185,13 +185,30 @@ export function parseArticle(html, url, maxText = 3000) {
   const description = clean(ld?.description || meta(html, 'og:description') || meta(html, 'description'));
   let text = clean(ld?.articleBody);
   if (!text) {
-    const paras = [...String(html).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => clean(m[1])).filter((p) => p.length > 60);
+    // scripts, styles, icons and menus are dropped first; and "<p" must end there, or an icon's <path> opens a
+    // "paragraph" that runs through the whole menu to the first real </p> (2026-12-24: every Kitco text was menu)
+    const page = String(html).replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg|noscript|nav)(?=[\s/>])(?:[^>]*\/>|[\s\S]*?<\/\1\s*>)/gi, ' ');
+    const paras = [...page.matchAll(/<p(?=[\s/>])[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => clean(m[1])).filter((p) => p.length > 60);
     text = paras.join(' ');
   }
-  // some sites' text starts with the page's menus: the story begins after its own headline
-  const at = title ? text.indexOf(title) : -1;
-  if (at > 0) text = text.slice(at + title.length).trim();
-  return { url, title, published: published ? new Date(published).toISOString() : null, description, text: text.slice(0, maxText) };
+  if (onHost(hostOf(url) ?? '', 'kitco.com')) text = fromStory(text, description);
+  else {
+    // some sites' text starts with the page's menus: the story begins after its own headline
+    const at = title ? text.indexOf(title) : -1;
+    if (at > 0) text = text.slice(at + title.length).trim();
+  }
+  return { url, title, published: published ? new Date(published).toISOString() : null, description, text: text.slice(0, maxText), ...(text ? {} : { textMissing: true }) };
+}
+
+/**
+ * A Kitco story from its first words on: its dateline, "(Kitco News) -", or the opening of its summary, whichever
+ * comes first. Empty when neither is there: whatever was read is then not known to be the story.
+ */
+function fromStory(text, description) {
+  const plain = (s) => s.replace(/[–—]/g, '-');
+  const hay = plain(text), lead = plain(description).slice(0, 50);
+  const found = [hay.search(/\(Kitco News(?:Wire)?\) ?-/i), lead.length >= 30 ? hay.indexOf(lead) : -1].filter((i) => i >= 0);
+  return found.length ? text.slice(Math.min(...found)) : '';
 }
 
 /** Items of an RSS feed: title, link, pubDate (ISO) and source name. */
@@ -330,7 +347,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     writeFileSync(a2, `${JSON.stringify(feed, null, 2)}\n`);
     console.log(`${feed.articles.length} articles and ${feed.headlines.length} headlines for ${a1}`);
     for (const [k, v] of Object.entries(feed.sources)) console.log(`  ${k}: ${v.ok ? 'ok' : `failed (${v.error})`}`);
-    for (const x of feed.articles) console.log(`  ${x.source} ${x.published} ${x.title}`);
+    for (const x of feed.articles) console.log(`  ${x.source} ${x.published} ${x.title}${x.textMissing ? ' (no article text found)' : ''}`);
   } else if (cmd === 'sources') {
     // (the routine) start the Action for the days given, wait for its file on the branch news-feed, and print it
     const days = process.argv.slice(3);

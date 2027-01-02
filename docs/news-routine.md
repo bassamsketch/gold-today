@@ -50,7 +50,8 @@ makes such a run follow this file.
 2. **Gather the articles.** Run `node scripts/gold-news.mjs sources <day>` with a Bash timeout of 600000 ms. It
    starts the daily close job and the gathering workflow, waits up to 9 minutes for the articles, and prints them:
    - `articles`: CNBC and Kitco News articles of that day about gold, each with `source`, `url`, `title`,
-     `published` (UTC), `description` and the opening `text`.
+     `published` (UTC), `description` and the opening `text`. When the story could not be found in the page, `text`
+     is empty and `textMissing` is true: use only its title and description, or choose another article.
    - `headlines`: Google News headlines about gold from Reuters, Bloomberg, CNBC, Kitco, the FT, the WSJ and AP,
      published that day (UTC). Each has only a title, an outlet and a Google link.
    - `pmReport`: whether Kitco's end-of-day report is among them. When it is not and the command's last line says to
